@@ -1,8 +1,8 @@
 // Bundle the same inputs used by Flutter. ScreenBench previews have no network access.
 import {execFileSync} from 'node:child_process';
-import {readFileSync, writeFileSync, mkdirSync, mkdtempSync} from 'node:fs';
+import {existsSync, readFileSync, writeFileSync, mkdirSync, mkdtempSync, unlinkSync, rmdirSync} from 'node:fs';
 import {tmpdir} from 'node:os';
-import {join,resolve} from 'node:path';
+import {join,resolve,delimiter} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {gzipSync} from 'node:zlib';
 const here = fileURLToPath(new URL('.',import.meta.url));
@@ -22,10 +22,22 @@ const map=source('official_operator_map').lines.map(l=>{
   };
 });
 const data=gzipSync(JSON.stringify({network,timetable,map}),{level:9}).toString('base64');
-const out = join(mkdtempSync(join(tmpdir(),'metromind-dart-')),'bridge.js');
-const dart = process.env.METROMIND_DART || 'dart';
-execFileSync(dart,['compile','js','--csp','--no-source-maps','-O2','-o',out,join(here,'bridge.dart')],{cwd:root,stdio:'inherit'});
-const code=readFileSync(out,'utf8').replace(/<\/script/gi,'<\\/script');
+// Windows' Flutter launcher is a .bat. Execute its SDK binary without a shell.
+const sdk = process.platform === 'win32' ? (process.env.PATH || '').split(delimiter)
+  .filter(Boolean).flatMap(dir=>[join(dir,'dart.exe'),join(dir,'cache/dart-sdk/bin/dart.exe')])
+  .find(existsSync) : undefined;
+const dart = process.env.METROMIND_DART || sdk || 'dart';
+const work = mkdtempSync(join(tmpdir(),'metromind-dart-'));
+const out = join(work,'bridge.js');
+let code;
+try {
+  execFileSync(dart,['compile','js','--csp','--no-source-maps','-O2','-o',out,join(here,'bridge.dart')],{cwd:root,stdio:'inherit',windowsHide:true});
+  code=readFileSync(out,'utf8').replace(/<\/script/gi,'<\\/script');
+} finally {
+  // Only these compiler outputs in this invocation's private scratch folder.
+  for(const path of [out,out+'.deps',out+'.map']) if(existsSync(path)) unlinkSync(path);
+  rmdirSync(work);
+}
 const target=join(here,'../components');
 mkdirSync(target,{recursive:true});
 const dest=join(target,'metro-engine.html');

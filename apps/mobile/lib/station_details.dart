@@ -30,59 +30,51 @@ class _StationDetailsState extends State<_StationDetails> {
     final active = selected;
     final lines = groups.expand((g) => g.stations).toList();
     final name = widget.pick.stationName;
-    return SafeArea(
-      top: false,
+    final inset = math.max(26.0, MediaQuery.paddingOf(context).bottom);
+    final height = MediaQuery.sizeOf(context).height;
+    final compact = height < 510;
+    final sheet = DecoratedBox(
+      decoration: mistPanel,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+        padding: EdgeInsets.fromLTRB(18, 0, 18, inset),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            const SheetGrip(),
             Row(
               children: [
-                Container(
-                  decoration: BoxDecoration(
-                    color: transitMint,
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  padding: const EdgeInsets.all(10),
-                  child: const Icon(
-                    Icons.directions_subway_rounded,
-                    color: transitGreen,
-                  ),
-                ),
-                const SizedBox(width: 12),
                 Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        name,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w900,
-                          color: _ink,
-                          fontSize: 23,
-                        ),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      Text(
-                        lines.isEmpty ? '线路示意站点' : '途经 ${lines.length} 条线路',
-                        style: const TextStyle(color: _muted, fontSize: 13),
-                      ),
-                    ],
+                  child: Text(
+                    name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w800,
+                      color: transitInk,
+                      fontSize: 24,
+                    ),
                   ),
                 ),
+                const SizedBox(width: 10),
+                Text(
+                  lines.isEmpty ? '线路示意站点' : '途经 ${lines.length} 条线路',
+                  style: const TextStyle(color: transitMuted, fontSize: 13),
+                ),
+                const SizedBox(width: 10),
                 IconButton(
                   tooltip: '关闭站点详情',
+                  icon: const Icon(Icons.close_rounded, size: 20),
                   onPressed: () => Navigator.pop(context),
-                  icon: const Icon(Icons.close_rounded),
+                  style: IconButton.styleFrom(
+                    backgroundColor: const Color(0xffdfe8f6),
+                  ),
                 ),
               ],
             ),
-            const SizedBox(height: 14),
             Flexible(
               child: SingleChildScrollView(
+                padding: const EdgeInsets.only(top: 10),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -96,14 +88,36 @@ class _StationDetailsState extends State<_StationDetails> {
                       ),
                       const SizedBox(height: 14),
                       const Text('当前离线资料中不可上下车，不能设为起点或终点。'),
+                      const SizedBox(height: 16),
+                      MistAction(
+                        '返回线网图',
+                        icon: Icons.map_outlined,
+                        onPressed: () => Navigator.pop(context),
+                      ),
                     ] else ...[
                       if (groups.length > 1) ...[
                         const Text('部分换乘关系待核验，请选择乘车线路。'),
-                        const SizedBox(height: 8),
-                        TransitChoices(
-                          {for (final g in groups) g: assets.lineNamesFor(g)},
-                          active,
-                          (g) => setState(() => selected = g),
+                        const SizedBox(height: 6),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 6,
+                          children: [
+                            for (final g in groups)
+                              ChoiceChip(
+                                selected: g == active,
+                                onSelected: (_) => setState(() => selected = g),
+                                label: Wrap(
+                                  spacing: 4,
+                                  children: [
+                                    for (final id in g.lineIds)
+                                      LineBadge(
+                                        assets.lineName(id),
+                                        assets.lineColor(id),
+                                      ),
+                                  ],
+                                ),
+                              ),
+                          ],
                         ),
                         const SizedBox(height: 12),
                       ],
@@ -112,9 +126,10 @@ class _StationDetailsState extends State<_StationDetails> {
                           transitDays,
                           day,
                           (d) => setState(() => day = d),
+                          days: true,
                         ),
                       for (final station in lines) ...[
-                        const SizedBox(height: 14),
+                        const SizedBox(height: 10),
                         _LineServices(
                           station: station,
                           assets: assets,
@@ -122,72 +137,94 @@ class _StationDetailsState extends State<_StationDetails> {
                         ),
                       ],
                       const SizedBox(height: 12),
-                      const Text(
-                        '首末班为候选时刻表中的发车范围，含短交路。实际运行请以车站公告为准。',
-                        style: TextStyle(
-                          color: _muted,
-                          fontSize: 12,
-                          height: 1.5,
-                        ),
-                      ),
+                      const MistNote('按下一停靠站分方向。离线首末班含短交路，以车站公告为准。'),
                     ],
                   ],
                 ),
               ),
             ),
             if (active != null) ...[
-              const SizedBox(height: 16),
+              const SizedBox(height: 14),
               Row(
                 children: [
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      key: const Key('map-set-origin'),
-                      style: OutlinedButton.styleFrom(
-                        side: const BorderSide(color: _mint),
-                        minimumSize: const Size(0, 50),
-                        padding: EdgeInsets.zero,
-                      ),
-                      onPressed: () => Navigator.pop(context, (
-                        station: active,
-                        origin: true,
-                      )),
-                      icon: const Icon(Icons.trip_origin, size: 18),
-                      label: const Text(
-                        '设为起点',
-                        style: TextStyle(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 16,
+                  for (final isOrigin in [true, false]) ...[
+                    if (!isOrigin) const SizedBox(width: 12),
+                    Expanded(
+                      child: FilledButton.icon(
+                        key: Key(
+                          isOrigin ? 'map-set-origin' : 'map-set-destination',
+                        ),
+                        style: FilledButton.styleFrom(
+                          backgroundColor: isOrigin ? Colors.white : mistBlue,
+                          foregroundColor: isOrigin ? mistBlue : Colors.white,
+                          side: isOrigin
+                              ? const BorderSide(color: Color(0xffb5c5df))
+                              : null,
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                          minimumSize: const Size(0, 52),
+                        ),
+                        onPressed: () => Navigator.pop(context, (
+                          station: active,
+                          origin: isOrigin,
+                        )),
+                        icon: isOrigin
+                            ? const EndpointDot(origin: true)
+                            : const Icon(Icons.location_on_outlined, size: 20),
+                        label: Text(
+                          isOrigin ? '设为起点' : '设为终点',
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: FilledButton.icon(
-                      key: const Key('map-set-destination'),
-                      style: FilledButton.styleFrom(
-                        minimumSize: const Size(0, 50),
-                        padding: EdgeInsets.zero,
-                      ),
-                      onPressed: () => Navigator.pop(context, (
-                        station: active,
-                        origin: false,
-                      )),
-                      icon: const Icon(Icons.location_on_outlined, size: 20),
-                      label: const Text(
-                        '设为终点',
-                        style: TextStyle(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 16,
-                        ),
-                      ),
-                    ),
-                  ),
+                  ],
                 ],
               ),
             ],
           ],
         ),
+      ),
+    );
+    return Material(
+      color: mistPaper,
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final map = IgnorePointer(
+            child: MetroSchematicMap(
+              mapJson: assets.mapJson,
+              lineIdsByMapName: assets.mapLineIds,
+              boardableStationsByLineId: assets.boardableNames,
+              highlighted: const [],
+              focus: widget.pick,
+              initialZoom: 8,
+              showControls: false,
+            ),
+          );
+          if (compact && box.maxWidth > 630) {
+            return Row(
+              children: [
+                Expanded(child: map),
+                SizedBox(
+                  width: math.min(460, box.maxWidth * .67),
+                  child: sheet,
+                ),
+              ],
+            );
+          }
+          return Column(
+            children: [
+              Expanded(child: map),
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxHeight: box.maxHeight * (compact ? .92 : .75),
+                ),
+                child: sheet,
+              ),
+            ],
+          );
+        },
       ),
     );
   }
@@ -207,74 +244,81 @@ class _LineServices extends StatelessWidget {
     final rows =
         assets.preview?.stationServices(station.id, day) ??
         const <StationService>[];
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: const Color(0xFFF7F9FB),
-        borderRadius: BorderRadius.circular(15),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Flexible(
-                  child: LineBadge(
-                    assets.lineName(station.lineId),
-                    assets.lineColor(station.lineId),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                if (rows.isNotEmpty)
-                  const Text(
-                    '首班  —  末班',
-                    style: TextStyle(fontSize: 12, color: _muted),
-                  ),
-              ],
-            ),
-            if (rows.isEmpty)
-              const Padding(
-                padding: EdgeInsets.only(top: 8),
-                child: Text('暂无可核对的发车时刻'),
-              ),
-            for (final row in rows) ...[
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          '往 ${row.nextStop}',
-                          style: const TextStyle(
-                            color: _ink,
-                            fontSize: 15,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        Text(
-                          '${row.direction} · 下一停靠站',
-                          style: const TextStyle(color: _muted, fontSize: 11),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    '${serviceClock(row.firstMinute)}  —  ${serviceClock(row.lastMinute)}',
-                    style: const TextStyle(
-                      color: transitInk,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ],
+    Widget row(Widget name, String first, String last, {bool header = false}) {
+      final style = TextStyle(
+        fontSize: header ? 12 : 14,
+        color: header ? transitMuted : transitInk,
+        fontWeight: header ? FontWeight.w500 : FontWeight.w700,
+      );
+      Widget time(String text, double width) => SizedBox(
+        width: width,
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerRight,
+          child: Text(text, style: style),
         ),
+      );
+      return Row(
+        children: [
+          Expanded(child: name),
+          time(first, 56),
+          time(last, 85),
+        ],
+      );
+    }
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(19),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          row(
+            Align(
+              alignment: Alignment.centerLeft,
+              child: LineBadge(
+                assets.lineName(station.lineId),
+                assets.lineColor(station.lineId),
+              ),
+            ),
+            rows.isEmpty ? '' : '首班',
+            rows.isEmpty ? '' : '末班',
+            header: true,
+          ),
+          if (rows.isEmpty)
+            const Padding(
+              padding: EdgeInsets.only(top: 8),
+              child: Text('暂无可核对的发车时刻'),
+            ),
+          for (final entry in rows)
+            Padding(
+              padding: const EdgeInsets.only(top: 11),
+              child: row(
+                Wrap(
+                  spacing: 5,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(
+                      entry.direction,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    Text(
+                      '往 ${entry.nextStop}',
+                      style: const TextStyle(fontSize: 12, color: transitMuted),
+                    ),
+                  ],
+                ),
+                serviceClock(entry.firstMinute),
+                serviceClock(entry.lastMinute),
+              ),
+            ),
+        ],
       ),
     );
   }

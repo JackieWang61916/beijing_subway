@@ -1,13 +1,14 @@
 import 'dart:io';
 import 'dart:convert';
 import 'dart:math' as math;
+import 'dart:ui' show SemanticsAction;
 
 import 'package:flutter/widgets.dart' show InteractiveViewer, Matrix4;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart'
-    show MaterialApp, Text, CustomPaint, RRect, Colors;
+    show MaterialApp, Text, CustomPaint, RRect, Colors, Navigator, TimeOfDay;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:metromind_mobile/main.dart';
 import 'package:metromind_mobile/results_sheet.dart';
@@ -78,6 +79,249 @@ Future<void> _tapMapStation(WidgetTester tester, String name) async {
 }
 
 void main() {
+  testWidgets(
+    'Offline data sheet includes source credits and a user-accessible notice',
+    (tester) async {
+      await _openApp(tester);
+      await tester.tap(find.byTooltip('数据说明'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Beijing-Subway-Tools'), findsWidgets);
+      expect(find.textContaining('非实时到站'), findsOneWidget);
+      await tester.tap(find.text('数据来源与许可'));
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining('Copyright (c) 2025 Yihe Li', findRichText: true),
+        findsOneWidget,
+      );
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('知道了'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('home-planner')), findsOneWidget);
+    },
+  );
+
+  void phone(WidgetTester tester, {double width = 390, double height = 844}) {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = Size(width, height);
+    tester.view.padding = const FakeViewPadding(top: 48, bottom: 26);
+    tester.view.viewPadding = const FakeViewPadding(top: 48, bottom: 26);
+    addTearDown(tester.view.reset);
+  }
+
+  Future<void> southToGuomao(WidgetTester tester) async {
+    for (final pair in [
+      ('origin-selector', '北京南站', 'L14:code:1445'),
+      ('destination-selector', '国贸', 'L1-BT:code:122'),
+    ]) {
+      await tester.tap(find.byKey(Key(pair.$1)));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('station-search')), pair.$2);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(Key('station:${pair.$3}')));
+      await tester.pumpAndSettle();
+    }
+  }
+
+  testWidgets('Waylight planner keeps a 537px map at 390 by 844', (
+    tester,
+  ) async {
+    phone(tester);
+    await _openApp(tester);
+    final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
+    expect(app.theme!.colorScheme.primary.toARGB32(), 0xff4d679b);
+    final panel = find.byKey(const Key('home-planner'));
+    expect(tester.getSize(panel).height, closeTo(198, 1));
+    expect(
+      tester.getTopLeft(panel).dy -
+          tester.getTopLeft(find.byKey(const Key('metro-fullscreen-map'))).dy,
+      closeTo(537, 1),
+    );
+    expect(find.text('去哪一站？'), findsOneWidget);
+    final a = tester.getRect(find.byKey(const Key('origin-selector')));
+    final b = tester.getRect(find.byKey(const Key('destination-selector')));
+    expect(a.top, b.top);
+    expect(a.right, lessThan(b.left));
+    expect(a.height, greaterThanOrEqualTo(44));
+    await tester.tap(find.byTooltip('全屏看图').first);
+    await tester.pumpAndSettle();
+    expect(panel, findsNothing);
+    await tester.tap(find.byTooltip('显示路线面板'));
+    await tester.pumpAndSettle();
+    expect(panel, findsOneWidget);
+  });
+
+  testWidgets(
+    'Waylight picker follows the operator line order and preserves group identity',
+    (tester) async {
+      phone(tester);
+      await _openApp(tester);
+      await tester.tap(find.byKey(const Key('plan-route')));
+      await tester.pumpAndSettle();
+      expect(find.text('按线路选站'), findsOneWidget);
+      for (final target in [
+        find.bySemanticsLabel('1号线/八通线'),
+        find.bySemanticsLabel('2号航站楼，首都机场线'),
+      ]) {
+        expect(
+          tester
+              .getSemantics(target)
+              .getSemanticsData()
+              .hasAction(SemanticsAction.tap),
+          isTrue,
+        );
+      }
+      await tester.tap(find.byKey(const Key('filter-L1-BT')));
+      await tester.pumpAndSettle();
+      expect(
+        tester.getTopLeft(find.text('苹果园')).dy,
+        lessThan(tester.getTopLeft(find.text('古城')).dy),
+      );
+      expect(find.text('八角游乐园'), findsNothing);
+      await tester.enterText(find.byKey(const Key('station-search')), '国贸');
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('station:L1-BT:code:122')), findsOneWidget);
+      expect(find.byKey(const Key('station:L10:code:1039')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('station:L1-BT:code:122')));
+      await tester.pumpAndSettle();
+      expect(find.text('选择到达站'), findsOneWidget);
+      await tester.tap(find.byTooltip('交换起终点'));
+      await tester.pumpAndSettle();
+      expect(find.text('选择出发站'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'Waylight shows both cards, full journey and a live settings preview',
+    (tester) async {
+      phone(tester);
+      await _openApp(tester);
+      await southToGuomao(tester);
+      for (final i in [0, 1]) {
+        final card = find.byKey(Key('option-$i'));
+        expect(card.hitTestable(), findsOneWidget);
+        expect(tester.getBottomLeft(card).dy, lessThan(820));
+      }
+      expect(find.textContaining('08:14'), findsWidgets);
+      expect(find.textContaining('08:16'), findsWidgets);
+      await tester.tap(find.byKey(const Key('option-0')));
+      await tester.pumpAndSettle();
+      expect(find.text('乘车详情'), findsOneWidget);
+      expect(find.text('宣武门'), findsWidgets);
+      expect(find.text('建国门'), findsWidgets);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('travel-settings')));
+      await tester.pumpAndSettle();
+      final result = find.byKey(const Key('settings-preview'));
+      expect(
+        find.descendant(of: result, matching: find.textContaining('08:14')),
+        findsOneWidget,
+      );
+      await tester.tap(find.byTooltip('推后 5 分钟'));
+      await tester.pumpAndSettle();
+      expect(find.text('07:50'), findsOneWidget);
+      await tester.tap(find.text('周六'));
+      await tester.tap(find.text('+2 分钟'));
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(of: result, matching: find.textContaining('08:25')),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('应用设置'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('08:25'), findsWidgets);
+      expect(find.textContaining('周六'), findsOneWidget);
+    },
+  );
+
+  testWidgets('Waylight provides explicit next actions for a late trip', (
+    tester,
+  ) async {
+    phone(tester, width: 360, height: 740);
+    await _openApp(tester);
+    await southToGuomao(tester);
+    await tester.tap(find.byKey(const Key('travel-settings')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('07:45').last);
+    await tester.pumpAndSettle();
+    final help = find.text('到达起点站台的时间');
+    Navigator.of(tester.element(help))
+        .pop(const TimeOfDay(hour: 23, minute: 59));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('应用设置'));
+    await tester.pumpAndSettle();
+    expect(find.text('暂无可接续的班次'), findsOneWidget);
+    expect(find.text('调整出发时间'), findsOneWidget);
+    await tester.tap(find.text('查看少换乘路线'));
+    await tester.pumpAndSettle();
+    expect(find.text('乘车计划用时'), findsOneWidget);
+    expect(find.text('最快'), findsNothing);
+  });
+
+  testWidgets('Switching modes keeps the previously highlighted time option', (
+    tester,
+  ) async {
+    phone(tester);
+    await _openApp(tester);
+    await southToGuomao(tester);
+    await tester.tap(find.byKey(const Key('option-1')));
+    await tester.pumpAndSettle();
+    final selection = tester
+        .widget<MetroSchematicMap>(find.byKey(const Key('preview-map')))
+        .highlightedLegs;
+    expect(selection.any((e) => e.fromStation == '西单'), isTrue);
+    await tester.tap(find.text('少换乘'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('路线详情'));
+    await tester.pumpAndSettle();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('按时间比较'));
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<MetroSchematicMap>(find.byKey(const Key('preview-map')))
+          .highlightedLegs,
+      equals(selection),
+    );
+    expect(
+      tester.getTopLeft(find.byKey(const Key('option-1'))).dy,
+      lessThan(tester.getTopLeft(find.byKey(const Key('option-0'))).dy),
+    );
+  });
+
+  testWidgets(
+    'A short static itinerary shows its destination without scrolling',
+    (tester) async {
+      phone(tester);
+      await _openApp(tester);
+      await southToGuomao(tester);
+      await tester.tap(find.text('少换乘'));
+      await tester.pumpAndSettle();
+      final last = find.text('国贸');
+      expect(last.hitTestable(), findsOneWidget);
+      expect(tester.getBottomLeft(last).dy, lessThanOrEqualTo(818));
+      await tester.tap(find.byKey(const Key('via-0')));
+      await tester.pumpAndSettle();
+      expect(find.text('陶然桥（通过不停）'), findsOneWidget);
+    },
+  );
+
+  for (final size in [const Size(320, 640), const Size(844, 390)]) {
+    testWidgets('Waylight planner and picker fit $size', (tester) async {
+      phone(tester, width: size.width, height: size.height);
+      await _openApp(tester);
+      expect(find.text('去哪一站？'), findsOneWidget);
+      await southToGuomao(tester);
+      expect(
+        find.byKey(const Key('travel-settings')).hitTestable(),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   testWidgets(
     'tied durations have distinguishable tabs and share the fastest indication',
     (tester) async {
@@ -436,15 +680,12 @@ void main() {
     // The query field also contains "九龙山"; assert the single result row
     // by its stable station key instead of matching editable text.
     expect(find.byKey(const Key('station:L14:code:1465')), findsOneWidget);
-    final lineSummary = tester
-        .widgetList<Text>(find.byType(Text))
-        .firstWhere(
-          (text) =>
-              text.data?.contains('7号线') == true &&
-              text.data?.contains('14号线') == true,
-        );
-    expect(lineSummary.data, contains('7号线'));
-    expect(lineSummary.data, contains('14号线'));
+    final row = find.byKey(const Key('station:L14:code:1465'));
+    for (final name in ['7号线', '14号线']) {
+      final badge = find.descendant(of: row, matching: find.text(name));
+      expect(badge, findsOneWidget);
+      expect(tester.widget<Text>(badge).style?.color, Colors.white);
+    }
   });
 
   testWidgets('plans Shahe to Jiulongshan without choosing line 7 or 14', (
@@ -478,13 +719,21 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('周六'));
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('option-1')), findsOneWidget);
+    expect(find.byKey(const Key('settings-preview')), findsOneWidget);
     await tester.tap(find.text('+1 分钟'));
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('option-0')), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('settings-preview')),
+        matching: find.textContaining('表列到达'),
+      ),
+      findsOneWidget,
+    );
     await tester.tap(find.text('应用设置'));
     await tester.pumpAndSettle();
     expect(find.textContaining('周六'), findsOneWidget);
+    expect(find.byKey(const Key('option-0')), findsOneWidget);
+    expect(find.byKey(const Key('option-1')), findsOneWidget);
     await tester.tap(find.text('少换乘'));
     await tester.pumpAndSettle();
     expect(find.text('乘车与换乘步骤'), findsOneWidget);

@@ -1,9 +1,40 @@
 import 'package:material_ui/material_ui.dart';
 
-const transitGreen = Color(0xFF00866C);
-const transitMint = Color(0xFFE7F8F3);
-const transitInk = Color(0xFF102F29);
-const transitMuted = Color(0xFF5C6B76);
+/// Presentation tokens shared by the map, bottom sheets and route views.
+/// Line colors and the two endpoint colors have separate meanings.
+const mistBackground = Color(0xffedf1f7);
+const mistPaper = Color(0xfff3f6fa);
+const mistBlue = Color(0xff4d679b);
+const mistDeep = Color(0xff2b3e5a);
+const mistIce = Color(0xffd8e7ff);
+const mistSoft = Color(0xffe7eef8);
+const mistBorder = Color(0xffd9e2ef);
+const transitInk = Color(0xff202b3b);
+const transitMuted = Color(0xff4b586c);
+const originColor = Color(0xff00886d);
+const destinationColor = Color(0xffe34d52);
+const mistCanvas = LinearGradient(
+  begin: Alignment.topCenter,
+  end: Alignment.bottomCenter,
+  colors: [mistPaper, mistBackground, Color(0xffe8eef6)],
+);
+const mistFrost = LinearGradient(
+  begin: Alignment.topLeft,
+  end: Alignment.bottomRight,
+  colors: [Color(0xfff4f8fd), Color(0xffe5edf7)],
+);
+const mistNight = LinearGradient(
+  begin: Alignment.topLeft,
+  end: Alignment.bottomRight,
+  colors: [Color(0xff354e73), mistDeep],
+);
+const mistPanel = BoxDecoration(
+  gradient: mistFrost,
+  borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
+  boxShadow: [
+    BoxShadow(color: Color(0x192b4772), blurRadius: 20, offset: Offset(0, -4)),
+  ],
+);
 const transitDays = {1: '周一至周四', 5: '周五', 6: '周六', 7: '周日'};
 
 String serviceClock(int minute) {
@@ -11,109 +42,352 @@ String serviceClock(int minute) {
   return "${minute >= 1440 ? '次日 ' : ''}$hour:${(minute % 60).toString().padLeft(2, '0')}";
 }
 
-class LineBadge extends StatelessWidget {
-  const LineBadge(this.name, this.color, {super.key});
-  final String name;
-  final Color color;
+class MetroMark extends StatelessWidget {
+  const MetroMark({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 9),
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(7),
+  Widget build(BuildContext context) => Container(
+    width: 36,
+    height: 36,
+    decoration: BoxDecoration(
+      gradient: const LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [Color(0xff6b87bb), Color(0xff425e93)],
       ),
-      child: Text(
-        name,
-        style: const TextStyle(
-          color: Colors.white,
-          fontWeight: FontWeight.w800,
-          fontSize: 14,
-          height: 1.18,
-        ),
-      ),
-    );
-  }
+      borderRadius: BorderRadius.circular(12),
+    ),
+    child: CustomPaint(painter: const _MarkPainter()),
+  );
 }
 
+class _MarkPainter extends CustomPainter {
+  const _MarkPainter();
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = Colors.white
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3.7
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    canvas.drawPath(
+      Path()
+        ..moveTo(7, 24)
+        ..lineTo(12.7, 11)
+        ..quadraticBezierTo(13.5, 9, 14.5, 11)
+        ..lineTo(18, 19.7)
+        ..lineTo(21.5, 11)
+        ..quadraticBezierTo(22.5, 9, 23.3, 11)
+        ..lineTo(29, 24),
+      paint,
+    );
+    canvas.drawCircle(
+      const Offset(18, 25),
+      2.1,
+      paint..style = PaintingStyle.fill,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_MarkPainter oldDelegate) => false;
+}
+
+class MistAction extends StatelessWidget {
+  const MistAction(
+    this.label, {
+    required this.onPressed,
+    this.icon = Icons.arrow_forward_rounded,
+    this.height = 54,
+    super.key,
+  });
+  final String label;
+  final VoidCallback onPressed;
+  final IconData icon;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: double.infinity,
+    height: height,
+    child: FilledButton(
+      onPressed: onPressed,
+      style: FilledButton.styleFrom(
+        padding: const EdgeInsets.only(left: 20, right: 5),
+        foregroundColor: Colors.white,
+        backgroundColor: mistBlue,
+        shape: const StadiumBorder(),
+        elevation: 2,
+        shadowColor: const Color(0x55324e87),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+            ),
+          ),
+          Container(
+            width: height - 10,
+            height: height - 10,
+            decoration: const BoxDecoration(
+              shape: BoxShape.circle,
+              color: mistPaper,
+            ),
+            child: Icon(icon, size: 22, color: mistBlue),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+class MistNote extends StatelessWidget {
+  const MistNote(this.text, {super.key});
+  final String text;
+  @override
+  Widget build(BuildContext context) => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      const Padding(
+        padding: EdgeInsets.only(top: 2, right: 6),
+        child: Icon(Icons.info_outline_rounded, size: 15, color: transitMuted),
+      ),
+      Expanded(
+        child: Text(
+          text,
+          style: const TextStyle(
+            fontSize: 12,
+            height: 1.5,
+            color: transitMuted,
+          ),
+        ),
+      ),
+    ],
+  );
+}
+
+class EndpointDot extends StatelessWidget {
+  const EndpointDot({required this.origin, super.key});
+  final bool origin;
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 11,
+    height: 11,
+    decoration: BoxDecoration(
+      shape: BoxShape.circle,
+      border: Border.all(
+        width: 3,
+        color: origin ? originColor : destinationColor,
+      ),
+    ),
+  );
+}
+
+String shortLineName(String name) => name.split('/').first;
+List<Shadow> lineTextShadows(Color color) => [
+  Shadow(
+    color: Color.fromRGBO(
+      13,
+      23,
+      36,
+      color.computeLuminance() > .35 ? .75 : .35,
+    ),
+    blurRadius: 2,
+    offset: const Offset(0, .7),
+  ),
+];
+
+class LineBadge extends StatelessWidget {
+  const LineBadge(this.name, this.color, {this.compact = false, super.key});
+  final String name;
+  final Color color;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: EdgeInsets.symmetric(
+      vertical: compact ? 2 : 4,
+      horizontal: compact ? 5 : 7,
+    ),
+    decoration: BoxDecoration(
+      color: color,
+      borderRadius: BorderRadius.circular(6),
+    ),
+    child: Text(
+      name,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: TextStyle(
+        color: Colors.white,
+        fontWeight: FontWeight.w800,
+        fontSize: compact ? 11 : 12,
+        height: 1.3,
+        shadows: lineTextShadows(color),
+      ),
+    ),
+  );
+}
+
+/// A connected sequence in travel order. The station line colors never change.
 class LineStrip extends StatelessWidget {
   const LineStrip(this.lines, {super.key});
-  final List<({String name, Color color, int weight})> lines;
+  final List<({String name, Color color})> lines;
   @override
   Widget build(BuildContext context) {
     if (lines.isEmpty) return const SizedBox.shrink();
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Wrap(
-          spacing: 6,
-          runSpacing: 6,
-          children: [
-            for (final line in lines) LineBadge(line.name, line.color),
-          ],
-        ),
-        const SizedBox(height: 11),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(3),
-          child: Row(
-            children: [
-              for (final line in lines)
-                Expanded(
-                  flex: line.weight,
-                  child: ColoredBox(
-                    color: line.color,
-                    child: const SizedBox(height: 3),
+    if (lines.length > 4) {
+      return Wrap(
+        spacing: 4,
+        runSpacing: 4,
+        children: [
+          for (final line in lines)
+            LineBadge(shortLineName(line.name), line.color),
+        ],
+      );
+    }
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(8),
+      child: Row(
+        children: [
+          for (final (i, l) in lines.indexed)
+            Expanded(
+              child: ClipPath(
+                clipper: _RibbonClipper(i > 0, i < lines.length - 1),
+                child: ColoredBox(
+                  color: l.color,
+                  child: SizedBox(
+                    height: 28,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 7),
+                      child: Center(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            shortLineName(l.name),
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w800,
+                              color: Colors.white,
+                              shadows: lineTextShadows(l.color),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
                 ),
-            ],
-          ),
-        ),
-      ],
+              ),
+            ),
+        ],
+      ),
     );
   }
 }
 
+class _RibbonClipper extends CustomClipper<Path> {
+  const _RibbonClipper(this.left, this.right);
+  final bool left, right;
+  @override
+  Path getClip(Size size) {
+    final w = size.width, h = size.height;
+    final p = Path()
+      ..moveTo(0, 0)
+      ..lineTo(w - (right ? 6 : 0), 0);
+    if (right) p.lineTo(w, h / 2);
+    p
+      ..lineTo(w - (right ? 6 : 0), h)
+      ..lineTo(0, h);
+    if (left) p.lineTo(6, h / 2);
+    return p..close();
+  }
+
+  @override
+  bool shouldReclip(_RibbonClipper oldClipper) =>
+      oldClipper.left != left || oldClipper.right != right;
+}
+
 class TransitChoices<T> extends StatelessWidget {
-  const TransitChoices(this.values, this.selected, this.onChanged, {super.key});
+  const TransitChoices(
+    this.values,
+    this.selected,
+    this.onChanged, {
+    this.days = false,
+    super.key,
+  });
   final Map<T, String> values;
   final T selected;
   final ValueChanged<T> onChanged;
+  final bool days;
 
   @override
-  Widget build(BuildContext context) => Wrap(
-    spacing: 6,
-    runSpacing: 6,
+  Widget build(BuildContext context) => Row(
     children: [
-      for (final e in values.entries)
-        Semantics(
-          selected: e.key == selected,
-          button: true,
-          child: Material(
-            color: e.key == selected ? transitMint : const Color(0xFFF3F5F8),
-            borderRadius: BorderRadius.circular(10),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(10),
-              onTap: () => onChanged(e.key),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  vertical: 10,
-                  horizontal: 13,
+      for (final (index, entry) in values.entries.indexed) ...[
+        if (index > 0) const SizedBox(width: 6),
+        Expanded(
+          flex: days && index == 0 ? 16 : 10,
+          child: Semantics(
+            selected: entry.key == selected,
+            button: true,
+            child: Material(
+              color: entry.key == selected ? mistBlue : Colors.white,
+              shape: RoundedRectangleBorder(
+                side: BorderSide(
+                  color: entry.key == selected ? mistBlue : mistBorder,
                 ),
-                child: Text(
-                  e.value,
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: e.key == selected
-                        ? FontWeight.w800
-                        : FontWeight.w500,
-                    color: e.key == selected ? transitGreen : transitMuted,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: InkWell(
+                onTap: () => onChanged(entry.key),
+                borderRadius: BorderRadius.circular(14),
+                child: SizedBox(
+                  height: 46,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 5),
+                    child: Center(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          entry.value,
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                            color: entry.key == selected
+                                ? Colors.white
+                                : transitMuted,
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               ),
             ),
           ),
         ),
+      ],
     ],
+  );
+}
+
+class SheetGrip extends StatelessWidget {
+  const SheetGrip({super.key});
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    height: 22,
+    child: Center(
+      child: Container(
+        width: 39,
+        height: 4.5,
+        decoration: BoxDecoration(
+          color: const Color(0xff9dacc1),
+          borderRadius: BorderRadius.circular(8),
+        ),
+      ),
+    ),
   );
 }

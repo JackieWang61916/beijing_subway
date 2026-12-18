@@ -14,31 +14,42 @@
 
 ## Android 内测版
 
+**[下载 MetroMind 0.2.0 雾蓝版 APK](https://github.com/JackieWang61916/beijing_subway/releases/download/v0.2.0/MetroMind-0.2.0-universal.apk)**　·　[SHA-256 校验文件](https://github.com/JackieWang61916/beijing_subway/releases/download/v0.2.0/MetroMind-0.2.0-universal.apk.sha256)　·　[版本说明](https://github.com/JackieWang61916/beijing_subway/releases/tag/v0.2.0)
+
+适用于 Android 7.0 及以上，通用包包含 ARM64、ARMv7 和 x86_64。这个内测包沿用旧版的 Android 调试证书签名，仅供测试。安装包自带 **28 条线路、439 个可选站点组** 的离线资料，搜索、地图与路线计算均在本机完成。
+
+| 线网首页 | 按线选站 | 车站首末班 |
+| :---: | :---: | :---: |
+| [![雾蓝版线网首页及底部选站面板](docs/screenshots/android-home.png)](docs/screenshots/android-home.png) | [![按 1 号线站序浏览并查看换乘线路](docs/screenshots/android-picker.png)](docs/screenshots/android-picker.png) | [![西单站两个方向的首末班时刻](docs/screenshots/android-station.png)](docs/screenshots/android-station.png) |
+
 | 按时间比较 | 少换乘 | 出行设置 |
 | :---: | :---: | :---: |
-| [![六道口到车公庄的地图高亮与三条候选路线](docs/screenshots/android-auto.png)](docs/screenshots/android-auto.png) | [![切换到少换乘后，地图高亮经清河站和西直门的路线](docs/screenshots/android-fewest.png)](docs/screenshots/android-fewest.png) | [![选择到达起点站台的时间、出行日期和换乘预留](docs/screenshots/android-settings.png)](docs/screenshots/android-settings.png) |
+| [![北京南站到国贸的两种时刻方案](docs/screenshots/android-auto.png)](docs/screenshots/android-auto.png) | [![少换乘方案在大望路换乘](docs/screenshots/android-fewest.png)](docs/screenshots/android-fewest.png) | [![调整出发时间与换乘预留并预览结果](docs/screenshots/android-settings.png)](docs/screenshots/android-settings.png) |
 
-以上为 Flutter 应用在 Android 模拟器上的运行截图，点击可查看原图。内测数据覆盖 **28 条线路**，可从 **439 个站点组** 中选择起终点。搜索、地图和路线计算都在本机完成。
+以上图片来自 Android 17 模拟器中实际运行的 Flutter 应用。点开可看原图，也可以查看[分段乘车详情](docs/screenshots/android-itinerary.png)。
 
-### 从六道口到车公庄，怎么选？
+### 从北京南站到国贸，怎么选？
 
-截图中的乘客在工作日 07:45 到达六道口站台。选好终点后，路线卡片自动弹出，地图同步高亮当前方案。
+以周一至周四 07:45 到达北京南站站台、终点选择国贸的 1 号线站点组、换乘不额外预留为例，本地时刻表有两种候选方案。
 
-- **赶时间**时，按时间比较会优先显示表列时刻最早的方案。图中经蓟门桥、北太平庄和积水潭，换乘 3 次，试算约 27 分钟，包含候车和换乘步行估值。
-- **想少换一次车**时，在同一张卡片切换到「少换乘」。图中经清河站和西直门，换乘 2 次。这里的 31 分钟只计算乘车时间，不能直接与前面的 27 分钟比较。
+- **想早到**，经宣武门、建国门换乘两次，试算 29 分钟，表列 08:14 到达。
+- **想少换一次车**，经西单换乘一次，试算 31 分钟，表列 08:16 到达。
+
+切换到「少换乘」会直接按静态线网比较换乘次数。图中经大望路换乘一次，经过 10 站，计划乘车约 27 分钟。这个数字不含候车和步行，不能与上面的总时长直接比较。
 
 | 操作 | 可以看到什么 |
 | --- | --- |
-| 点站名或站点圆点 | 查看途经线路、方向、下一停靠站及表列首末班范围，也可以直接设为起点或终点。 |
-| 上拉或下拉路线卡片 | 上拉查看分段乘车、候车和步行详情，点站数展开中途站。下拉保留方案栏，腾出空间看地图。 |
-| 切换方案 | 比较最多三条候选路线。用时和换乘次数相同时，优先显示不同的换乘站。 |
-| 点卡片右上角的时间 | 调整到达起点站台的时间、日期组和每次换乘预留。应用设置后自动重新计算。 |
+| 点站名或地图圆点 | 查看线路、下一停靠站和表列首末班，设置起点或终点。 |
+| 点选站框 | 搜索站名、线路，或在左栏选择线路、按站序查找。 |
+| 拖动面板或切换方案 | 下拉腾出地图空间，上拉浏览最多三条方案。点卡片同步高亮路线。 |
+| 点「路线详情」 | 按时间轴查看候车、乘车和步行，点站数展开途经站与通过不停站。 |
+| 点右上角的时间 | 预览日期、时间、步行假设或换乘预留变化后的方案，点「应用设置」重新比较。 |
 
 > **出行提示**　时间比较使用站点表列发车分钟和候选班次链，无法保证实际到站时间或一定能赶上换乘。缺少步行资料的方案会标注“含假设”，默认每次按 5 分钟试算，可修改。短交路、节假日及临时运营变动请以运营方公告为准。
 
 ## 八屏交互原型
 
-下图用北京南站到国贸的行程展示选站、路线比较、换乘详情和末班车后无可接续班次等场景。它是界面设计稿，当前 Android 版的实际样式见[上方截图](#android-内测版)。
+下图用北京南站到国贸的行程展示选站、路线比较、换乘详情和末班车后无可接续班次等场景。雾蓝版已用原生 Flutter 组件实现，实际运行界面见[上方截图](#android-内测版)。
 
 [![MetroMind 八屏交互原型，包含线网图、搜索选站、按时间比较、乘车详情、车站首末班、出行设置、少换乘和无可接续班次](design/preview/MetroMind.png)](design/preview/MetroMind.png)
 
@@ -49,7 +60,7 @@
 
 ## 本地运行
 
-**公开仓库提供源码、数据契约和开发样例。** 完整北京线网、原始采集资料、研究数据库、内测 APK 和含候选数据的预览组件未随仓库发布。仅克隆仓库即可验证样例流水线，运行完整 App 还需要本地数据。
+**源码仓库提供代码、数据契约和开发样例。** 完整 APK 在 [GitHub Releases](https://github.com/JackieWang61916/beijing_subway/releases/tag/v0.2.0) 分发。Git 不跟踪全网 JSON、原始采集资料、研究数据库或含完整数据的预览组件。克隆仓库即可验证样例流水线，运行完整 App 需先准备下述本地数据。
 
 ### 验证开发样例
 
@@ -113,7 +124,7 @@ node design/preview/check.mjs
 
 ### 数据与验证
 
-全网内测使用北京地铁、京港地铁和北京市交通委员会的公开资料，以及 [Beijing-Subway-Tools 固定快照](https://github.com/Mick235711/Beijing-Subway-Tools/tree/629ce448f5b749e6d7e318af3cb57ec705a4402e)。第三方数据的再发布许可仍待核验。参见[来源登记](data/sources/sources.yaml)、[许可台账](data/sources/licenses.yaml)和[字段映射](data/sources/field_mapping.md)。
+全网内测使用北京地铁、京港地铁和北京市交通委员会的公开资料，以及 [Beijing-Subway-Tools 固定快照](https://github.com/Mick235711/Beijing-Subway-Tools/tree/629ce448f5b749e6d7e318af3cb57ec705a4402e)。本次内测包随附[数据来源及第三方声明](apps/mobile/assets/credits.txt)，各原始资料的权利归相应权利人。参见[来源登记](data/sources/sources.yaml)、[许可台账](data/sources/licenses.yaml)和[字段映射](data/sources/field_mapping.md)。
 
 [全网可达性检查](creativelog/2026-12-17-v11-network-timetable.md)在四种运行图下分别以 07:45 为起点，覆盖 769,128 个有向站点组与日期组组合。这项检查验证了指定条件下的连通性，不能证明任意时刻的实际换乘可行性。实时到站、全网票价与无障碍通行仍待核验。
 

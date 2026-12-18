@@ -10,13 +10,14 @@ class _RouteResults extends StatefulWidget {
     required this.onSettings,
     required this.onBack,
     required this.onSwap,
+    required this.onInfo,
     required this.onStationTap,
   });
   final _NetworkAssets assets;
   final CandidateStationGroup origin, destination;
   final _TravelSettings settings;
   final ValueChanged<_TravelSettings> onSettings;
-  final VoidCallback onBack, onSwap;
+  final VoidCallback onBack, onSwap, onInfo;
   final ValueChanged<MetroMapSelection> onStationTap;
 
   @override
@@ -33,10 +34,9 @@ class _RouteResultsState extends State<_RouteResults> {
   int _selected = 0;
   late final CandidateRoute? _fewest = widget.assets.network
       .findRouteBetweenGroups(widget.origin, widget.destination);
-  late List<TimetableOption> _options = _compare();
+  late List<TimetableOption> _options = _compare(widget.settings);
 
-  List<TimetableOption> _compare() {
-    final prefs = widget.settings;
+  List<TimetableOption> _compare(_TravelSettings prefs) {
     return widget.assets.preview?.compare(
           widget.origin,
           widget.destination,
@@ -53,28 +53,27 @@ class _RouteResultsState extends State<_RouteResults> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.settings != widget.settings) {
       _selected = 0;
-      _options = _compare();
+      _options = _compare(widget.settings);
     }
   }
 
+  String get _journeyTitle =>
+      '${widget.origin.name} → ${widget.destination.name}';
+
   Future<void> _configure(VoidCallback resetScroll) async {
-    final value = await showModalBottomSheet<_TravelSettings>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      showDragHandle: true,
-      builder: (_) => _TravelSettingsPanel(
-        initial: widget.settings,
-        showAssumption:
-            _options.isEmpty ||
-            _options.any((o) => o.hasAssumption) ||
-            widget.settings.unknownMinutes != 5,
+    final value = await Navigator.push<_TravelSettings>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => _TravelSettingsPanel(
+          initial: widget.settings,
+          tripTitle: _journeyTitle,
+          compare: _compare,
+        ),
       ),
     );
-    if (mounted && value != null) {
-      resetScroll();
-      widget.onSettings(value);
-    }
+    if (!mounted || value == null) return;
+    resetScroll();
+    widget.onSettings(value);
   }
 
   String _title(TimetableOption o) => o.via.isEmpty
@@ -141,43 +140,47 @@ class _RouteResultsState extends State<_RouteResults> {
   }
 
   Widget _modes(VoidCallback resetScroll) {
-    Widget tab(bool timed, String text) {
-      final selected = _byTime == timed;
+    Widget tab(bool timed, String label) {
+      final active = _byTime == timed;
       return Semantics(
-        selected: selected,
+        selected: active,
         button: true,
         child: InkWell(
+          borderRadius: BorderRadius.circular(10),
           onTap: () {
-            if (_byTime == timed) return;
+            if (active) return;
             resetScroll();
             setState(() => _byTime = timed);
           },
-          borderRadius: BorderRadius.circular(10),
           child: SizedBox(
-            height: 48,
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                Text(
-                  text,
-                  style: TextStyle(
-                    color: selected ? transitInk : transitMuted,
-                    fontSize: 16,
-                    fontWeight: selected ? FontWeight.w900 : FontWeight.w500,
+            height: 44,
+            child: Center(
+              child: Stack(
+                children: [
+                  if (active)
+                    Positioned(
+                      bottom: 1,
+                      left: 0,
+                      right: 0,
+                      child: Container(
+                        height: 7,
+                        decoration: BoxDecoration(
+                          color: const Color(0xffbac8e4),
+                          borderRadius: BorderRadius.circular(5),
+                        ),
+                      ),
+                    ),
+                  Text(
+                    label,
+                    style: TextStyle(
+                      fontSize: active ? 17 : 15,
+                      height: 1.3,
+                      fontWeight: active ? FontWeight.w800 : FontWeight.w600,
+                      color: active ? transitInk : transitMuted,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 8),
-                AnimatedContainer(
-                  duration: const Duration(milliseconds: 160),
-                  height: 3,
-                  width: selected ? 28 : 0,
-                  decoration: BoxDecoration(
-                    color: transitGreen,
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                ),
-                const SizedBox(height: 4),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -186,42 +189,60 @@ class _RouteResultsState extends State<_RouteResults> {
 
     return Row(
       children: [
-        tab(true, '按时间比较'),
-        const SizedBox(width: 22),
-        tab(false, '少换乘'),
-        const Spacer(),
-        if (_byTime && widget.assets.preview != null)
-          Flexible(
-            fit: FlexFit.loose,
-            flex: 4,
-            child: Align(
-              alignment: Alignment.centerRight,
-              child: TextButton(
-                key: const Key('travel-settings'),
-                style: TextButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(horizontal: 6),
-                  minimumSize: const Size(0, 44),
-                ),
-                onPressed: () => _configure(resetScroll),
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Icons.tune_rounded, size: 18),
-                      const SizedBox(width: 5),
-                      Text(
-                        serviceClock(widget.settings.minute),
-                        style: const TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+        Expanded(
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (widget.assets.preview != null) ...[
+                    tab(true, '按时间比较'),
+                    const SizedBox(width: 17),
+                  ],
+                  tab(false, '少换乘'),
+                ],
               ),
             ),
+          ),
+        ),
+        const SizedBox(width: 6),
+        if (_byTime && widget.assets.preview != null)
+          Tooltip(
+            message: '出行设置',
+            child: TextButton(
+              key: const Key('travel-settings'),
+              onPressed: () => _configure(resetScroll),
+              style: TextButton.styleFrom(
+                foregroundColor: transitInk,
+                backgroundColor: Colors.white,
+                side: const BorderSide(color: mistBorder),
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                minimumSize: const Size(0, 36),
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.schedule_rounded, size: 16),
+                  const SizedBox(width: 5),
+                  Text(
+                    serviceClock(widget.settings.minute),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 14,
+                    ),
+                  ),
+                  const Icon(Icons.keyboard_arrow_down_rounded, size: 16),
+                ],
+              ),
+            ),
+          )
+        else
+          const Text(
+            '静态线网',
+            style: TextStyle(fontSize: 12, color: transitMuted),
           ),
       ],
     );
@@ -266,7 +287,7 @@ class _RouteResultsState extends State<_RouteResults> {
                     children: [
                       const Icon(
                         Icons.swap_horiz_rounded,
-                        color: transitGreen,
+                        color: mistBlue,
                         size: 19,
                       ),
                       const SizedBox(width: 6),
@@ -316,182 +337,275 @@ class _RouteResultsState extends State<_RouteResults> {
     );
   }
 
+  Future<void> _openDetail(int index, VoidCallback showMap) async {
+    if (_byTime && _selected != index) setState(() => _selected = index);
+    final map = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => _JourneyDetail(
+          option: _byTime ? _options[index] : null,
+          staticRoute: _byTime ? null : _fewest,
+          assets: widget.assets,
+          origin: widget.origin.name,
+          destination: widget.destination.name,
+          onInfo: widget.onInfo,
+        ),
+      ),
+    );
+    if (mounted && map == true) showMap();
+  }
+
   Widget _staticContent(VoidCallback showMap) {
     final route = _fewest;
     if (route == null) {
       return const Padding(
-        padding: EdgeInsets.all(18),
+        padding: EdgeInsets.all(20),
         child: Text('当前线网没有可用的少换乘路线。'),
       );
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (widget.assets.preview == null)
-          const Padding(
-            padding: EdgeInsets.all(8),
-            child: Text('时刻数据不可用，已显示少换乘路线。'),
-          ),
-        _RouteSummary(route: route, assets: widget.assets),
+        if (widget.assets.preview == null) const MistNote('时刻数据不可用，已显示少换乘路线。'),
+        const SizedBox(height: 9),
+        _RouteSummary(
+          route: route,
+          assets: widget.assets,
+          onDetail: () => _openDetail(0, showMap),
+        ),
+        const SizedBox(height: 10),
+        const Text(
+          '乘车与换乘步骤',
+          style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+        ),
+        const SizedBox(height: 6),
+        _RouteItinerary(route: route, assets: widget.assets),
         const SizedBox(height: 14),
-        _Panel(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+        _MapButton(onPressed: showMap),
+      ],
+    );
+  }
+
+  Widget _timedContent(VoidCallback showMap) {
+    final prefs = widget.settings;
+    final first = _options.first.endSeconds;
+
+    final order = [
+      _selected,
+      for (final i in Iterable<int>.generate(_options.length))
+        if (i != _selected) i,
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                '${transitDays[prefs.day]} · ${prefs.bufferLabel}',
+                style: const TextStyle(fontSize: 12, color: transitMuted),
+              ),
+            ),
+            TextButton(
+              onPressed: widget.onInfo,
+              style: TextButton.styleFrom(
+                foregroundColor: transitMuted,
+                minimumSize: const Size(0, 35),
+                padding: EdgeInsets.zero,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+              child: const Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text('离线试算', style: TextStyle(fontSize: 12)),
+                  SizedBox(width: 4),
+                  Icon(Icons.info_outline_rounded, size: 15),
+                ],
+              ),
+            ),
+          ],
+        ),
+        for (final i in order) ...[
+          _TripCard(
+            key: Key('option-$i'),
+            option: _options[i],
+            assets: widget.assets,
+            title: _title(_options[i]),
+            selected: i == _selected,
+            badge: _options[i].endSeconds == first
+                ? (i == 0 ? '最快' : '并列最快')
+                : null,
+            onSelect: () {
+              if (i == _selected) {
+                _openDetail(i, showMap);
+              } else {
+                setState(() => _selected = i);
+              }
+            },
+            onDetail: () => _openDetail(i, showMap),
+          ),
+          const SizedBox(height: 10),
+        ],
+        const MistNote('离线试算，非实时到站。步行估值不含进出站。'),
+      ],
+    );
+  }
+
+  Widget _unavailable() {
+    return Column(
+      children: [
+        Expanded(
+          child: Stack(
+            fit: StackFit.expand,
             children: [
-              Text('乘车与换乘步骤', style: Theme.of(context).textTheme.titleMedium),
-              const SizedBox(height: 8),
-              _RouteItinerary(route: route, assets: widget.assets),
+              Opacity(
+                opacity: .19,
+                child: IgnorePointer(
+                  child: ColorFiltered(
+                    colorFilter: const ColorFilter.mode(
+                      mistDeep,
+                      BlendMode.modulate,
+                    ),
+                    child: MetroSchematicMap(
+                      mapJson: widget.assets.mapJson,
+                      highlighted: const [],
+                      showControls: false,
+                      lineIdsByMapName: widget.assets.mapLineIds,
+                      boardableStationsByLineId: widget.assets.boardableNames,
+                    ),
+                  ),
+                ),
+              ),
+              Container(
+                decoration: const BoxDecoration(
+                  gradient: RadialGradient(
+                    radius: .82,
+                    colors: [mistDeep, Color(0x902b3e5a), Colors.transparent],
+                  ),
+                ),
+              ),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.nightlight_outlined,
+                      size: 40,
+                      color: mistIce,
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      serviceClock(widget.settings.minute),
+                      style: const TextStyle(
+                        color: mistIce,
+                        fontSize: 58,
+                        fontWeight: FontWeight.w700,
+                        height: 1.2,
+                        letterSpacing: -2,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      '${transitDays[widget.settings.day]} · 起点站台时间',
+                      style: const TextStyle(color: Colors.white, fontSize: 14),
+                    ),
+                  ],
+                ),
+              ),
             ],
           ),
         ),
-        const SizedBox(height: 12),
-        _MapButton(onPressed: showMap),
+        ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.sizeOf(context).height * .61,
+          ),
+          child: DecoratedBox(
+            decoration: mistPanel,
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(22, 0, 22, 24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const SheetGrip(),
+                  const Text(
+                    '暂无可接续的班次',
+                    style: TextStyle(
+                      color: transitInk,
+                      fontSize: 23,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  const Text(
+                    '当前离线时刻表没有可接续的方案。可以提前出发，或查看少换乘路线。',
+                    style: TextStyle(color: transitMuted, height: 1.55),
+                  ),
+                  const SizedBox(height: 18),
+                  MistAction(
+                    '调整出发时间',
+                    key: const Key('travel-settings'),
+                    icon: Icons.schedule_rounded,
+                    onPressed: () => _configure(() {}),
+                  ),
+                  TextButton(
+                    onPressed: () => setState(() => _byTime = false),
+                    child: const Text('查看少换乘路线'),
+                  ),
+                  const MistNote('少换乘仅按静态线网规划，不代表此时有车。'),
+                ],
+              ),
+            ),
+          ),
+        ),
       ],
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final options = _options;
-    final chosen = !_byTime || options.isEmpty ? null : options[_selected];
-    final cards = [
-      if (chosen != null) (_selected, chosen),
-      ...options.indexed.where((e) => e.$1 != _selected),
-    ];
+    final empty = _byTime && _options.isEmpty;
+    final chosen = _byTime && !empty ? _options[_selected] : null;
     return Scaffold(
+      backgroundColor: empty ? mistDeep : mistBackground,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: empty ? mistDeep : mistPaper,
+        foregroundColor: empty ? Colors.white : transitInk,
         leading: BackButton(onPressed: widget.onBack),
         title: Text(
-          '${widget.origin.name} → ${widget.destination.name}',
+          _journeyTitle,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            fontWeight: FontWeight.w800,
+            fontSize: 18,
+            color: empty ? Colors.white : transitInk,
+          ),
         ),
         actions: [
           IconButton(
             tooltip: '交换起终点',
-            icon: const Icon(Icons.swap_horiz_rounded),
             onPressed: widget.onSwap,
+            style: IconButton.styleFrom(
+              backgroundColor: empty ? Colors.white12 : const Color(0xffdfe8f6),
+              foregroundColor: empty ? Colors.white : mistBlue,
+            ),
+            icon: const Icon(Icons.swap_horiz_rounded, size: 21),
           ),
-          const SizedBox(width: 4),
+          const SizedBox(width: 10),
         ],
       ),
       body: SafeArea(
-        child: ResultsSheet(
-          map: _map(chosen),
-          tabs: _modes,
-          summary: _summary,
-          content: (showMap, showDetails) => !_byTime
-              ? _staticContent(showMap)
-              : Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    if (widget.assets.preview != null)
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(4, 2, 4, 10),
-                        child: Wrap(
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          spacing: 6,
-                          runSpacing: 4,
-                          children: [
-                            const Icon(
-                              Icons.schedule_rounded,
-                              size: 15,
-                              color: transitMuted,
-                            ),
-                            Text(
-                              '${transitDays[widget.settings.day]} · ${widget.settings.bufferLabel}',
-                              style: const TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                            const Text(
-                              '· 离线试算',
-                              style: TextStyle(fontSize: 12),
-                            ),
-                          ],
-                        ),
-                      ),
-                    if (options.isEmpty)
-                      _Panel(
-                        child: Text(
-                          widget.assets.preview == null
-                              ? '时刻数据暂不可用，请切换到少换乘。'
-                              : '当前时刻没有可接续的候选班次。请调整时间或切换到少换乘。',
-                        ),
-                      ),
-                    for (final (index, o) in cards)
-                      Card(
-                        key: Key('option-$index'),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(18),
-                          side: BorderSide(
-                            color: index == _selected
-                                ? transitGreen
-                                : const Color(0xFFE5E9EF),
-                            width: index == _selected ? 1.5 : 1,
-                          ),
-                        ),
-                        margin: const EdgeInsets.only(bottom: 10),
-                        clipBehavior: Clip.antiAlias,
-                        child: ExpansionTile(
-                          key: ValueKey(o),
-                          onExpansionChanged: (open) {
-                            if (open) {
-                              setState(() => _selected = index);
-                              showDetails();
-                            }
-                          },
-                          maintainState: false,
-                          shape: const Border(),
-                          collapsedShape: const Border(),
-                          showTrailingIcon: false,
-                          tilePadding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 9,
-                          ),
-                          title: _TripSummary(
-                            o,
-                            widget.assets,
-                            _title(o),
-                            badge: index == 0
-                                ? '最快'
-                                : o.endSeconds == options.first.endSeconds
-                                ? '并列最快'
-                                : null,
-                          ),
-                          childrenPadding: const EdgeInsets.fromLTRB(
-                            16,
-                            0,
-                            16,
-                            16,
-                          ),
-                          children: [
-                            const Divider(height: 16),
-                            for (final (i, s) in o.steps.indexed)
-                              _LegDetail(s, widget.assets, i),
-                            const SizedBox(height: 12),
-
-                            _MapButton(
-                              onPressed: () {
-                                setState(() => _selected = index);
-                                showMap();
-                              },
-                            ),
-                          ],
-                        ),
-                      ),
-                    const SizedBox(height: 6),
-                    if (widget.assets.preview != null)
-                      Text(
-                        '线网基准 ${widget.assets.network.asOf ?? "待核"} · 按站点表列发车时刻比较，非实时到站。换乘步行使用社区资料或反向估算，不含进出站。',
-                      ),
-                    const SizedBox(height: 8),
-                    const Text('节假日请核对运营公告。备选路线只展示部分不同换乘方案。'),
-                  ],
-                ),
-        ),
+        top: false,
+        child: empty
+            ? _unavailable()
+            : ResultsSheet(
+                map: _map(chosen),
+                tabs: _modes,
+                summary: _summary,
+                keepSummary: _byTime && _options.length >= 3,
+                staticRoute: !_byTime,
+                content: _byTime ? _timedContent : _staticContent,
+              ),
       ),
     );
   }
@@ -531,7 +645,7 @@ class _OptionTab extends StatelessWidget {
       selected: selected,
       button: true,
       child: Material(
-        color: selected ? transitGreen : const Color(0xFFF1F4F6),
+        color: selected ? mistBlue : const Color(0xFFFFFFFF),
         borderRadius: BorderRadius.circular(12),
         child: InkWell(
           onTap: onTap,
@@ -572,291 +686,201 @@ class _OptionTab extends StatelessWidget {
   }
 }
 
-class _TripSummary extends StatelessWidget {
-  const _TripSummary(this.option, this.assets, this.title, {this.badge});
+class _TripCard extends StatelessWidget {
+  const _TripCard({
+    super.key,
+    required this.option,
+    required this.assets,
+    required this.title,
+    required this.selected,
+    required this.onSelect,
+    required this.onDetail,
+    required this.badge,
+  });
   final TimetableOption option;
   final _NetworkAssets assets;
   final String title;
+  final bool selected;
   final String? badge;
+  final VoidCallback onSelect, onDetail;
 
   @override
   Widget build(BuildContext context) {
-    final mins = (option.elapsedSeconds / 60).ceil();
-    final duration = mins >= 60
-        ? '${mins ~/ 60}小时${mins % 60 == 0 ? "" : "${mins % 60}分"}'
-        : '$mins分钟';
     final rides = option.steps.where((s) => !s.isWalk).toList();
-    final clock = serviceClock((option.endSeconds / 60).ceil());
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                '约 $duration',
-                style: const TextStyle(
-                  fontSize: 23,
-                  height: 1.3,
-                  fontWeight: FontWeight.w900,
-                  color: transitInk,
-                ),
-              ),
-            ),
-            if (badge != null)
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-                decoration: BoxDecoration(
-                  color: transitMint,
-                  borderRadius: BorderRadius.circular(7),
-                ),
-                child: Text(
-                  badge!,
-                  style: const TextStyle(
-                    color: transitGreen,
-                    fontWeight: FontWeight.w700,
-                    fontSize: 12,
-                  ),
-                ),
-              ),
-            const Icon(Icons.expand_more_rounded, color: transitMuted),
-          ],
-        ),
-        const SizedBox(height: 12),
-        LineStrip([
-          for (final r in rides)
-            (
-              name: assets.lineNames[r.lineId] ?? r.lineId,
-              color: assets.lineColors[r.lineId] ?? transitGreen,
-              weight: r.durationSeconds,
-            ),
-        ]),
-        const SizedBox(height: 10),
-        Text(
-          '${option.rideStops} 站  ·  ${option.transfers} 次换乘  ·  ${option.steps.last.isWalk ? "估计" : "表列"} $clock',
-          style: const TextStyle(
-            fontSize: 14,
-            color: transitMuted,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        if (option.walkSeconds > 0)
-          Padding(
-            padding: const EdgeInsets.only(top: 4),
-            child: Text(
-              '换乘步行约 ${_duration(option.walkSeconds)}${option.hasAssumption ? '（含假设）' : ''}',
-              style: const TextStyle(fontSize: 13, color: transitMuted),
-            ),
-          ),
-        ...[
-          const SizedBox(height: 12),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-            decoration: BoxDecoration(
-              color: const Color(0xFFF0FAF7),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Row(
-              children: [
-                const Icon(
-                  Icons.directions_subway_rounded,
-                  color: transitGreen,
-                  size: 18,
-                ),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Text(
-                    title,
-                    style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: transitInk,
-                    ),
-                  ),
-                ),
-                if (rides.isNotEmpty)
-                  Text(
-                    '${serviceClock(rides.first.startSeconds ~/ 60)} 上车',
-                    style: const TextStyle(
-                      color: transitGreen,
-                      fontWeight: FontWeight.w800,
-                      fontSize: 13,
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ],
-      ],
-    );
-  }
-}
-
-class _LegDetail extends StatelessWidget {
-  const _LegDetail(this.step, this.assets, this.index);
-  final TimetableStep step;
-  final _NetworkAssets assets;
-  final int index;
-
-  @override
-  Widget build(BuildContext context) {
-    final s = step;
-    final color = assets.lineColors[s.lineId] ?? transitGreen;
-    if (s.isWalk) {
-      final basis = s.walkBasis == 'unknown'
-          ? '步行假设'
-          : s.walkBasis == 'github_spec_reverse'
-          ? '反向估算'
-          : '步行估算';
-      final place = s.from == s.to ? '' : '  ${s.from} → ${s.to}';
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 10),
-        child: Row(
-          children: [
-            const Icon(Icons.directions_walk_rounded, color: transitGreen),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                '${s.transferType == "in_station" ? "站内换乘" : "出站换乘"}$place · $basis ${_duration(s.durationSeconds)}${s.bufferSeconds > 0 ? " · 预留 ${_duration(s.bufferSeconds)}" : ""}',
-                style: const TextStyle(
-                  color: transitMuted,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-          ],
-        ),
-      );
-    }
-    Widget station(String name, int seconds) => Row(
-      children: [
-        Expanded(
-          child: Text(
-            name,
-            style: const TextStyle(
-              fontSize: 18,
-              color: transitInk,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-        ),
-        Text(
-          serviceClock(seconds ~/ 60),
-          style: const TextStyle(
-            fontWeight: FontWeight.w700,
-            color: transitMuted,
-            fontSize: 15,
-          ),
-        ),
-      ],
-    );
-    final via = [
-      for (final id in s.nodeIds.skip(1).take(s.nodeIds.length - 2))
-        assets.network.stationById[id]!.name,
-    ];
-    return Stack(
-      children: [
-        Positioned(
-          left: 9,
-          top: 14,
-          bottom: 13,
-          width: 6,
-          child: ColoredBox(color: color),
-        ),
-        for (final top in [true, false])
-          Positioned(
-            left: 2,
-            top: top ? 4 : null,
-            bottom: top ? null : 3,
-            child: Container(
-              width: 20,
-              height: 20,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: Colors.white,
-                border: Border.all(width: 4, color: color),
-              ),
-            ),
-          ),
-        Padding(
-          padding: const EdgeInsets.only(left: 36),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              station(s.from, s.startSeconds),
-              const SizedBox(height: 9),
-              Wrap(
-                spacing: 8,
-                runSpacing: 5,
-                crossAxisAlignment: WrapCrossAlignment.center,
+    final color = selected ? Colors.white : transitInk;
+    final muted = selected ? const Color(0xffe1ebfa) : transitMuted;
+    final minor = TextStyle(color: muted, fontSize: 12, height: 1.3);
+    final changes = option.transfers == 0 ? '直达' : '换乘 ${option.transfers} 次';
+    return Semantics(
+      selected: selected,
+      child: Material(
+        color: Colors.white,
+        clipBehavior: Clip.antiAlias,
+        borderRadius: BorderRadius.circular(21),
+        child: Ink(
+          decoration: BoxDecoration(gradient: selected ? mistNight : null),
+          child: InkWell(
+            onTap: onSelect,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 11, 11, 4),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  LineBadge(assets.lineNames[s.lineId] ?? s.lineId, color),
-                  Text(
-                    s.direction,
-                    style: const TextStyle(
-                      color: transitMuted,
-                      fontWeight: FontWeight.w700,
-                    ),
+                  Row(
+                    children: [
+                      Text(
+                        '${(option.elapsedSeconds / 60).ceil()}',
+                        style: TextStyle(
+                          color: color,
+                          fontSize: 32,
+                          letterSpacing: -1.4,
+                          fontWeight: FontWeight.w800,
+                          height: 1.15,
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        '分钟',
+                        style: TextStyle(
+                          color: color,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      if (badge != null)
+                        Container(
+                          margin: const EdgeInsets.only(left: 8),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 7,
+                            vertical: 3,
+                          ),
+                          decoration: BoxDecoration(
+                            color: mistIce,
+                            borderRadius: BorderRadius.circular(7),
+                          ),
+                          child: Text(
+                            badge!,
+                            style: const TextStyle(
+                              color: mistDeep,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                      const SizedBox(width: 5),
+                      Expanded(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerRight,
+                          child: Text(
+                            '${option.rideStops} 站  ·  $changes',
+                            style: TextStyle(
+                              color: color,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  LineStrip([
+                    for (final s in rides)
+                      (
+                        name: assets.lineName(s.lineId),
+                        color: assets.lineColor(s.lineId),
+                      ),
+                  ]),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (rides.isNotEmpty) ...[
+                                Text(
+                                  '${serviceClock(rides.first.startSeconds ~/ 60)} 上车',
+                                  style: minor,
+                                ),
+                                const SizedBox(width: 3),
+                                Icon(
+                                  Icons.arrow_forward_rounded,
+                                  color: muted,
+                                  size: 14,
+                                ),
+                                const SizedBox(width: 3),
+                              ],
+                              Text(
+                                '${option.steps.last.isWalk ? '预计' : '表列'} ${serviceClock(option.endSeconds ~/ 60)} 到达',
+                                style: minor,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      if (option.walkSeconds > 0) ...[
+                        const SizedBox(width: 4),
+                        Icon(
+                          Icons.directions_walk_rounded,
+                          color: muted,
+                          size: 16,
+                        ),
+                        Text(
+                          '${option.hasAssumption ? '含假设' : '约'} ${_duration(option.walkSeconds)}',
+                          style: minor,
+                        ),
+                      ],
+                    ],
+                  ),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          title,
+                          style: TextStyle(
+                            color: color,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 13,
+                          ),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      TextButton(
+                        style: TextButton.styleFrom(
+                          padding: EdgeInsets.zero,
+                          minimumSize: const Size(70, 40),
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          foregroundColor: selected ? mistIce : mistBlue,
+                        ),
+                        onPressed: onDetail,
+                        child: const Row(
+                          children: [
+                            Text(
+                              '路线详情',
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            Icon(Icons.chevron_right_rounded, size: 16),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
-              const SizedBox(height: 10),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 9,
-                ),
-                decoration: BoxDecoration(
-                  color: transitMint,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Text(
-                  '${s.reboard ? "同线换车 · 预留 ${_duration(s.bufferSeconds)} · " : ""}候车 ${_duration(s.waitSeconds)}',
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w700,
-                    color: transitGreen,
-                    fontSize: 14,
-                  ),
-                ),
-              ),
-              if (s.loopContinuationId != null) const Text('含环线首尾推定接续'),
-              if (via.isNotEmpty)
-                ExpansionTile(
-                  key: Key('via-$index'),
-                  tilePadding: EdgeInsets.zero,
-                  shape: const Border(),
-                  collapsedShape: const Border(),
-                  dense: true,
-                  title: Text(
-                    '${s.rideStops} 站  ·  ${_duration(s.durationSeconds)}',
-                    style: const TextStyle(
-                      color: transitMuted,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  children: [
-                    for (final n in via)
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: Padding(
-                          padding: const EdgeInsets.only(bottom: 8),
-                          child: Text(s.passing.contains(n) ? '$n（通过不停）' : n),
-                        ),
-                      ),
-                  ],
-                )
-              else
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 10),
-                  child: Text('1 站  ·  ${_duration(s.durationSeconds)}'),
-                ),
-              station(s.to, s.endSeconds),
-            ],
+            ),
           ),
         ),
-      ],
+      ),
     );
   }
 }

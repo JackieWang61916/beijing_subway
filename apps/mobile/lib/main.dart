@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -16,14 +17,12 @@ part 'travel_settings.dart';
 part 'station_picker.dart';
 part 'station_details.dart';
 
-const _background = Color(0xFFF3F6F9);
-const _surface = Color(0xFFFFFFFF);
-const _border = Color(0xFFE5E9EF);
-const _ink = Color(0xFF19282D);
+const _background = mistBackground;
+const _surface = Colors.white;
+const _border = mistBorder;
+const _ink = transitInk;
 const _muted = transitMuted;
-const _mint = transitGreen;
-const _accent = transitGreen;
-const _destinationColor = Color(0xFFE95155);
+const _accent = mistBlue;
 
 void main() {
   runApp(const MetroMindApp());
@@ -61,7 +60,7 @@ class _MetroMindAppState extends State<MetroMindApp> {
             ).copyWith(
               primary: _accent,
               onPrimary: Colors.white,
-              secondary: _mint,
+              secondary: mistDeep,
               onSecondary: Colors.white,
               surface: _surface,
               onSurface: _ink,
@@ -72,7 +71,7 @@ class _MetroMindAppState extends State<MetroMindApp> {
           foregroundColor: _ink,
           surfaceTintColor: Colors.transparent,
           elevation: 0,
-          centerTitle: false,
+          centerTitle: true,
           titleTextStyle: TextStyle(
             color: _ink,
             fontSize: 19,
@@ -131,7 +130,7 @@ class _MetroMindAppState extends State<MetroMindApp> {
           backgroundColor: _surface,
           surfaceTintColor: Colors.transparent,
           modalBackgroundColor: _surface,
-          showDragHandle: true,
+          showDragHandle: false,
         ),
       ),
       home: FutureBuilder(

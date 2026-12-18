@@ -114,3 +114,38 @@ for(const [from,to] of [['北京南站','国贸'],['六道口','车公庄'],['2�
 }
 console.log('Verified all 4 service-day groups and 5 cross-city itinerary families.');
 
+
+// Line names stay white on the original route colors, including light lines.
+const palette = read('../tokens.css');
+assert.match(palette,/--mm-line-text\s*:\s*#ffffff\s*;/i,'one pure white line label color');
+for (const selector of ['.mm-badge', '.mm-ribbon>span']) {
+  const declaration=palette.split(selector+'{')[1]?.split('}')[0] || '';
+  assert.ok(declaration.includes('color:var(--mm-line-text)') && declaration.includes('background:var(--lc)'),selector);
+}
+assert.ok(!ui.includes('--lt:'));
+assert.ok(ui.includes('mm-badge mm-nav-name'),'line picker must include colored badges');
+assert.ok(ui.includes("g.lines.map(id=>badge(id))"),'unverified transfer choices use the same badges');
+const transferFills=[];
+const ctx=new Proxy({
+  measureText:t=>({width:Array.from(t).length*10}),
+  fillText(t){if(atlas.lines.some(l=>l.name.split('/')[0]===t))transferFills.push([t,this.fillStyle]);}
+},{get:(o,k)=>o[k]??(()=>{})});
+globalThis.devicePixelRatio=2;
+const canvas={clientHeight:480,clientWidth:390,getContext:()=>ctx,setAttribute(){}};
+for(const route of [dest.timed[0],dest.fewest,ties.timed[0],ties.timed[1]]) {
+  const endpoints=[route.legs[0].from,route.legs.at(-1).to].map(n=>info.groups.find(g=>g.name===n));
+  MetroRail.mount(canvas,atlas,{trip:route,origin:endpoints[0],destination:endpoints[1],mode:'trip'});
+}
+assert.ok(transferFills.length>=4,'expected map transfer tags');
+assert.ok(transferFills.every(([_,fill])=>fill.toLowerCase()==='#ffffff'),JSON.stringify(transferFills));
+console.log('White line names verified in CSS and',transferFills.length,'canvas transfer labels.');
+
+
+// The UI uses the Waylight palette; line and station colors remain data driven.
+const mapScript=read('../components/metro-map.html');
+assert.ok(!/--mm-lime|--dz-lime|#dbee4c\b/i.test(palette+mapScript),'remove lime controls and station halo');
+for (const color of ['#edf1f7','#4d679b','#202b3b','#bac8e4']) {
+  assert.ok(palette.toLowerCase().includes(color),'missing Waylight color '+color);
+}
+assert.ok(palette.includes('--mm-line-text:#FFFFFF;'));
+console.log('Verified mist palette and unchanged white line labels.');

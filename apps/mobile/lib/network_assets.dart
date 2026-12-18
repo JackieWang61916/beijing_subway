@@ -11,11 +11,25 @@ class _NetworkAssets {
     for (final group in network.stationGroups) {
       (stationGroups[group.name] ??= []).add(group);
     }
+    final byStationId = {
+      for (final group in network.stationGroups)
+        for (final station in group.stations)
+          (station.lineId, station.name): group,
+    };
+    // Use the operator's display order. Never infer transfers from a shared name.
     for (final line in (jsonDecode(mapJson)['lines'] as List)) {
       final id = mapLineIds[line['lineName']];
       final color = int.tryParse('${line['sourceAttributes']['lc']}');
       if (id != null && color != null) {
         lineColors[id] = Color(0xff000000 | color);
+        final ordered = <CandidateStationGroup>{};
+        for (final point in line['stations'] as List) {
+          final group = byStationId[(id, point['stationName'] as String)];
+          if (group != null) ordered.add(group);
+        }
+        if (ordered.isNotEmpty) {
+          stationsByLine[id] = ordered.toList(growable: false);
+        }
       }
     }
     for (final station in network.stations.where(
@@ -53,9 +67,10 @@ class _NetworkAssets {
   final NetworkTimetable? preview;
   final Map<String, String> lineNames;
   final Map<String, String> mapLineIds;
+  final stationsByLine = <String, List<CandidateStationGroup>>{};
   final lineColors = <String, Color>{};
   final stationGroups = <String, List<CandidateStationGroup>>{};
-  Color lineColor(String id) => lineColors[id] ?? _mint;
+  Color lineColor(String id) => lineColors[id] ?? mistBlue;
 
   final Map<String, Set<String>> boardableNames;
 

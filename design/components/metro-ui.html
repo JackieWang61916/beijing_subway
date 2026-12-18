@@ -101,7 +101,8 @@
     const color=lineId.get(id).color;
     const rgb=color.slice(1).match(/../g).map(v=>parseInt(v,16)/255).map(v=>v<.04045?v/12.92:((v+.055)/1.055)**2.4);
     const bright=rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722;
-    return 'style="--lc:'+color+';--lt:'+(bright>.205?'#12202c':'#fff')+'"';
+    const shade=bright>.48?'.68':bright>.19?'.41':'.18';
+    return 'style="--lc:'+color+';--mm-halo:'+shade+'"';
   }
   function badge(id,full=false){
     return `<span class="mm-badge" ${colors(id)}>${esc(full?lineName(id):shortName(id))}</span>`;
@@ -142,7 +143,7 @@
       return `<div class="mm-search-hits"><p>找到 ${hits.length} 个可选站点</p>${hits.map(g=>button('choose:'+g.key,`<span class="mm-search-icon">${icon('train')}</span><span class="mm-match"><b>${esc(g.name)}</b><small>${g.lines.map(id=>badge(id,true)).join('')}</small></span>${icon('next')}`,'mm-search-result',g.name+' '+lineLabel(g))).join('')}</div>`;
     }
     const l=lineId.get(state.line),names=new Set();
-    const lineTabs=atlas.lines.map(line=>button('line:'+line.id,`<i></i><span>${line.name.replace('/','<br>')}</span>`,line.id===state.line?'chosen':'',line.name,colors(line.id)+' aria-pressed="'+(state.line===line.id)+'"')).join('');
+    const lineTabs=atlas.lines.map(line=>button('line:'+line.id,`<span class="mm-badge mm-nav-name">${line.name.replace('/','<br>')}</span>`,line.id===state.line?'chosen':'',line.name,colors(line.id)+' aria-pressed="'+(state.line===line.id)+'"')).join('');
     const stations=l.points.filter(p=>p[2]&&!names.has(p[2])&&names.add(p[2])).map(p=>byName(p[2],l.id)).filter(Boolean);
     const items=stations.map(g=>{
       const other=g.lines.filter(id=>id!==l.id);
@@ -177,7 +178,7 @@
       <div class="mm-row station-heading"><h1>${esc(f.name)}</h1><span>${group?'途经 '+services.length+' 条线路':'线路示意站点'}</span>${close()}</div>
       ${group?`
         <div class="mm-service-scroll">
-          ${all.length>1?`<div class="mm-notice">部分换乘关系待核验，请选择乘车线路</div><div class="mm-segments">${all.map(g=>button('group:'+g.key,lineLabel(g),g.key===group.key?'on':'')).join('')}</div>`:''}
+          ${all.length>1?`<div class="mm-notice">部分换乘关系待核验，请选择乘车线路</div><div class="mm-segments">${all.map(g=>button('group:'+g.key,g.lines.map(id=>badge(id)).join(''),g.key===group.key?'on':'',lineLabel(g),'aria-pressed="'+(g.key===group.key)+'"')).join('')}</div>`:''}
           ${info.available?daySelect(state.day,'station-day'):''}
           ${rows}
           ${note('按下一停靠站分方向。离线首末班含短交路，以车站公告为准。')}

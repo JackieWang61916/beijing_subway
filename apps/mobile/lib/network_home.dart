@@ -21,15 +21,16 @@ class _NetworkHomeState extends State<_NetworkHome> {
   bool _expanded = false;
 
   Future<void> _chooseStation({required bool origin}) async {
-    final station = await showModalBottomSheet<CandidateStationGroup>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      showDragHandle: true,
-      backgroundColor: _surface,
-      builder: (context) => _StationPicker(
-        title: origin ? '选择起点' : '选择终点',
-        assets: widget.assets,
+    final station = await Navigator.push<CandidateStationGroup>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => _StationPicker(
+          title: origin ? '选择起点' : '选择终点',
+          assets: widget.assets,
+          other: origin ? _destination : _origin,
+          origin: origin,
+          onMap: () => setState(() => _expanded = true),
+        ),
       ),
     );
     if (!mounted || station == null) return;
@@ -41,7 +42,8 @@ class _NetworkHomeState extends State<_NetworkHome> {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      showDragHandle: true,
+      showDragHandle: false,
+      backgroundColor: Colors.transparent,
       builder: (_) =>
           _StationDetails(assets: widget.assets, pick: pick, initialDay: day),
     );
@@ -85,12 +87,20 @@ class _NetworkHomeState extends State<_NetworkHome> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('离线内测数据'),
+        scrollable: true,
         content: Text(
-          '线路与路线数据随应用存储在本机。'
-          '${asOf == null ? '' : '\n数据基准日期 $asOf。'}'
-          '\n默认按表列时间比较，含候车与换乘估值，非实时到站。少换乘按换乘次数优先排序。票价和无障碍信息仍待核验。',
+          '线网和候选时刻表随应用保存在本机。'
+          '${asOf == null ? "" : "\n数据基准日期 $asOf。"}'
+          '\n\n按时间比较包含候车和换乘步行估值，非实时到站。少换乘优先比较换乘次数。节假日和短交路请核对车站公告。票价和无障碍信息待核验。'
+          '\n\n资料来自北京地铁、京港地铁、北京市交通委员会及 Beijing-Subway-Tools。',
         ),
         actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).push<void>(
+              MaterialPageRoute(builder: (_) => const _DataCredits()),
+            ),
+            child: const Text('数据来源与许可'),
+          ),
           TextButton(
             onPressed: () => Navigator.pop(context),
             child: const Text('知道了'),
@@ -119,6 +129,7 @@ class _NetworkHomeState extends State<_NetworkHome> {
           onBack: _backToMap,
           onSwap: _swapStations,
           onStationTap: (hit) => _inspect(hit, day: _settings.day),
+          onInfo: _showDataInfo,
         ),
       );
     }
@@ -133,152 +144,240 @@ class _NetworkHomeState extends State<_NetworkHome> {
     ];
 
     return Scaffold(
-      backgroundColor: _surface,
+      backgroundColor: mistPaper,
       body: SafeArea(
+        bottom: false,
         child: LayoutBuilder(
           builder: (context, box) {
             final wide = box.maxWidth > box.maxHeight && box.maxWidth > 560;
-            final planner = Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Row(
+            final bottom = math.max(26.0, MediaQuery.paddingOf(context).bottom);
+            final brand = SizedBox(
+              height: 61,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(18, 2, 8, 10),
+                child: Row(
                   children: [
-                    const SizedBox(width: 8),
-                    const Icon(
-                      Icons.directions_subway_filled_rounded,
-                      color: _accent,
-                      size: 22,
-                    ),
-                    const SizedBox(width: 6),
-                    const Text(
-                      'MetroMind',
-                      style: TextStyle(
-                        color: _ink,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    const Expanded(
-                      child: Text(
-                        '北京地铁  ·  离线',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                    IconButton(
-                      tooltip: '数据说明',
-                      onPressed: _showDataInfo,
-                      icon: const Icon(
-                        Icons.info_outline_rounded,
-                        color: _muted,
-                        size: 21,
-                      ),
-                    ),
-                  ],
-                ),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 6,
-                    vertical: 2,
-                  ),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF4F6F9),
-                    borderRadius: BorderRadius.circular(17),
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Column(
+                    const MetroMark(),
+                    const SizedBox(width: 9),
+                    Expanded(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
                           children: [
-                            _StationSelector(
-                              selectorKey: 'origin-selector',
-                              label: '出发',
-                              station: _origin,
-                              lineName: _origin == null
-                                  ? null
-                                  : assets.lineNamesFor(_origin!),
-                              onPressed: () => _chooseStation(origin: true),
+                            const Text(
+                              'MetroMind',
+                              style: TextStyle(
+                                fontSize: 21,
+                                color: transitInk,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: -.8,
+                              ),
                             ),
-                            const Divider(
-                              height: 1,
-                              indent: 35,
-                              color: _border,
-                            ),
-                            _StationSelector(
-                              selectorKey: 'destination-selector',
-                              label: '到达',
-                              station: _destination,
-                              lineName: _destination == null
-                                  ? null
-                                  : assets.lineNamesFor(_destination!),
-                              onPressed: () => _chooseStation(origin: false),
+                            const SizedBox(width: 9),
+                            Container(color: mistBorder, width: 1, height: 17),
+                            const SizedBox(width: 9),
+                            const Text(
+                              '北京地铁',
+                              style: TextStyle(
+                                fontSize: 13,
+                                color: transitMuted,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                           ],
                         ),
                       ),
-                      IconButton.filledTonal(
-                        tooltip: '交换起终点',
-                        onPressed: _origin == null && _destination == null
-                            ? null
-                            : _swapStations,
-                        style: IconButton.styleFrom(
-                          backgroundColor: _surface,
-                          foregroundColor: _ink,
+                    ),
+                    Tooltip(
+                      message: '数据说明',
+                      child: TextButton(
+                        onPressed: _showDataInfo,
+                        style: TextButton.styleFrom(
+                          foregroundColor: transitMuted,
+                          padding: const EdgeInsets.symmetric(horizontal: 9),
+                          minimumSize: const Size(0, 44),
                         ),
-                        icon: const Icon(Icons.swap_vert_rounded),
+                        child: const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.circle, size: 7, color: originColor),
+                            SizedBox(width: 4),
+                            Text('离线', style: TextStyle(fontSize: 12)),
+                            SizedBox(width: 4),
+                            Icon(Icons.info_outline_rounded, size: 17),
+                          ],
+                        ),
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-                if (_status != null)
-                  Text(_status!, style: const TextStyle(color: _accent)),
-                const SizedBox(height: 12),
-              ],
+              ),
             );
-            final actions = Padding(
-              padding: const EdgeInsets.symmetric(vertical: 10),
-              child: Row(
-                children: [
-                  IconButton(
-                    tooltip: '重置路线选择',
-                    icon: const Icon(Icons.refresh_rounded),
-                    onPressed: () {
-                      setState(() {
-                        _origin = null;
-                        _destination = null;
-                        _showResults = false;
-                        _status = null;
-                      });
-                    },
-                  ),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: FilledButton.icon(
+            final planner = DecoratedBox(
+              key: const Key('home-planner'),
+              decoration: mistPanel,
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(18, 0, 18, bottom),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onVerticalDragEnd: (e) {
+                        if ((e.primaryVelocity ?? 0) > 50) {
+                          setState(() => _expanded = true);
+                        }
+                      },
+                      child: SizedBox(
+                        height: 53,
+                        child: Stack(
+                          children: [
+                            Align(
+                              alignment: Alignment.topCenter,
+                              child: Container(
+                                width: 39,
+                                height: 4.5,
+                                margin: const EdgeInsets.only(top: 7),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xff9dacc1),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                              ),
+                            ),
+                            const Positioned(
+                              left: 0,
+                              top: 16,
+                              right: 68,
+                              bottom: 4,
+                              child: Align(
+                                alignment: Alignment.centerLeft,
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                    '去哪一站？',
+                                    style: TextStyle(
+                                      fontSize: 22,
+                                      color: transitInk,
+                                      height: 1.25,
+                                      fontWeight: FontWeight.w800,
+                                      letterSpacing: -.6,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            Positioned(
+                              right: 0,
+                              bottom: 0,
+                              child: Tooltip(
+                                message: '重置路线选择',
+                                child: TextButton.icon(
+                                  style: TextButton.styleFrom(
+                                    minimumSize: const Size(52, 44),
+                                    padding: EdgeInsets.zero,
+                                    tapTargetSize:
+                                        MaterialTapTargetSize.shrinkWrap,
+                                  ),
+                                  onPressed: () => setState(() {
+                                    _origin = null;
+                                    _destination = null;
+                                    _showResults = false;
+                                    _status = null;
+                                  }),
+                                  icon: const Icon(
+                                    Icons.refresh_rounded,
+                                    size: 17,
+                                  ),
+                                  label: const Text(
+                                    '重置',
+                                    style: TextStyle(fontSize: 13),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    Container(
+                      height: 60,
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: .92),
+                        borderRadius: BorderRadius.circular(18),
+                        boxShadow: const [
+                          BoxShadow(
+                            color: Color(0x0a263e65),
+                            offset: Offset(0, 4),
+                            blurRadius: 9,
+                          ),
+                        ],
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: _StationSelector(
+                              origin: true,
+                              station: _origin,
+                              onPressed: () => _chooseStation(origin: true),
+                            ),
+                          ),
+                          SizedBox.square(
+                            dimension: 44,
+                            child: IconButton(
+                              tooltip: '交换起终点',
+                              icon: const Icon(
+                                Icons.swap_horiz_rounded,
+                                size: 22,
+                              ),
+                              style: IconButton.styleFrom(
+                                backgroundColor: mistSoft,
+                                foregroundColor: mistBlue,
+                                disabledBackgroundColor: mistSoft,
+                                disabledForegroundColor: mistBlue,
+                              ),
+                              onPressed: _origin == null && _destination == null
+                                  ? null
+                                  : _swapStations,
+                            ),
+                          ),
+                          Expanded(
+                            child: _StationSelector(
+                              origin: false,
+                              station: _destination,
+                              onPressed: () => _chooseStation(origin: false),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (_status != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 6),
+                        child: Text(
+                          _status!,
+                          style: const TextStyle(
+                            color: Color(0xffa33428),
+                            fontSize: 13,
+                          ),
+                        ),
+                      ),
+                    const SizedBox(height: 9),
+                    MistAction(
+                      _ready
+                          ? '查看路线'
+                          : _origin == null
+                          ? '选择出发站'
+                          : '选择到达站',
                       key: const Key('plan-route'),
+                      height: 50,
                       onPressed: _ready
                           ? () => setState(() => _showResults = true)
                           : () => _chooseStation(origin: _origin == null),
-                      icon: Icon(
-                        _ready ? Icons.route_rounded : Icons.search_rounded,
-                      ),
-                      label: Text(
-                        _ready
-                            ? '查看路线'
-                            : _origin == null
-                            ? '选择出发站'
-                            : '选择到达站',
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 16,
-                        ),
-                      ),
-                      style: FilledButton.styleFrom(
-                        minimumSize: const Size(0, 50),
-                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             );
             final map = Stack(
@@ -293,56 +392,55 @@ class _NetworkHomeState extends State<_NetworkHome> {
                   boardableStationsByLineId: assets.boardableNames,
                   startName: _origin?.name,
                   endName: _destination?.name,
+                  initialZoom: _expanded ? 3.3 : 5.1,
                 ),
                 Positioned(
-                  left: 12,
-                  bottom: 12,
+                  left: 14,
+                  bottom: 14,
                   child: Material(
-                    elevation: 2,
-                    color: _surface,
-                    shadowColor: const Color(0x33172437),
-                    borderRadius: BorderRadius.circular(14),
+                    color: Colors.white,
+                    shape: const CircleBorder(),
+                    elevation: 3,
+                    shadowColor: const Color(0x55193650),
                     child: IconButton(
                       tooltip: _expanded ? '显示路线面板' : '全屏看图',
                       onPressed: () => setState(() => _expanded = !_expanded),
                       icon: Icon(
-                        _expanded ? Icons.fullscreen_exit : Icons.fullscreen,
+                        _expanded
+                            ? Icons.fullscreen_exit
+                            : Icons.fullscreen_rounded,
+                        color: _ink,
+                        size: 22,
                       ),
                     ),
                   ),
                 ),
               ],
             );
-            const inset = EdgeInsets.symmetric(horizontal: 16);
+            if (_expanded) return SafeArea(top: false, child: map);
             if (wide) {
               return Row(
                 children: [
-                  if (!_expanded)
-                    SizedBox(
-                      width: 320,
-                      child: SingleChildScrollView(
-                        padding: inset,
-                        child: Column(children: [planner, actions]),
-                      ),
+                  SizedBox(
+                    width: math.min(340, box.maxWidth * .49),
+                    child: SingleChildScrollView(
+                      child: Column(children: [brand, planner]),
                     ),
-                  Expanded(child: map),
+                  ),
+                  Expanded(child: SafeArea(top: false, child: map)),
                 ],
               );
             }
             return Column(
               children: [
-                if (!_expanded)
-                  ConstrainedBox(
-                    constraints: BoxConstraints(
-                      maxHeight: box.maxHeight * 0.42,
-                    ),
-                    child: SingleChildScrollView(
-                      padding: inset,
-                      child: planner,
-                    ),
-                  ),
+                brand,
                 Expanded(child: map),
-                if (!_expanded) Padding(padding: inset, child: actions),
+                ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxHeight: math.max(0, box.maxHeight - 136),
+                  ),
+                  child: SingleChildScrollView(child: planner),
+                ),
               ],
             );
           },
@@ -352,27 +450,30 @@ class _NetworkHomeState extends State<_NetworkHome> {
   }
 }
 
-class _Panel extends StatelessWidget {
-  const _Panel({required this.child});
-
-  final Widget child;
-
+class _DataCredits extends StatelessWidget {
+  const _DataCredits();
   @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: _surface,
-        border: Border.all(color: _border),
-        borderRadius: BorderRadius.circular(22),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x0A172437),
-            blurRadius: 24,
-            offset: Offset(0, 8),
-          ),
-        ],
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('数据来源与许可')),
+    body: SafeArea(
+      child: FutureBuilder<String>(
+        future: rootBundle.loadString('assets/credits.txt'),
+        builder: (context, snapshot) {
+          if (snapshot.hasError) return const Center(child: Text('暂时无法读取说明文件'));
+          if (!snapshot.hasData) return const SizedBox.shrink();
+          return SingleChildScrollView(
+            padding: const EdgeInsets.all(20),
+            child: SelectableText(
+              snapshot.data!,
+              style: const TextStyle(
+                fontSize: 14,
+                height: 1.6,
+                color: transitInk,
+              ),
+            ),
+          );
+        },
       ),
-      child: Padding(padding: const EdgeInsets.all(14), child: child),
-    );
-  }
+    ),
+  );
 }

@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'map_labels.dart';
+import 'transit_widgets.dart';
 
 class MetroMapSelection {
   const MetroMapSelection({required this.lineId, required this.stationName});
@@ -55,6 +56,9 @@ class MetroSchematicMap extends StatefulWidget {
     this.onStationTap,
     this.startName,
     this.endName,
+    this.initialZoom = 3.3,
+    this.showControls = true,
+    this.focus,
   });
 
   final String mapJson;
@@ -65,6 +69,9 @@ class MetroSchematicMap extends StatefulWidget {
   final ValueChanged<MetroMapSelection>? onStationTap;
   final String? startName;
   final String? endName;
+  final double initialZoom;
+  final bool showControls;
+  final MetroMapSelection? focus;
 
   @override
   State<MetroSchematicMap> createState() => _MetroSchematicMapState();
@@ -124,7 +131,9 @@ class _MetroSchematicMapState extends State<MetroSchematicMap> {
     } else if (!listEquals(widget.highlighted, oldWidget.highlighted) ||
         !listEquals(widget.highlightedLegs, oldWidget.highlightedLegs) ||
         widget.startName != oldWidget.startName ||
-        widget.endName != oldWidget.endName) {
+        widget.endName != oldWidget.endName ||
+        widget.focus != oldWidget.focus ||
+        widget.initialZoom != oldWidget.initialZoom) {
       _readRoute();
       _needsFraming = true;
     }
@@ -189,6 +198,19 @@ class _MetroSchematicMapState extends State<MetroSchematicMap> {
   }
 
   void _frameRoute(_MapProjection projection) {
+    final focus = widget.focus;
+    if (focus != null) {
+      final station =
+          _schematic?.linesById[focus.lineId]?.stations[focus.stationName];
+      if (station != null) {
+        _centerOn(
+          projection.viewport,
+          projection.project(station.position),
+          widget.initialZoom,
+        );
+        return;
+      }
+    }
     final points = [
       for (final ride in _route.rides) ...ride.points.map(projection.project),
       for (final station in _route.stations)
@@ -196,7 +218,11 @@ class _MetroSchematicMapState extends State<MetroSchematicMap> {
     ];
     if (points.isEmpty) {
       if (schematicFocus case final Offset center) {
-        _centerOn(projection.viewport, projection.project(center), 3.3);
+        _centerOn(
+          projection.viewport,
+          projection.project(center),
+          widget.initialZoom,
+        );
       } else {
         _camera.value = Matrix4.identity();
       }
@@ -258,6 +284,8 @@ class _MetroSchematicMapState extends State<MetroSchematicMap> {
                       projection,
                       _camera,
                       _hits,
+                      widget.focus,
+                      widget.showControls,
                     ),
                   ),
                 ),
@@ -278,42 +306,43 @@ class _MetroSchematicMapState extends State<MetroSchematicMap> {
                     ),
                   ),
                 ),
-                Positioned(
-                  right: 12,
-                  bottom: 12,
-                  child: Material(
-                    color: Colors.white,
-                    elevation: 2,
-                    shadowColor: const Color(0x1A172437),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                      side: const BorderSide(color: Color(0xFFE5E9EF)),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        IconButton(
-                          tooltip: '缩小线网图',
-                          color: const Color(0xFF26364A),
-                          onPressed: () => _zoomAtCenter(size, 1 / 1.6),
-                          icon: const Icon(Icons.remove, size: 18),
-                        ),
-                        IconButton(
-                          tooltip: '放大线网图',
-                          color: const Color(0xFF26364A),
-                          onPressed: () => _zoomAtCenter(size, 1.6),
-                          icon: const Icon(Icons.add, size: 18),
-                        ),
-                        IconButton(
-                          tooltip: '重置线网图视图',
-                          color: const Color(0xFF26364A),
-                          onPressed: () => _camera.value = Matrix4.identity(),
-                          icon: const Icon(Icons.fit_screen, size: 19),
-                        ),
-                      ],
+                if (widget.showControls)
+                  Positioned(
+                    right: 14,
+                    bottom: 12,
+                    child: Material(
+                      color: Colors.white,
+                      elevation: 2,
+                      shadowColor: const Color(0x1A172437),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(25),
+                        side: const BorderSide(color: mistBorder),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          IconButton(
+                            tooltip: '缩小线网图',
+                            color: transitInk,
+                            onPressed: () => _zoomAtCenter(size, 1 / 1.6),
+                            icon: const Icon(Icons.remove, size: 18),
+                          ),
+                          IconButton(
+                            tooltip: '放大线网图',
+                            color: transitInk,
+                            onPressed: () => _zoomAtCenter(size, 1.6),
+                            icon: const Icon(Icons.add, size: 18),
+                          ),
+                          IconButton(
+                            tooltip: '重置线网图视图',
+                            color: transitInk,
+                            onPressed: () => _camera.value = Matrix4.identity(),
+                            icon: const Icon(Icons.fit_screen, size: 19),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                ),
               ],
             ),
           ),
@@ -406,13 +435,9 @@ class _SchematicLine {
     final id = lineIds[name] ?? _officialLineIds[code] ?? code;
     final attributes = json['sourceAttributes'] as Map<String, dynamic>;
     final colorCode = int.tryParse('${attributes['lc']}');
-    final color = Color.lerp(
-      colorCode == null
-          ? const Color(0xFF7694A9)
-          : Color(0xFF000000 | colorCode),
-      Colors.white,
-      0.04,
-    )!;
+    final color = colorCode == null
+        ? const Color(0xFF7694A9)
+        : Color(0xFF000000 | colorCode);
     final vertices = [
       for (final item in json['schematicGeometry'] as List<dynamic>)
         item as Map<String, dynamic>,
@@ -625,6 +650,8 @@ class _MetroMapPainter extends CustomPainter {
     this.projection,
     this.camera,
     this.hits,
+    this.focus,
+    this.showControls,
   ) : super(repaint: camera);
 
   final _Schematic schematic;
@@ -632,6 +659,8 @@ class _MetroMapPainter extends CustomPainter {
   final _MapProjection projection;
   final TransformationController camera;
   final _MapHits hits;
+  final MetroMapSelection? focus;
+  final bool showControls;
 
   Offset _project(Offset point) =>
       MatrixUtils.transformPoint(camera.value, projection.project(point));
@@ -646,11 +675,13 @@ class _MetroMapPainter extends CustomPainter {
     // Essential labels may cover the dim context layer on a long trip, but
     // never the active route, its markers, controls or an existing label.
     final activeLayout = MapLabels(viewport.deflate(6));
-    for (final layout in [labelLayout, activeLayout]) {
-      layout.reserve(Rect.fromLTWH(0, size.height - 70, 70, 70));
-      layout.reserve(
-        Rect.fromLTWH(size.width - 170, size.height - 70, 170, 70),
-      );
+    if (showControls) {
+      for (final layout in [labelLayout, activeLayout]) {
+        layout.reserve(Rect.fromLTWH(0, size.height - 70, 70, 70));
+        layout.reserve(
+          Rect.fromLTWH(size.width - 170, size.height - 70, 170, 70),
+        );
+      }
     }
     final zoom = camera.value.getMaxScaleOnAxis();
     final hasRoute = route.rides.isNotEmpty;
@@ -718,7 +749,10 @@ class _MetroMapPainter extends CustomPainter {
       if (!viewport.inflate(8).contains(position)) continue;
       final boardableCount = group.where((member) => member.boardable).length;
       final open = boardableCount > 0;
-      final selected = group.any(route.stations.contains);
+      final focused =
+          focus?.stationName == station.name &&
+          group.any((m) => m.lineId == focus?.lineId);
+      final selected = focused || group.any(route.stations.contains);
       final endpoint =
           open && (selected || !activeNameIsOnRoute.contains(station.name));
       final start = endpoint && route.startName == station.name;
@@ -734,7 +768,21 @@ class _MetroMapPainter extends CustomPainter {
       );
       final transfer =
           changeNode != null || group.where(route.stations.contains).length > 1;
-      final ink = start
+      if (focused) {
+        canvas.drawCircle(
+          position,
+          20,
+          Paint()..color = mistBlue.withValues(alpha: .20),
+        );
+        canvas.drawCircle(
+          position,
+          13,
+          Paint()..color = const Color(0xffbac8e4),
+        );
+      }
+      final ink = focused
+          ? mistDeep
+          : start
           ? const Color(0xFF00886D)
           : end
           ? const Color(0xFFE34D52)
@@ -775,7 +823,7 @@ class _MetroMapPainter extends CustomPainter {
       if (transfer || start || end) {
         canvas.drawCircle(position, 2.0, Paint()..color = Colors.white);
       }
-      final priority = start || end
+      final priority = focused || start || end
           ? 4
           : transfer
           ? 3
@@ -784,7 +832,8 @@ class _MetroMapPainter extends CustomPainter {
           : interchange
           ? 1
           : 0;
-      if (!open || (priority < 2 && (hasRoute || (!interchange && zoom < 4)))) {
+      if ((!open && !focused) ||
+          (priority < 2 && (hasRoute || (!interchange && zoom < 4)))) {
         continue;
       }
       final name = start
@@ -858,8 +907,9 @@ class _MetroMapPainter extends CustomPainter {
         final tag = TextPainter(
           text: TextSpan(
             text: line.name,
-            style: const TextStyle(
+            style: TextStyle(
               color: Colors.white,
+              shadows: lineTextShadows(line.color),
               fontWeight: FontWeight.w800,
               fontSize: 11,
               height: 1.1,
@@ -959,6 +1009,8 @@ class _MetroMapPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_MetroMapPainter oldDelegate) =>
+      focus != oldDelegate.focus ||
+      showControls != oldDelegate.showControls ||
       schematic != oldDelegate.schematic ||
       route != oldDelegate.route ||
       projection.viewport != oldDelegate.projection.viewport ||
