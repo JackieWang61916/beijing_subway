@@ -110,7 +110,7 @@
   const map=(mode='main')=>`<section class="mm-viewport is-${mode}">
     <canvas class="mm-schematic" role="img" data-map="${mode}"></canvas>
     ${['station','night'].includes(mode)?'':`<div class="mm-floaters">
-      ${ib(mode==='trip'?'stage':'full',mode==='full'?'close':'expand',mode==='full'?'显示路线面板':'全屏看图','map-expand')}
+      ${ib(mode==='trip'?'stage':'full',mode==='full'||(mode==='trip'&&state.stage==='low')?'close':'expand',mode==='full'?'显示路线面板':mode==='trip'?(state.stage==='low'?'展开路线面板':'收起面板看地图'):'全屏看图','map-expand')}
       <div class="mm-zoom">${ib('out','minus','缩小线网图')}${ib('in','plus','放大线网图')}${ib('fit','fit','重置线网图视图')}</div>
     </div>`}
   </section>`;
@@ -190,7 +190,7 @@
   const minutes=r=>r.time===null?'—':Math.ceil(r.time/60);
   const summary=r=>`${r.stops} 站<i></i>${r.changes?'换乘 '+r.changes+' 次':'直达'}`;
   const planTime=()=>button('settings',icon('clock')+clock(state.prefs.minute)+icon('down'),'mm-time','出行设置');
-  const offlineNote='按离线时刻表试算，非实时到站。换乘步行按资料估算，不含进出站。';
+  const offlineNote='离线试算，非实时到站。步行估值不含进出站。';
   function noService(){
     return `<div class="mm-night">
       ${nav(tripTitle(),swap())}
@@ -219,19 +219,23 @@
     </div>`;
     const tied=timed.filter(o=>o.time===timed[0].time).length>1;
     const quick=byTime?timed.map((r,i)=>{
-      const tie=timed.some(o=>o!==r&&minutes(o)===minutes(r)&&o.changes===r.changes);
-      const label=tie?'经'+r.via.split(' · ')[0]:r.changes?r.changes+'次换乘':'直达';
+      const similar=timed.filter(o=>o!==r&&minutes(o)===minutes(r)&&o.changes===r.changes);
+      const others=new Set(similar.flatMap(o=>o.via.split(' · ')));
+      const unique=r.via.split(' · ').find(n=>!others.has(n));
+      const label=similar.length?(unique?'经'+unique:'方案 '+(i+1)):r.changes?r.changes+'次换乘':'直达';
       return button('select:'+i,`<b>${minutes(r)}分</b><span>${esc(label)}</span>`,state.selected===i?'on':'','方案 '+(i+1)+'，'+label);
     }).join(''):trip?`<span>${summary(trip)}</span>`:'暂无可用路线';
     const cards=byTime?timed.map((r,i)=>{
       const selected=state.selected===i,fast=r.time===timed[0].time;
+      const boarding=r.legs.find(leg=>!leg.walk);
       return `<article class="mm-option ${selected?'chosen':''}" style="order:${selected?-1:i}">
         ${button('select:'+i,`<div class="mm-row option-title">
           <strong>${minutes(r)}</strong><b>分钟</b>${fast?' <em>'+(tied?'并列最快':'最快')+'</em>':''}
           <span>${summary(r)}</span>
         </div>
         ${ribbon(r)}
-        <div class="mm-row option-foot"><span>${r.legs.at(-1).walk?'预计':'表列'} ${hhmm(r.end)} 到达</span>${r.walk?`<span>${icon('walk')}${r.assumption?'假设':'约'} ${span(r.walk)}</span>`:''}</div>`,'mm-select','方案 '+(i+1)+'，'+minutes(r)+'分钟，'+(r.via?'经'+r.via:'直达'))}
+        <div class="mm-row option-foot"><span>${boarding?hhmm(boarding.start)+' 上车 '+icon('arrow'):''} ${r.legs.at(-1).walk?'预计':'表列'} ${hhmm(r.end)} 到达</span>${r.walk?`<span>${icon('walk')}${r.assumption?'含假设':'约'} ${span(r.walk)}</span>`:''}</div>
+        <div class="option-via">${r.via?'经 '+esc(r.via):'全程直达'}</div>`,'mm-select','方案 '+(i+1)+'，'+minutes(r)+'分钟，'+(r.via?'经'+r.via:'直达'))}
         ${button('detail:'+i,`路线详情${icon('next')}`,'option-link','查看方案 '+(i+1)+' 详情')}
       </article>`;
     }).join(''):trip?`<div class="mm-static">
@@ -393,9 +397,10 @@
     const tab=app.querySelector('nav .chosen'), list=app.querySelector('.mm-station-list');
     if(!list)return;
     if(tab)tab.parentNode.scrollTop=Math.max(0,tab.offsetTop-tab.parentNode.offsetTop-tab.parentNode.clientHeight*.36);
-    const index=current==='picker'&&state.line==='L1-BT'?'建国门':state[state.pick]?.name;
+    const index=state[state.pick]?.name||(current==='picker'&&state.line==='L1-BT'?'国贸':null);
     const existing=Array.from(list.querySelectorAll('[data-station]')).find(el=>el.dataset.station===index);
-    list.scrollTop=existing?Math.max(0,existing.offsetTop-list.offsetTop-list.clientHeight*.53):0;
+    const before=existing?Math.max(1,Math.floor((list.clientHeight-32)/existing.offsetHeight)-2):0;
+    list.scrollTop=existing?Math.max(0,existing.offsetTop-existing.offsetHeight*before-5):0;
   }
   function render(keepScroll=false){
     const scroll=keepScroll?Array.from(app.querySelectorAll('.mm-detail-scroll,.mm-cards,.mm-settings-scroll,.mm-service-scroll')).map(el=>el.scrollTop):[];

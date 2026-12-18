@@ -84,3 +84,33 @@ for(const [,script] of scripts) new Function(script);
 assert.ok(!/\bfetch\(|https?:\/\//i.test(ui),'UI must not fetch online data.');
 console.log('All eight local ScreenBench entry points and scripts verified.');
 
+
+// Check every boardable group against the original map and all four UI service days.
+load(true);
+for (const group of info.groups) {
+  for (const id of group.lines) {
+    assert.ok(atlas.stations.some(p => p.name===group.name && p.members.some(m => m.key===group.key && m.line===id)),group.name+' '+id);
+  }
+  for (const day of [1,5,6,7]) {
+    const timetable=JSON.parse(mmServices(group.key,day));
+    assert.deepEqual(timetable.map(t=>t.line),group.lines);
+    assert.ok(timetable.every(t=>t.rows.every(r=>Number.isInteger(r.first)&&r.first<=r.last&&r.next)));
+  }
+}
+const ties=plan('六道口','车公庄',6,465,60);
+assert.deepEqual(ties.timed.slice(0,2).map(t=>t.time),[2400,2400]);
+assert.ok(ties.timed[0].via.includes('西土城')&&ties.timed[1].via.includes('蓟门桥'));
+for(const [from,to] of [['北京南站','国贸'],['六道口','车公庄'],['2号航站楼','万寿寺'],['沙河','九龙山'],['苹果园','燕山']]){
+  const plans=plan(from,to);
+  for (const result of [...plans.timed,plans.fewest]) {
+    const runs=result.legs.filter(l=>!l.walk), overlay=atlas.overlay(result);
+    assert.equal(overlay.length,runs.length,from+' '+to);
+    runs.forEach((leg,i)=>{
+      assert.equal(overlay[i].line.id,leg.line);
+      assert.equal(overlay[i].points[0][2],leg.from);
+      assert.equal(overlay[i].points.at(-1)[2],leg.to);
+    });
+  }
+}
+console.log('Verified all 4 service-day groups and 5 cross-city itinerary families.');
+

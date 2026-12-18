@@ -103,8 +103,8 @@ void main() {
   test('groups only explicitly connected physical interchange instances', () {
     final network = CandidateMetroNetwork.fromJson(_network());
 
-    final interchange = network.stationGroups
-        .singleWhere((group) => group.name == '换乘点');
+    final interchange =
+        network.stationGroups.singleWhere((group) => group.name == '换乘点');
     expect(interchange.lineIds, ['A', 'B']);
     expect(interchange.stationIds, ['A:middle', 'B:middle']);
 

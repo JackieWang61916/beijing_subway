@@ -250,11 +250,22 @@ class TimeDependentRoutingEngine {
       direction: null as String?,
       requiredDirection: null as String?,
     );
-    final arrivals = <({String node, String? tripId, String? direction, String? requiredDirection}), DateTime>{
+    final arrivals = <({
+      String node,
+      String? tripId,
+      String? direction,
+      String? requiredDirection
+    }),
+        DateTime>{
       start: departureAt,
     };
-    final previous =
-        <({String node, String? tripId, String? direction, String? requiredDirection}), _TimedPrevious>{};
+    final previous = <({
+      String node,
+      String? tripId,
+      String? direction,
+      String? requiredDirection
+    }),
+        _TimedPrevious>{};
     final queue = PriorityQueue<_TimedQueueEntry>((a, b) {
       final time = a.arrivalAt.compareTo(b.arrivalAt);
       return time != 0 ? time : a.sequence.compareTo(b.sequence);
@@ -262,7 +273,12 @@ class TimeDependentRoutingEngine {
     var sequence = 0;
     queue.add(_TimedQueueEntry(start, departureAt, sequence++));
 
-    ({String node, String? tripId, String? direction, String? requiredDirection})? destinationState;
+    ({
+      String node,
+      String? tripId,
+      String? direction,
+      String? requiredDirection
+    })? destinationState;
     while (queue.isNotEmpty) {
       final current = queue.removeFirst();
       final known = arrivals[current.state];
@@ -282,8 +298,8 @@ class TimeDependentRoutingEngine {
           continue;
         }
 
-        final stayingOnTrain = current.state.tripId != null &&
-            current.state.tripId == ride.tripId;
+        final stayingOnTrain =
+            current.state.tripId != null && current.state.tripId == ride.tripId;
         final boardingWait = stayingOnTrain
             ? 0
             : ride.departureAt.difference(current.arrivalAt).inSeconds;
@@ -330,11 +346,9 @@ class TimeDependentRoutingEngine {
             current.state.direction != transfer.fromDirection) {
           continue;
         }
-        final entryAt =
-            transfer.nextEntryAt(current.arrivalAt, dateGroup);
+        final entryAt = transfer.nextEntryAt(current.arrivalAt, dateGroup);
         if (entryAt == null) continue;
-        final transferWait =
-            entryAt.difference(current.arrivalAt).inSeconds;
+        final transferWait = entryAt.difference(current.arrivalAt).inSeconds;
         final arrivalAt = entryAt.add(Duration(seconds: transfer.walkSeconds));
         final nextState = (
           node: transfer.toNodeId,
@@ -404,11 +418,32 @@ class TimeDependentRoutingEngine {
   }
 
   void _relax({
-    required ({String node, String? tripId, String? direction, String? requiredDirection}) state,
+    required ({
+      String node,
+      String? tripId,
+      String? direction,
+      String? requiredDirection
+    }) state,
     required DateTime arrivalAt,
     required _TimedPrevious previousStep,
-    required Map<({String node, String? tripId, String? direction, String? requiredDirection}), DateTime> arrivals,
-    required Map<({String node, String? tripId, String? direction, String? requiredDirection}), _TimedPrevious> previousByState,
+    required Map<
+            ({
+              String node,
+              String? tripId,
+              String? direction,
+              String? requiredDirection
+            }),
+            DateTime>
+        arrivals,
+    required Map<
+            ({
+              String node,
+              String? tripId,
+              String? direction,
+              String? requiredDirection
+            }),
+            _TimedPrevious>
+        previousByState,
     required PriorityQueue<_TimedQueueEntry> queue,
     required int sequence,
   }) {
@@ -427,7 +462,12 @@ class _TimedPrevious {
     this.dwellSeconds = 0,
   });
 
-  final ({String node, String? tripId, String? direction, String? requiredDirection}) from;
+  final ({
+    String node,
+    String? tripId,
+    String? direction,
+    String? requiredDirection
+  }) from;
   final TimeDependentRouteStep step;
   final int dwellSeconds;
 }
@@ -435,8 +475,12 @@ class _TimedPrevious {
 class _TimedQueueEntry {
   const _TimedQueueEntry(this.state, this.arrivalAt, this.sequence);
 
-  final ({String node, String? tripId, String? direction, String? requiredDirection}) state;
+  final ({
+    String node,
+    String? tripId,
+    String? direction,
+    String? requiredDirection
+  }) state;
   final DateTime arrivalAt;
   final int sequence;
 }
-

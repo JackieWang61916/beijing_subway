@@ -1,8 +1,7 @@
 import 'package:metro_routing/metro_routing.dart';
 import 'package:test/test.dart';
 
-DateTime _at(int hour, int minute) =>
-    DateTime(2026, 12, 10, hour, minute);
+DateTime _at(int hour, int minute) => DateTime(2026, 12, 10, hour, minute);
 
 ScheduledRideConnection _ride(
   String id,

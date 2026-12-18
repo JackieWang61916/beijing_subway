@@ -48,10 +48,8 @@ class CandidateStationGroup {
   List<String> get stationIds =>
       stations.map((station) => station.id).toList(growable: false);
 
-  List<String> get lineIds => stations
-      .map((station) => station.lineId)
-      .toSet()
-      .toList(growable: false);
+  List<String> get lineIds =>
+      stations.map((station) => station.lineId).toSet().toList(growable: false);
 }
 
 class CandidateRoute {
@@ -197,9 +195,7 @@ class CandidateMetroNetwork {
       final from = stationById[entry.key]!;
       for (final step in entry.value.where((step) => !step.isRide)) {
         final to = stationById[step.toId]!;
-        if (!from.canBoard ||
-            !to.canBoard ||
-            from.name != to.name) {
+        if (!from.canBoard || !to.canBoard || from.name != to.name) {
           continue;
         }
         final fromRoot = rootOf(from.id);
@@ -212,15 +208,13 @@ class CandidateMetroNetwork {
     for (final station in stations.where((station) => station.canBoard)) {
       (groupedStations[rootOf(station.id)] ??= []).add(station);
     }
-    final stationGroups = groupedStations.values
-        .map((members) {
-          members.sort((a, b) => a.lineId.compareTo(b.lineId));
-          return CandidateStationGroup(
-            name: members.first.name,
-            stations: List.unmodifiable(members),
-          );
-        })
-        .toList()
+    final stationGroups = groupedStations.values.map((members) {
+      members.sort((a, b) => a.lineId.compareTo(b.lineId));
+      return CandidateStationGroup(
+        name: members.first.name,
+        stations: List.unmodifiable(members),
+      );
+    }).toList()
       ..sort((a, b) => a.name.compareTo(b.name));
 
     return CandidateMetroNetwork._(
@@ -260,9 +254,8 @@ class CandidateMetroNetwork {
         .toSet()
         .toList()
       ..sort();
-    final targets = toIds
-        .where((id) => stationById[id]?.canBoard == true)
-        .toSet();
+    final targets =
+        toIds.where((id) => stationById[id]?.canBoard == true).toSet();
     if (starts.isEmpty || targets.isEmpty) return null;
 
     const zero = (transfers: 0, rideStops: 0, edges: 0);
