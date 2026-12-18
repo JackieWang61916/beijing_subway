@@ -399,7 +399,7 @@
     if(tab)tab.parentNode.scrollTop=Math.max(0,tab.offsetTop-tab.parentNode.offsetTop-tab.parentNode.clientHeight*.36);
     const index=state[state.pick]?.name||(current==='picker'&&state.line==='L1-BT'?'国贸':null);
     const existing=Array.from(list.querySelectorAll('[data-station]')).find(el=>el.dataset.station===index);
-    const before=existing?Math.max(1,Math.floor((list.clientHeight-32)/existing.offsetHeight)-2):0;
+    const before=existing?Math.max(1,Math.floor((list.clientHeight-8)/existing.offsetHeight)-2):0;
     list.scrollTop=existing?Math.max(0,existing.offsetTop-existing.offsetHeight*before-5):0;
   }
   function render(keepScroll=false){

@@ -98,7 +98,8 @@ html.__ab-standalone .screen:has(#metro){height:844px!important;flex:none}
 .mm-browse>b{font-size:19px;flex:none}
 .mm-browse small{color:var(--mm-muted);font-size:13px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .mm-browse small strong{color:var(--mm-ink)}
-.mm-choice-body{flex:1;min-height:0;display:flex;flex-direction:column;background:#fff}
+.mm-choice-body{flex:1;min-height:0;display:flex;flex-direction:column;background:#fff;padding-bottom:29px;position:relative}
+.mm-choice-body::after{content:"";position:absolute;left:0;right:0;bottom:28px;height:8px;z-index:2;pointer-events:none;background:linear-gradient(transparent,#fff)}
 .mm-catalog{display:grid;flex:1;grid-template-columns:100px minmax(0,1fr);min-height:0;border-top:1px solid var(--mm-line)}
 .mm-catalog nav,.mm-station-list,.mm-search-hits,.mm-cards,.mm-service-scroll,.mm-detail-scroll,.mm-settings-scroll{position:relative;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;min-height:0;-webkit-overflow-scrolling:touch}
 .mm-catalog nav{background:#eeeee9;padding:8px 0 36px}
