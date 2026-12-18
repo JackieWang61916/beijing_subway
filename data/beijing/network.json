@@ -1,0 +1,624 @@
+{
+  "meta": {
+    "cityId": "beijing",
+    "version": "1.1.0-dev",
+    "schemaVersion": "1.1",
+    "generatedAt": "2026-12-06T10:00:00+08:00"
+  },
+  "fareRules": {
+    "baseTiers": [
+      {
+        "maxMeters": 6000,
+        "priceYuan": 3
+      },
+      {
+        "maxMeters": 12000,
+        "priceYuan": 4
+      },
+      {
+        "maxMeters": 22000,
+        "priceYuan": 5
+      },
+      {
+        "maxMeters": 32000,
+        "priceYuan": 6
+      }
+    ],
+    "extraStepMeters": 20000,
+    "extraStepPriceYuan": 1
+  },
+  "lines": [
+    {
+      "id": "L1",
+      "name": "1号线",
+      "color": "#A4343A",
+      "avgWaitSec": 120,
+      "isLoop": false,
+      "fareType": "standard",
+      "independentPriceYuan": 0
+    },
+    {
+      "id": "BT",
+      "name": "八通线",
+      "color": "#A4343A",
+      "avgWaitSec": 120,
+      "isLoop": false,
+      "fareType": "standard",
+      "independentPriceYuan": 0
+    },
+    {
+      "id": "L2",
+      "name": "2号线",
+      "color": "#004B87",
+      "avgWaitSec": 120,
+      "isLoop": true,
+      "fareType": "standard",
+      "independentPriceYuan": 0
+    },
+    {
+      "id": "L13",
+      "name": "13号线",
+      "color": "#F4DA40",
+      "avgWaitSec": 150,
+      "isLoop": false,
+      "fareType": "standard",
+      "independentPriceYuan": 0
+    },
+    {
+      "id": "CAE",
+      "name": "首都机场线",
+      "color": "#A192B2",
+      "avgWaitSec": 300,
+      "isLoop": false,
+      "fareType": "independent",
+      "independentPriceYuan": 25
+    }
+  ],
+  "stations": [
+    {
+      "id": "xizhimen",
+      "name": "西直门",
+      "aliases": [
+        "XZM"
+      ],
+      "schematicX": 300,
+      "schematicY": 260,
+      "toilet": "2号线站厅西侧(付费区内)",
+      "exits": [
+        "A口-凯德MALL",
+        "B口-北京北站"
+      ]
+    },
+    {
+      "id": "fuxingmen",
+      "name": "复兴门",
+      "aliases": [
+        "FXM"
+      ],
+      "schematicX": 300,
+      "schematicY": 420,
+      "toilet": "1号线站厅东侧(付费区内)",
+      "exits": [
+        "A口-复兴门内大街",
+        "B口-百盛购物中心"
+      ]
+    },
+    {
+      "id": "jianguomen",
+      "name": "建国门",
+      "aliases": [
+        "JGM"
+      ],
+      "schematicX": 620,
+      "schematicY": 420,
+      "toilet": "2号线站厅南侧(付费区内)",
+      "exits": [
+        "A口-建国门北大街",
+        "C口-古观象台"
+      ]
+    },
+    {
+      "id": "dongzhimen",
+      "name": "东直门",
+      "aliases": [
+        "DZM"
+      ],
+      "schematicX": 620,
+      "schematicY": 260,
+      "toilet": "13号线站厅(付费区内)",
+      "exits": [
+        "A口-东直门外大街",
+        "C口-来福士广场"
+      ]
+    },
+    {
+      "id": "guomao",
+      "name": "国贸",
+      "aliases": [
+        "GM"
+      ],
+      "schematicX": 740,
+      "schematicY": 420,
+      "toilet": "1号线东站厅(付费区内)",
+      "exits": [
+        "A口-国贸商城",
+        "C口-建国门外大街"
+      ]
+    },
+    {
+      "id": "sihuidong",
+      "name": "四惠东",
+      "aliases": [
+        "SHD"
+      ],
+      "schematicX": 860,
+      "schematicY": 420,
+      "toilet": "站厅层(付费区内)",
+      "exits": [
+        "A口-京通快速路"
+      ]
+    },
+    {
+      "id": "chuanmeidaxue",
+      "name": "传媒大学",
+      "aliases": [
+        "CUC"
+      ],
+      "schematicX": 960,
+      "schematicY": 420,
+      "toilet": "北站厅(付费区内)",
+      "exits": [
+        "A口-定福庄西街"
+      ]
+    },
+    {
+      "id": "dazhongsi",
+      "name": "大钟寺",
+      "aliases": [
+        "DZS"
+      ],
+      "schematicX": 300,
+      "schematicY": 160,
+      "toilet": "站厅层(付费区外)",
+      "exits": [
+        "A口-北三环西路"
+      ]
+    },
+    {
+      "id": "sanyuanqiao",
+      "name": "三元桥",
+      "aliases": [
+        "SYQ"
+      ],
+      "schematicX": 740,
+      "schematicY": 180,
+      "toilet": "机场线站厅(付费区内)",
+      "exits": [
+        "A口-京顺路"
+      ]
+    },
+    {
+      "id": "t3",
+      "name": "3号航站楼",
+      "aliases": [
+        "T3",
+        "首都机场T3"
+      ],
+      "schematicX": 920,
+      "schematicY": 100,
+      "toilet": "航站楼内",
+      "exits": [
+        "A口-T3出发层"
+      ]
+    },
+    {
+      "id": "t2",
+      "name": "2号航站楼",
+      "aliases": [
+        "T2",
+        "首都机场T2"
+      ],
+      "schematicX": 840,
+      "schematicY": 100,
+      "toilet": "航站楼内",
+      "exits": [
+        "A口-T2出发层"
+      ]
+    }
+  ],
+  "segments": [
+    {
+      "id": "seg_l2_xzm_fxm",
+      "lineId": "L2",
+      "fromStation": "xizhimen",
+      "toStation": "fuxingmen",
+      "durationSec": 360,
+      "distanceMeters": 3400,
+      "bidirectional": true,
+      "pathPoints": [
+        [
+          300,
+          260
+        ],
+        [
+          300,
+          420
+        ]
+      ],
+      "evidenceLevel": "B",
+      "sourceId": "dev_sample"
+    },
+    {
+      "id": "seg_l2_fxm_jgm",
+      "lineId": "L2",
+      "fromStation": "fuxingmen",
+      "toStation": "jianguomen",
+      "durationSec": 720,
+      "distanceMeters": 6800,
+      "bidirectional": true,
+      "pathPoints": [
+        [
+          300,
+          420
+        ],
+        [
+          460,
+          480
+        ],
+        [
+          620,
+          420
+        ]
+      ],
+      "evidenceLevel": "B",
+      "sourceId": "dev_sample"
+    },
+    {
+      "id": "seg_l2_jgm_dzm",
+      "lineId": "L2",
+      "fromStation": "jianguomen",
+      "toStation": "dongzhimen",
+      "durationSec": 480,
+      "distanceMeters": 4500,
+      "bidirectional": true,
+      "pathPoints": [
+        [
+          620,
+          420
+        ],
+        [
+          620,
+          260
+        ]
+      ],
+      "evidenceLevel": "B",
+      "sourceId": "dev_sample"
+    },
+    {
+      "id": "seg_l2_dzm_xzm",
+      "lineId": "L2",
+      "fromStation": "dongzhimen",
+      "toStation": "xizhimen",
+      "durationSec": 660,
+      "distanceMeters": 6200,
+      "bidirectional": true,
+      "pathPoints": [
+        [
+          620,
+          260
+        ],
+        [
+          460,
+          220
+        ],
+        [
+          300,
+          260
+        ]
+      ],
+      "evidenceLevel": "B",
+      "sourceId": "dev_sample"
+    },
+    {
+      "id": "seg_l1_fxm_jgm",
+      "lineId": "L1",
+      "fromStation": "fuxingmen",
+      "toStation": "jianguomen",
+      "durationSec": 660,
+      "distanceMeters": 6300,
+      "bidirectional": true,
+      "pathPoints": [
+        [
+          300,
+          420
+        ],
+        [
+          620,
+          420
+        ]
+      ],
+      "evidenceLevel": "B",
+      "sourceId": "dev_sample"
+    },
+    {
+      "id": "seg_l1_jgm_gm",
+      "lineId": "L1",
+      "fromStation": "jianguomen",
+      "toStation": "guomao",
+      "durationSec": 240,
+      "distanceMeters": 2300,
+      "bidirectional": true,
+      "pathPoints": [
+        [
+          620,
+          420
+        ],
+        [
+          740,
+          420
+        ]
+      ],
+      "evidenceLevel": "B",
+      "sourceId": "dev_sample"
+    },
+    {
+      "id": "seg_l1_gm_shd",
+      "lineId": "L1",
+      "fromStation": "guomao",
+      "toStation": "sihuidong",
+      "durationSec": 480,
+      "distanceMeters": 4600,
+      "bidirectional": true,
+      "pathPoints": [
+        [
+          740,
+          420
+        ],
+        [
+          860,
+          420
+        ]
+      ],
+      "evidenceLevel": "B",
+      "sourceId": "dev_sample"
+    },
+    {
+      "id": "seg_bt_shd_cuc",
+      "lineId": "BT",
+      "fromStation": "sihuidong",
+      "toStation": "chuanmeidaxue",
+      "durationSec": 360,
+      "distanceMeters": 3600,
+      "bidirectional": true,
+      "pathPoints": [
+        [
+          860,
+          420
+        ],
+        [
+          960,
+          420
+        ]
+      ],
+      "evidenceLevel": "B",
+      "sourceId": "dev_sample"
+    },
+    {
+      "id": "seg_l13_xzm_dzs",
+      "lineId": "L13",
+      "fromStation": "xizhimen",
+      "toStation": "dazhongsi",
+      "durationSec": 240,
+      "distanceMeters": 2800,
+      "bidirectional": true,
+      "pathPoints": [
+        [
+          300,
+          260
+        ],
+        [
+          300,
+          160
+        ]
+      ],
+      "evidenceLevel": "B",
+      "sourceId": "dev_sample"
+    },
+    {
+      "id": "seg_cae_dzm_syq",
+      "lineId": "CAE",
+      "fromStation": "dongzhimen",
+      "toStation": "sanyuanqiao",
+      "durationSec": 240,
+      "distanceMeters": 3000,
+      "bidirectional": true,
+      "pathPoints": [
+        [
+          620,
+          260
+        ],
+        [
+          740,
+          180
+        ]
+      ],
+      "evidenceLevel": "B",
+      "sourceId": "dev_sample"
+    },
+    {
+      "id": "seg_cae_syq_t3",
+      "lineId": "CAE",
+      "fromStation": "sanyuanqiao",
+      "toStation": "t3",
+      "durationSec": 960,
+      "distanceMeters": 18000,
+      "bidirectional": false,
+      "pathPoints": [
+        [
+          740,
+          180
+        ],
+        [
+          920,
+          100
+        ]
+      ],
+      "evidenceLevel": "B",
+      "sourceId": "dev_sample"
+    },
+    {
+      "id": "seg_cae_t3_t2",
+      "lineId": "CAE",
+      "fromStation": "t3",
+      "toStation": "t2",
+      "durationSec": 420,
+      "distanceMeters": 5500,
+      "bidirectional": false,
+      "pathPoints": [
+        [
+          920,
+          100
+        ],
+        [
+          840,
+          100
+        ]
+      ],
+      "evidenceLevel": "B",
+      "sourceId": "dev_sample"
+    },
+    {
+      "id": "seg_cae_t2_syq",
+      "lineId": "CAE",
+      "fromStation": "t2",
+      "toStation": "sanyuanqiao",
+      "durationSec": 900,
+      "distanceMeters": 16500,
+      "bidirectional": false,
+      "pathPoints": [
+        [
+          840,
+          100
+        ],
+        [
+          740,
+          180
+        ]
+      ],
+      "evidenceLevel": "B",
+      "sourceId": "dev_sample"
+    }
+  ],
+  "transfers": [
+    {
+      "stationId": "xizhimen",
+      "fromLine": "L2",
+      "toLine": "L13",
+      "transferType": "in_station",
+      "walkSec": 360,
+      "continuousBilling": true,
+      "accessible": false,
+      "tip": "乘2号线车头方向第1节车厢，下车直达换乘通道",
+      "evidenceLevel": "B"
+    },
+    {
+      "stationId": "xizhimen",
+      "fromLine": "L13",
+      "toLine": "L2",
+      "transferType": "in_station",
+      "walkSec": 330,
+      "continuousBilling": true,
+      "accessible": false,
+      "tip": "沿长廊步行，注意区分2号线内环与外环站台",
+      "evidenceLevel": "B"
+    },
+    {
+      "stationId": "fuxingmen",
+      "fromLine": "L2",
+      "toLine": "L1",
+      "transferType": "in_station",
+      "walkSec": 180,
+      "continuousBilling": true,
+      "accessible": true,
+      "tip": "由站台直接下楼梯至1号线站台",
+      "evidenceLevel": "B"
+    },
+    {
+      "stationId": "fuxingmen",
+      "fromLine": "L1",
+      "toLine": "L2",
+      "transferType": "in_station",
+      "walkSec": 210,
+      "continuousBilling": true,
+      "accessible": true,
+      "tip": "经换乘通道前往2号线站厅",
+      "evidenceLevel": "B"
+    },
+    {
+      "stationId": "jianguomen",
+      "fromLine": "L1",
+      "toLine": "L2",
+      "transferType": "in_station",
+      "walkSec": 180,
+      "continuousBilling": true,
+      "accessible": true,
+      "tip": "经中部换乘楼梯前往2号线",
+      "evidenceLevel": "B"
+    },
+    {
+      "stationId": "jianguomen",
+      "fromLine": "L2",
+      "toLine": "L1",
+      "transferType": "in_station",
+      "walkSec": 180,
+      "continuousBilling": true,
+      "accessible": true,
+      "tip": "经换乘通道前往1号线",
+      "evidenceLevel": "B"
+    },
+    {
+      "stationId": "sihuidong",
+      "fromLine": "L1",
+      "toLine": "BT",
+      "transferType": "through_running",
+      "walkSec": 0,
+      "continuousBilling": true,
+      "accessible": true,
+      "tip": "1号线与八通线贯通运营，无需下车换乘",
+      "evidenceLevel": "A"
+    },
+    {
+      "stationId": "sihuidong",
+      "fromLine": "BT",
+      "toLine": "L1",
+      "transferType": "through_running",
+      "walkSec": 0,
+      "continuousBilling": true,
+      "accessible": true,
+      "tip": "八通线与1号线贯通运营，无需下车换乘",
+      "evidenceLevel": "A"
+    },
+    {
+      "stationId": "dongzhimen",
+      "fromLine": "L2",
+      "toLine": "CAE",
+      "transferType": "virtual",
+      "walkSec": 300,
+      "continuousBilling": false,
+      "accessible": true,
+      "tip": "需出2号线闸机，沿指示前往首都机场线单独刷卡进站",
+      "evidenceLevel": "A"
+    },
+    {
+      "stationId": "dongzhimen",
+      "fromLine": "CAE",
+      "toLine": "L2",
+      "transferType": "virtual",
+      "walkSec": 270,
+      "continuousBilling": false,
+      "accessible": true,
+      "tip": "出机场线闸机后重新进2号线安检进站",
+      "evidenceLevel": "A"
+    }
+  ]
+}

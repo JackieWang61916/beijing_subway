@@ -1,0 +1,117 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://metromind.local/schemas/network.schema.json",
+  "title": "MetroMind city network",
+  "type": "object",
+  "required": ["meta", "fareRules", "lines", "stations", "segments", "transfers"],
+  "properties": {
+    "meta": {
+      "type": "object",
+      "required": ["cityId", "version", "schemaVersion", "generatedAt"],
+      "properties": {
+        "cityId": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+        "version": {"type": "string", "minLength": 1},
+        "schemaVersion": {"type": "string", "minLength": 1},
+        "generatedAt": {"type": "string", "format": "date-time"}
+      },
+      "additionalProperties": true
+    },
+    "fareRules": {
+      "type": "object",
+      "required": ["baseTiers", "extraStepMeters", "extraStepPriceYuan"],
+      "properties": {
+        "baseTiers": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["maxMeters", "priceYuan"],
+            "properties": {
+              "maxMeters": {"type": "integer", "minimum": 1},
+              "priceYuan": {"type": "integer", "minimum": 0}
+            },
+            "additionalProperties": false
+          }
+        },
+        "extraStepMeters": {"type": "integer", "minimum": 1},
+        "extraStepPriceYuan": {"type": "integer", "minimum": 0}
+      },
+      "additionalProperties": false
+    },
+    "lines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "color", "avgWaitSec", "isLoop", "fareType", "independentPriceYuan"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "name": {"type": "string", "minLength": 1},
+          "color": {"type": "string", "pattern": "^#[0-9A-Fa-f]{6}$"},
+          "avgWaitSec": {"type": "integer", "minimum": 0},
+          "isLoop": {"type": "boolean"},
+          "fareType": {"enum": ["standard", "independent"]},
+          "independentPriceYuan": {"type": "integer", "minimum": 0}
+        },
+        "additionalProperties": true
+      }
+    },
+    "stations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "aliases", "schematicX", "schematicY", "exits"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "name": {"type": "string", "minLength": 1},
+          "aliases": {"type": "array", "items": {"type": "string"}},
+          "schematicX": {"type": "number"},
+          "schematicY": {"type": "number"},
+          "toilet": {"type": "string"},
+          "exits": {"type": "array", "items": {"type": "string"}}
+        },
+        "additionalProperties": true
+      }
+    },
+    "segments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "lineId", "fromStation", "toStation", "durationSec", "distanceMeters", "bidirectional", "pathPoints", "evidenceLevel", "sourceId"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "lineId": {"type": "string", "minLength": 1},
+          "fromStation": {"type": "string", "minLength": 1},
+          "toStation": {"type": "string", "minLength": 1},
+          "durationSec": {"type": "integer", "minimum": 1},
+          "distanceMeters": {"type": "integer", "minimum": 1},
+          "bidirectional": {"type": "boolean"},
+          "accessible": {"type": "boolean", "description": "Whether this segment is verified accessible; omit or false when unknown."},
+          "pathPoints": {"type": "array"},
+          "evidenceLevel": {"enum": ["A", "B", "C"]},
+          "sourceId": {"type": "string", "minLength": 1}
+        },
+        "additionalProperties": true
+      }
+    },
+    "transfers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["stationId", "fromLine", "toLine", "transferType", "walkSec", "continuousBilling", "accessible", "evidenceLevel"],
+        "properties": {
+          "stationId": {"type": "string", "minLength": 1},
+          "fromLine": {"type": "string", "minLength": 1},
+          "toLine": {"type": "string", "minLength": 1},
+          "transferType": {"enum": ["in_station", "virtual", "through_running"]},
+          "walkSec": {"type": "integer", "minimum": 0},
+          "continuousBilling": {"type": "boolean"},
+          "accessible": {"type": "boolean"},
+          "tip": {"type": "string"},
+          "evidenceLevel": {"enum": ["A", "B", "C"]}
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": false
+}

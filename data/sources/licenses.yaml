@@ -1,0 +1,39 @@
+# License and reuse ledger. Review before publishing derived or bundled data.
+licenses:
+  - id: beijing_open_data_platform_terms
+    applies_to:
+      - beijing_open_rail_stations
+      - beijing_open_rail_lines
+      - beijing_accessibility_rail_2024
+    terms_url: "https://data.beijing.gov.cn/zyml/wnkfsj/2d7cedc8be8f459d927181b358feb497.htm"
+    summary: "平台声明政务数据非排他使用；成果需注明来源为北京市公共数据开放平台，并按要求备案应用；下载/API需注册用户。"
+    obligations:
+      - "在产品/数据文档中注明来源：北京市公共数据开放平台"
+      - "项目发布后按平台要求备案应用"
+      - "保存原始数据的开放协议和元数据"
+      - "不声称平台担保数据准确性、完整性或及时性"
+    review_status: "metadata_reviewed_full_license_file_pending"
+
+  - id: github_beijing_subway_tools_mit
+    applies_to:
+      - beijing_subway_tools_github
+    terms_url: "https://github.com/Mick235711/Beijing-Subway-Tools"
+    summary: "仓库声明 MIT；作者说明数据来自官方及其他公开来源，并提示可能存在错误。"
+    obligations:
+      - "获取并归档具体 commit 和 LICENSE 原文"
+      - "保留具体数据文件的来源注释"
+      - "检查数据文件引用的第三方素材和来源许可"
+      - "不得将代码 MIT 误读为所有外部来源数据均自动 MIT"
+    review_status: "repository_license_claim_seen_file_level_review_pending"
+
+  - id: osm_odbl_1_0
+    applies_to:
+      - china_transit_osm_odbl_2026_12_04
+    terms_url: "https://opendatacommons.org/licenses/odbl/1-0/"
+    summary: "Open Database License 1.0"
+    obligations:
+      - "署名 OpenStreetMap contributors"
+      - "保留数据来源和版本"
+      - "评估改编数据库的 share-alike 义务"
+      - "在决定是否与其他来源混合前完成许可兼容性审查"
+    review_status: "license_identified_derivative_database_review_pending"

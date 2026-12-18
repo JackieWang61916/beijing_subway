@@ -1,0 +1,523 @@
+<!-- title: MetroMind · 北京地铁 -->
+<!-- desc: 交互式选站、离线比较、换乘明细、时刻表与出行设置。 -->
+<template id="mm-symbols">
+  <i data-icon="search" class="lens"></i>
+  <i data-icon="arrow-right" class="arrow"></i>
+  <i data-icon="arrow-left" class="back"></i>
+  <i data-icon="chevron-left" class="prev"></i>
+  <i data-icon="chevron-right" class="next"></i>
+  <i data-icon="chevron-up" class="up"></i>
+  <i data-icon="chevron-down" class="down"></i>
+  <i data-icon="x" class="close"></i>
+  <i data-icon="check" class="tick"></i>
+  <i data-icon="clock" class="clock"></i>
+  <i data-icon="calendar" class="calendar"></i>
+  <i data-icon="moon" class="moon"></i>
+  <i data-icon="sun" class="sun"></i>
+  <i data-icon="info" class="info"></i>
+  <i data-icon="plus" class="plus"></i>
+  <i data-icon="minus" class="minus"></i>
+  <i data-icon="scan" class="fit"></i>
+  <i data-icon="sliders" class="adjust"></i>
+  <i data-icon="map-pin" class="pin"></i>
+  <svg class="icon train" viewBox="0 0 24 24"><rect x="4.5" y="3" width="15" height="15" rx="4"/><path d="M5 11.5h14M12 3v8.5M8 15h.5M15.5 15h.5M8 18l-2.5 3M16 18l2.5 3M7 20h10"/></svg>
+  <svg class="icon swap" viewBox="0 0 24 24"><path d="M3 8h17l-4-4M21 16H4l4 4"/></svg>
+  <svg class="icon reset" viewBox="0 0 24 24"><path d="M3.5 4v5h5M4 9a8.3 8.3 0 1 1 .9 8.2"/></svg>
+  <svg class="icon expand" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6M4 4l5.5 5.5m5 5L20 20"/></svg>
+  <svg class="icon map" viewBox="0 0 24 24"><path d="M3 5.5 9 3l6 2.6L21 3v15.5L15 21l-6-2.6L3 21ZM9 3v15.4M15 5.6V21"/></svg>
+  <svg class="icon walk" viewBox="0 0 24 24"><circle cx="13.5" cy="4" r="1.8"/><path d="m6 12 1-3 4.5-1.5 3.5 4 3.5 1M12 8l-1.5 6 4 2.5.8 5m-5-7-1.2 3.4L5.5 21"/></svg>
+  <svg class="icon trail" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M9 5h7.5a3.5 3.5 0 1 1 0 7h-9a3.5 3.5 0 0 0 0 7H15"/></svg>
+  <svg class="icon target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/><circle cx="12" cy="12" r="2.2"/></svg>
+</template>
+<script>
+(async ()=>{
+  const app=document.getElementById('metro');
+  if(!app)return;
+  const icons=document.getElementById('mm-symbols').content;
+  const icon=id=>icons.querySelector('.'+id).outerHTML;
+  const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+  const button=(action,body,cls='',label='',attrs='')=>`<button type="button" data-do="${esc(action)}" class="${cls}" ${label?'aria-label="'+esc(label)+'" title="'+esc(label)+'"':''} ${attrs}>${body}</button>`;
+  const ib=(action,symbol,label,cls='')=>button(action,icon(symbol),'round '+cls,label);
+  const pill=(action,label,symbol='arrow',cls='')=>button(action,`<span>${label}</span><b>${icon(symbol)}</b>`,'mm-cta '+cls);
+  const two=n=>String(n).padStart(2,'0');
+  const clock=m=>(m>=1440?'次日 ':'')+two(Math.floor(m/60)%24)+':'+two(m%60);
+  const hhmm=sec=>clock(Math.floor(sec/60));
+  const span=sec=>sec>=60?Math.floor(sec/60)+' 分'+(sec%60?' '+sec%60+' 秒':'钟'):sec+' 秒';
+  const days={1:'周一至周四',5:'周五',6:'周六',7:'周日'};
+  const defaults=()=>({day:1,minute:465,margin:0,unknown:5});
+  const optionsOf=(map,value,op)=>Object.entries(map).map(([k,t])=>button(op+':'+k,t,k==value?'on':'','','aria-pressed="'+(k==value)+'"')).join('');
+  const close=()=>ib('back','close','关闭');
+  const nav=(title,right='',name='返回')=>`<header class="mm-nav">${ib('back','back',name)}<h1>${title}</h1>${right||'<span></span>'}</header>`;
+  const handle=(action,label)=>button(action,'<i></i>','mm-handle',label);
+  const note=message=>`<p class="mm-note">${icon('info')}<span>${message}</span></p>`;
+  const swap=(vertical=false)=>ib('swap','swap','交换起终点','swap-button'+(vertical?' vertical':''));
+  const logo=`<span class="metro-mark" aria-hidden="true"><svg viewBox="0 0 36 36"><path d="M5.5 25 12 10a1 1 0 0 1 2 0l4 10 4-10a1 1 0 0 1 2 0l6.5 15" stroke="currentColor" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="18" cy="26" r="2.4" fill="currentColor"/></svg></span>`;
+  let info,atlas,groups,lineId,model,mapCtrl,compiled;
+  try{
+    const bytes=Uint8Array.from(atob(document.getElementById('metro-offline').textContent.trim()),c=>c.charCodeAt(0));
+    const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+    const data=await new Response(stream).json();
+    info=JSON.parse(mmLoad(JSON.stringify(data.network),JSON.stringify(data.timetable)));
+    atlas=MetroRail.atlas(data.map,info.groups);
+    groups=new Map(info.groups.map(g=>[g.key,g]));
+    lineId=atlas.byId;
+    compiled=info.groups.map(g=>({...g,search:[g.name,...g.lines.map(id=>lineId.get(id).name),...g.lines].join(' ').toLowerCase()}));
+  }catch(err){
+    app.innerHTML=`<div class="mm-error">${icon('train')}<h2>本地线路数据读取失败</h2>${button('retry','重试','mm-cta')}</div>`;
+    app.querySelector('button').onclick=()=>location.reload();
+    console.error('MetroMind offline assets',err);
+    return;
+  }
+  const current=app.dataset.scene;
+  const byName=(name,line)=>info.groups.find(g=>g.name===name&&(!line||g.lines.includes(line)));
+  const sampleOrigin=byName('北京南站'),sampleEnd=byName('国贸','L1-BT');
+  const readySample=!['home','picker'].includes(current);
+  const state={
+    page:({itinerary:'detail',fewest:'results',options:'results','last-train':'results'})[current]||current,
+    from:current==='home'?null:sampleOrigin,to:readySample?sampleEnd:null,
+    prefs:defaults(),draft:null,mode:current==='fewest'||!info.available?'few':'time', pick:'to',
+    selected:0, query:'',line:'L1-BT',focus:{name:'西单',line:'L4-DX'},day:1,
+    expanded:false,stage:'half',message:'',details:new Set(),dialog:false,editTime:false,
+  };
+  if(current==='last-train')state.prefs.minute=1439;
+  if(current==='settings')state.draft={...state.prefs};
+  const baseHistory={home:[],picker:['home'],station:['home'],settings:['home','results'],detail:['home','results'],results:['home']};
+  let history=[...baseHistory[state.page]], cached='',camera={},prevMap='';
+  function compare(){
+    if(!state.from||!state.to||state.from.key===state.to.key)return {timed:[],fewest:null};
+    const a=state.prefs,args=[state.from.key,state.to.key,a.day,a.minute,a.margin,a.unknown];
+    const key=JSON.stringify(args);
+    if(key!==cached){
+      model=JSON.parse(mmPlan(...args));
+      cached=key;
+    }
+    return model;
+  }
+  const selectedRoute=()=>state.mode==='time'?compare().timed[state.selected]:compare().fewest;
+  const lineName=id=>lineId.get(id)?.name||id;
+  const shortName=id=>lineName(id).split('/')[0];
+  const lineLabel=g=>g.lines.map(shortName).join(' · ');
+  function colors(id){
+    const color=lineId.get(id).color;
+    const rgb=color.slice(1).match(/../g).map(v=>parseInt(v,16)/255).map(v=>v<.04045?v/12.92:((v+.055)/1.055)**2.4);
+    const bright=rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722;
+    return 'style="--lc:'+color+';--lt:'+(bright>.205?'#12202c':'#fff')+'"';
+  }
+  function badge(id,full=false){
+    return `<span class="mm-badge" ${colors(id)}>${esc(full?lineName(id):shortName(id))}</span>`;
+  }
+  const ribbon=trip=>`<div class="mm-ribbon">${trip.legs.filter(l=>!l.walk).map(l=>`<span ${colors(l.line)} title="${lineName(l.line)}">${shortName(l.line)}</span>`).join('')}</div>`;
+  const map=(mode='main')=>`<section class="mm-viewport is-${mode}">
+    <canvas class="mm-schematic" role="img" data-map="${mode}"></canvas>
+    ${['station','night'].includes(mode)?'':`<div class="mm-floaters">
+      ${ib(mode==='trip'?'stage':'full',mode==='full'?'close':'expand',mode==='full'?'显示路线面板':'全屏看图','map-expand')}
+      <div class="mm-zoom">${ib('out','minus','缩小线网图')}${ib('in','plus','放大线网图')}${ib('fit','fit','重置线网图视图')}</div>
+    </div>`}
+  </section>`;
+
+  function home(){
+    const {from,to}=state;
+    if(state.expanded)return map('full');
+    const stop=(which,g,label)=>button('pick:'+which,`<small><i class="mm-dot ${which}"></i>${label}</small><strong class="${g?'':'hint'}">${esc(g?.name||(which==='from'?'选择起点':'选择终点'))}</strong>`,'mm-stop',label+'，'+(g?.name||'选择站点'));
+    return `<header class="metro-brand">
+      ${logo}<span>MetroMind</span><em>北京地铁</em>
+      ${button('info','<i></i>离线 '+icon('info'),'mm-offline','数据说明')}
+    </header>
+    ${map()}
+    <section class="mm-planner mm-sheet">
+      ${handle('full','全屏看图')}
+      <div class="mm-row"><h1>去哪一站？</h1>${button('reset',icon('reset')+'重置','mm-reset','重置路线选择')}</div>
+      <div class="mm-endpoints">${stop('from',from,'出发站')}${swap()}${stop('to',to,'到达站')}</div>
+      ${state.message?`<div class="mm-notice" role="alert">${state.message}</div>`:''}
+      ${pill('plan',!from?'选择出发站':!to||from.key===to.key?'选择到达站':'查看路线')}
+    </section>`;
+  }
+  function stationChoices(){
+    const query=state.query.trim().toLowerCase();
+    if(query){
+      const words=query.split(/\s+/);
+      const hits=compiled.filter(g=>words.every(word=>g.search.includes(word)))
+        .sort((a,b)=>(b.name===query)-(a.name===query)||(b.name.startsWith(query))-(a.name.startsWith(query)));
+      if(!hits.length)return `<div class="mm-empty">${icon('lens')}<b>未找到可上下客的站点</b><p>试试站名或线路名，如「西单」</p>${button('clear','清空搜索','mm-text')}</div>`;
+      return `<div class="mm-search-hits"><p>找到 ${hits.length} 个可选站点</p>${hits.map(g=>button('choose:'+g.key,`<span class="mm-search-icon">${icon('train')}</span><span class="mm-match"><b>${esc(g.name)}</b><small>${g.lines.map(id=>badge(id,true)).join('')}</small></span>${icon('next')}`,'mm-search-result',g.name+' '+lineLabel(g))).join('')}</div>`;
+    }
+    const l=lineId.get(state.line),names=new Set();
+    const lineTabs=atlas.lines.map(line=>button('line:'+line.id,`<i></i><span>${line.name.replace('/','<br>')}</span>`,line.id===state.line?'chosen':'',line.name,colors(line.id)+' aria-pressed="'+(state.line===line.id)+'"')).join('');
+    const stations=l.points.filter(p=>p[2]&&!names.has(p[2])&&names.add(p[2])).map(p=>byName(p[2],l.id)).filter(Boolean);
+    const items=stations.map(g=>{
+      const other=g.lines.filter(id=>id!==l.id);
+      return button('choose:'+g.key,`<i class="station-ring ${other.length?'hub':''}"></i><strong>${esc(g.name)}</strong>
+        <span>${other.map(id=>badge(id)).join('')}</span>${icon('next')}`,'mm-platform',g.name+' '+lineLabel(g),'data-station="'+esc(g.name)+'"');
+    }).join('');
+    return `<div class="mm-catalog" ${colors(l.id)}><nav aria-label="选择线路">${lineTabs}</nav><section class="mm-station-list">${items}</section></div>`;
+  }
+  function picker(){
+    const pickingFrom=state.pick==='from',existing=pickingFrom?state.to:state.from;
+    return `<div class="mm-picker-header">
+      ${nav(pickingFrom?'选择起点':'选择终点',button('map-pick','地图','mm-text','地图选站'))}
+      <div class="mm-query"><label for="place">${icon('lens')}</label>
+        <input id="place" type="search" placeholder="输入站名或线路" autocomplete="off" aria-label="输入站名或线路" value="${esc(state.query)}">
+        ${ib('clear','close','清空搜索',state.query?'':'invisible')}
+      </div>
+      <div class="mm-row mm-browse"><b>按线路选站</b>${existing?`<small>${pickingFrom?'前往':'从'} <strong>${esc(existing.name)}</strong> ${pickingFrom?'':'出发'}</small>`:'<small>'+atlas.lines.length+' 条线路</small>'}</div>
+    </div><div class="mm-choice-body">${stationChoices()}</div>`;
+  }
+  const daySelect=(value,action)=>`<div class="mm-segments day-select">${optionsOf(days,value,action)}</div>`;
+  function station(){
+    const f=state.focus,all=info.groups.filter(g=>g.name===f.name);
+    const group=byName(f.name,f.line);
+    const services=group?all.flatMap(g=>JSON.parse(mmServices(g.key,state.day))):[];
+    const rows=services.map(s=>`<div class="mm-service">
+      <div class="mm-row">${badge(s.line,true)}${s.rows.length?'<span>首班</span><span>末班</span>':''}</div>
+      ${s.rows.map(r=>`<div class="mm-row mm-service-row"><b>${esc(r.direction)}<em>往${esc(r.next)}</em></b><time>${clock(r.first)}</time><time>${clock(r.last)}</time></div>`).join('')||'<p>暂无可核对的发车时刻</p>'}
+    </div>`).join('');
+    return `${map('station')}
+    <section class="mm-station mm-sheet">
+      ${handle('back','关闭站点详情')}
+      <div class="mm-row station-heading"><h1>${esc(f.name)}</h1><span>${group?'途经 '+services.length+' 条线路':'线路示意站点'}</span>${close()}</div>
+      ${group?`
+        <div class="mm-service-scroll">
+          ${all.length>1?`<div class="mm-notice">部分换乘关系待核验，请选择乘车线路</div><div class="mm-segments">${all.map(g=>button('group:'+g.key,lineLabel(g),g.key===group.key?'on':'')).join('')}</div>`:''}
+          ${info.available?daySelect(state.day,'station-day'):''}
+          ${rows}
+          ${note('按下一停靠站分方向。离线首末班含短交路，以车站公告为准。')}
+        </div>
+        <footer class="mm-pair">${button('mark-from','<i class="mm-dot from"></i>设为起点','outline')}${button('mark-to',icon('pin')+'设为终点','primary')}</footer>`:
+        `<div class="closed-station">${badge(f.line,true)}<p>当前离线资料中不可上下车，不能设为起点或终点。</p>${pill('back','返回线网图','map')}</div>`}
+    </section>`;
+  }
+  const tripTitle=()=>`<div class="mm-trip-title"><span>${esc(state.from.name)}</span>${icon('arrow')}<span>${esc(state.to.name)}</span></div>`;
+  const minutes=r=>r.time===null?'—':Math.ceil(r.time/60);
+  const summary=r=>`${r.stops} 站<i></i>${r.changes?'换乘 '+r.changes+' 次':'直达'}`;
+  const planTime=()=>button('settings',icon('clock')+clock(state.prefs.minute)+icon('down'),'mm-time','出行设置');
+  const offlineNote='按离线时刻表试算，非实时到站。换乘步行按资料估算，不含进出站。';
+  function noService(){
+    return `<div class="mm-night">
+      ${nav(tripTitle(),swap())}
+      <div class="mm-night-map">${map('night')}<div class="mm-sky">
+        <div class="mm-night-time">${icon('moon')}${clock(state.prefs.minute)}</div>
+        <p>${days[state.prefs.day]} · 起点站台时间</p>
+      </div></div>
+      <section class="mm-no-service mm-sheet">
+        ${handle('back','返回线网图')}
+        <h1>暂无可接续的班次</h1>
+        <p>当前离线时刻表没有可接续的方案。可以提前出发，或查看少换乘路线。</p>
+        ${pill('settings','调整出发时间','clock')}
+        ${button('few','查看少换乘路线'+icon('next'),'mm-secondary')}
+        ${note('少换乘仅按静态线网规划，不代表此时有车。')}
+      </section>
+    </div>`;
+  }
+  function results(){
+    const {timed,fewest}=compare();
+    const byTime=state.mode==='time',trip=selectedRoute(),compact=state.stage==='low', tall=state.stage==='high';
+    const p=state.prefs;
+    if(byTime&&!timed.length)return noService();
+    const tabs=`<div class="mm-modes">${info.available?button('time','按时间比较',byTime?'active':''):''}${button('few','少换乘',byTime?'':'active')}
+      ${byTime?planTime():'<small>静态线网</small>'}
+      ${ib('stage',compact?'up':'down',compact?'展开路线结果':'收起看地图')}
+    </div>`;
+    const tied=timed.filter(o=>o.time===timed[0].time).length>1;
+    const quick=byTime?timed.map((r,i)=>{
+      const tie=timed.some(o=>o!==r&&minutes(o)===minutes(r)&&o.changes===r.changes);
+      const label=tie?'经'+r.via.split(' · ')[0]:r.changes?r.changes+'次换乘':'直达';
+      return button('select:'+i,`<b>${minutes(r)}分</b><span>${esc(label)}</span>`,state.selected===i?'on':'','方案 '+(i+1)+'，'+label);
+    }).join(''):trip?`<span>${summary(trip)}</span>`:'暂无可用路线';
+    const cards=byTime?timed.map((r,i)=>{
+      const selected=state.selected===i,fast=r.time===timed[0].time;
+      return `<article class="mm-option ${selected?'chosen':''}" style="order:${selected?-1:i}">
+        ${button('select:'+i,`<div class="mm-row option-title">
+          <strong>${minutes(r)}</strong><b>分钟</b>${fast?' <em>'+(tied?'并列最快':'最快')+'</em>':''}
+          <span>${summary(r)}</span>
+        </div>
+        ${ribbon(r)}
+        <div class="mm-row option-foot"><span>${r.legs.at(-1).walk?'预计':'表列'} ${hhmm(r.end)} 到达</span>${r.walk?`<span>${icon('walk')}${r.assumption?'假设':'约'} ${span(r.walk)}</span>`:''}</div>`,'mm-select','方案 '+(i+1)+'，'+minutes(r)+'分钟，'+(r.via?'经'+r.via:'直达'))}
+        ${button('detail:'+i,`路线详情${icon('next')}`,'option-link','查看方案 '+(i+1)+' 详情')}
+      </article>`;
+    }).join(''):trip?`<div class="mm-static">
+      ${!info.available?note('时刻数据不可用，已显示少换乘路线。'):''}
+      <div class="static-summary">
+        <div class="mm-row"><h2>${summary(trip)}</h2>${button('detail:0','路线详情'+icon('next'),'mm-text')}</div>
+        ${ribbon(trip)}
+        <p>${trip.time===null?'暂无完整乘车时间':'计划乘车约 '+minutes(trip)+' 分钟，不含候车及换乘步行。'}</p>
+      </div>
+      ${timeline(fewest,false)}
+    </div>`:'<p class="mm-note">当前线网没有可用的少换乘路线。</p>';
+    return `${nav(tripTitle(),swap())}${map('trip')}
+      <section class="mm-sheet mm-results level-${state.stage}">
+        ${handle('level','拖动或点按调整路线面板')}
+        ${tabs}
+        ${compact?`<div class="mm-quick">${quick}</div>`:`
+        <div class="mm-cards">
+          ${byTime?`<div class="mm-row mm-prefs"><span>${days[p.day]} · ${p.margin?'换乘 +'+p.margin/60+' 分钟':'换乘不预留'}</span>${button('info','离线试算'+icon('info'),'mm-text')}</div>`:''}
+          <div class="mm-sorted">${cards}</div>
+          ${byTime?note(offlineNote):''}
+          ${tall?pill('stage','收起看地图','map'):''}
+        </div>`}
+      </section>`;
+  }
+  function timeline(trip,timed){
+    return `<section class="mm-timeline">${trip.legs.map((leg,i)=>{
+      if(leg.walk){
+        const estimate=leg.basis==='unknown'?'步行假设':leg.basis==='github_spec_reverse'?'反向估算':'步行约';
+        return `<div class="mm-footstep">${icon('walk')}<div>
+          <strong>${leg.kind==='in_station'?'站内换乘':'出站换乘'}</strong>
+          ${leg.from!==leg.to?esc(leg.from)+' → '+esc(leg.to):''}
+          ${timed?`<span>${estimate} ${span(leg.seconds)}${leg.buffer?' · 预留 '+span(leg.buffer):''}</span>`:''}
+        </div></div>`;
+      }
+      const via=leg.names.slice(1,-1),open=state.details.has(i);
+      const last=trip.legs[i+1],hideEnd=last?.walk&&last.from===last.to&&trip.legs[i+2];
+      return `<div class="mm-leg" ${colors(leg.line)}>
+        <div class="mm-leg-start"><strong>${esc(leg.from)}</strong>${timed?'<time>'+hhmm(leg.start)+'</time>':''}</div>
+        <div class="mm-leg-label">${badge(leg.line,true)}<span>${esc(leg.direction||'')}</span>${timed?'<small>'+(leg.wait?'候车 '+span(leg.wait):'到站台即乘')+'</small>':''}</div>
+        ${leg.reboard?`<p>同线换车 · 预留 ${span(leg.buffer)}</p>`:''}
+        ${leg.continuation?'<p>含环线首尾推定接续</p>':''}
+        ${button('via:'+i,leg.stops+' 站'+(timed?' · '+span(leg.seconds):'')+(via.length?icon(open?'up':'down'):''),'mm-via','','aria-expanded="'+open+'"'+(via.length?'':' disabled'))}
+        ${open?via.map(n=>`<p class="mm-via-name">${esc(n)}${leg.passing.includes(n)?'（通过不停）':''}</p>`).join(''):''}
+        ${hideEnd?`<div class="mm-arrive">${esc(leg.to)} 换乘${timed?'<time>'+hhmm(leg.end)+'</time>':''}</div>`:
+          `<div class="mm-leg-end"><strong>${esc(leg.to)}</strong>${timed?'<time>'+hhmm(leg.end)+'</time>':''}</div>`}
+      </div>`;
+    }).join('')}</section>`;
+  }
+  function detail(){
+    const trip=selectedRoute(),timed=state.mode==='time';
+    if(!trip)return results();
+    const amount=trip.time===null?'暂无完整数据':(timed?'':'约 ')+minutes(trip)+' 分钟';
+    const overnight=timed&&trip.end>=86400;
+    return `<section class="mm-detail-head">
+      ${nav('乘车详情',ib('info','info','数据说明'))}
+      <div class="mm-ticket ${overnight?'overnight':''} ${timed?'':'static-ticket'}">
+        <div class="mm-row"><div><small>${timed?'到达起点站台':'出发站'}</small><b>${timed?clock(state.prefs.minute):esc(state.from.name)}</b></div>
+          <span class="mm-duration">${amount}<b></b></span>
+          <div><small>${timed?(trip.legs.at(-1).walk?'预计到达':'表列到达'):'到达站'}</small><b>${timed?hhmm(trip.end):esc(state.to.name)}</b></div>
+        </div>
+        <div class="mm-ticket-stats">${summary(trip)}<i></i>${timed?(trip.walk?'步行约 '+span(trip.walk):'无换乘步行'):'仅计乘车时间'}</div>
+      </div>
+    </section>
+    <div class="mm-detail-scroll">${timeline(trip,timed)}
+      ${note(timed?offlineNote:'计划仅计乘车时间，不含候车及换乘步行。实际班次请核对车站公告。')}
+    </div>
+    <footer class="mm-foot">${pill('route-map','在线网图中查看','map')}</footer>`;
+  }
+  function draftSummary(){
+    const d=state.draft;
+    const trial=JSON.parse(mmPlan(state.from.key,state.to.key,d.day,d.minute,d.margin,d.unknown)).timed[0];
+    return `<section class="mm-live-trip" aria-live="polite"><div class="mm-row">${tripTitle()}<small>离线试算</small></div>
+      ${trial?`<p><b>${hhmm(trial.end)}</b> ${trial.legs.at(-1).walk?'预计到达':'表列到达'}<span>${minutes(trial)} 分钟 · ${trial.changes?'换乘 '+trial.changes+' 次':'直达'}</span></p>`:'<p>当前设置下暂无可接续的班次</p>'}
+    </section>`;
+  }
+  function settings(){
+    const d=state.draft, now=d.minute;
+    const required=!compare().timed.length||compare().timed.some(t=>t.assumption)||d.unknown!==5;
+    const ticks=Array.from({length:41},(_,i)=>`<i class="${i===20?'hand':i%5===0?'major':''}"></i>`).join('');
+    return `${nav('出行设置',button('defaults','重置','mm-text'))}
+      <section class="mm-settings-scroll">
+        <div class="mm-set-clock">
+          <span>到达起点站台</span>
+          <div class="mm-row">${ib('earlier','minus','提前 5 分钟')}
+            ${button('edit-time',clock(now),'clock-digits','选择站台时间')}
+            ${ib('later','plus','推后 5 分钟')}
+          </div>
+          <div class="mm-ticks">${ticks}<input type="range" aria-label="调整到站时间" min="-30" max="30" step="1" value="0" data-start="${now}" id="scrub-time"></div>
+          <div class="mm-clock-range"><span>${clock((now+1410)%1440)}</span><span>点击时间编辑</span><span>${clock((now+30)%1440)}</span></div>
+        </div>
+        <div class="mm-field">
+          <h2>${icon('calendar')}出行日期</h2>
+          ${daySelect(d.day,'day')}
+        </div>
+        <div class="mm-field">
+          <h2>${icon('walk')}每次换乘额外预留</h2>
+          <div class="mm-segments">${optionsOf({0:'不预留',60:'+1 分钟',120:'+2 分钟',300:'+5 分钟'},d.margin,'margin')}</div>
+          ${required?`<label class="mm-assume">缺少步行数据时，每次按<select id="fallback-walk" aria-label="假设步行时间">${[1,2,3,5,8,10,15].map(n=>`<option value="${n}" ${n===d.unknown?'selected':''}>${n} 分钟</option>`).join('')}</select>估算</label>`:''}
+        </div>
+        ${draftSummary()}
+        ${note('按离线时刻表比较，节假日请核对运营公告。')}
+      </section>
+      <footer class="mm-foot">${pill('apply','应用设置','tick')}</footer>
+      ${state.editTime?`<div class="mm-shade"><section class="mm-dialog time-dialog" role="dialog" aria-label="到达起点站台的时间">
+        <h2>到达起点站台的时间</h2>
+        <div class="mm-time-wheel">
+          <select id="mm-hour" aria-label="小时" size="5">${Array.from({length:24},(_,i)=>`<option value="${i}" ${i===Math.floor(now/60)?'selected':''}>${two(i)}</option>`).join('')}</select><b>:</b>
+          <select id="mm-minute" aria-label="分钟" size="5">${Array.from({length:60},(_,i)=>`<option value="${i}" ${i===now%60?'selected':''}>${two(i)}</option>`).join('')}</select>
+        </div>
+        <div class="mm-pair">${button('cancel-time','取消','outline')}${button('confirm-time','确定','primary')}</div>
+      </section></div>`:''}`;
+  }
+  const infoBox=()=>`<aside class="mm-shade"><section class="mm-dialog" role="dialog" aria-modal="true" aria-labelledby="data-title">
+    <div class="mm-row">${logo}<h2 id="data-title">离线内测数据</h2>${ib('dismiss','close','关闭说明')}</div>
+    <p>北京地铁线网与时刻资料保存在本机。线网基准日期为 ${info.asOf||'待核'}。</p>
+    <p>时间方案按站点表列发车时刻比较，含候车与换乘步行估值，不含进出站时间。仅列出部分换乘方案，非实时到站。</p>
+    <p>少换乘优先比较换乘次数。步行时间来自社区资料或反向估算，缺失时使用设置的假设值。票价及无障碍资料待核验。</p>
+    ${pill('dismiss','知道了','tick')}
+  </section></aside>`;
+  function show(page){
+    if(page!==state.page)history.push(state.page);
+    state.page=page;state.message='';state.details.clear();render();
+  }
+  function back(){
+    if(state.dialog)state.dialog=false;
+    else if(state.editTime)state.editTime=false;
+    else if(state.expanded&&state.page==='home')state.expanded=false;
+    else if(state.page==='results'&&state.stage!=='half')state.stage='half';
+    else state.page=history.pop()||'home';
+    render();
+  }
+  function plan(){
+    state.message='';state.expanded=false;
+    history=[];state.stage='half';state.selected=0;state.mode=info.available?'time':'few';state.details.clear();
+    state.page='home';
+    if(state.from&&state.to){
+      if(state.from.key===state.to.key)state.message='起点和终点相同，请重新选择';
+      else {history.push('home');state.page='results'}
+    }
+    render();
+  }
+  function pick(which){
+    state.pick=which;state.query='';
+    state.line=state[which]?.lines[0]||'L1-BT';
+    show('picker');
+  }
+  function inspect(focus){
+    state.focus=focus;state.day=state.prefs.day;
+    show('station');
+  }
+  function step(stage){state.stage=stage;render()}
+  function applySettings(){
+    state.prefs=state.draft;state.selected=0;
+    state.stage='half';state.mode=info.available?'time':'few';
+    state.details.clear();history=['home'];state.page='results';
+    render();
+  }
+  function scrollToRelevant(){
+    const tab=app.querySelector('nav .chosen'), list=app.querySelector('.mm-station-list');
+    if(!list)return;
+    if(tab)tab.parentNode.scrollTop=Math.max(0,tab.offsetTop-tab.parentNode.offsetTop-tab.parentNode.clientHeight*.36);
+    const index=current==='picker'&&state.line==='L1-BT'?'建国门':state[state.pick]?.name;
+    const existing=Array.from(list.querySelectorAll('[data-station]')).find(el=>el.dataset.station===index);
+    list.scrollTop=existing?Math.max(0,existing.offsetTop-list.offsetTop-list.clientHeight*.53):0;
+  }
+  function render(keepScroll=false){
+    const scroll=keepScroll?Array.from(app.querySelectorAll('.mm-detail-scroll,.mm-cards,.mm-settings-scroll,.mm-service-scroll')).map(el=>el.scrollTop):[];
+    mapCtrl?.destroy();mapCtrl=null;
+    const page=state.page;
+    const night=page==='results'&&state.mode==='time'&&!compare().timed.length;
+    app.className='mm-root mm-view-'+page;
+    app.dataset.dark=String(page==='detail'||night);
+    app.innerHTML=({home,picker,station,results,detail,settings})[page]()+(state.dialog?infoBox():'');
+    const canvas=app.querySelector('.mm-schematic'), mode=canvas?.dataset.map;
+    if(canvas){
+      const trip=mode==='trip'?selectedRoute():null;
+      const mapKey=[mode,state.from?.key,state.to?.key,state.selected,state.mode,state.prefs.minute,state.prefs.day,state.prefs.margin,state.stage,mode==='station'?state.focus.name:''].join('|');
+      if(mapKey!==prevMap){camera={};prevMap=mapKey}
+      mapCtrl=MetroRail.mount(canvas,atlas,{
+        trip,origin:state.from,destination:state.to,focus:mode==='station'?state.focus:null,
+        mode,onStation:inspect,night,remember:camera,
+      });
+    }
+    if(page==='picker')scrollToRelevant();
+    if(state.editTime){
+      for(const choice of app.querySelectorAll('.mm-time-wheel select')){
+        choice.scrollTop=(choice.selectedIndex-2)*choice.options[0].offsetHeight;
+      }
+    }
+    if(keepScroll)app.querySelectorAll('.mm-detail-scroll,.mm-cards,.mm-settings-scroll,.mm-service-scroll').forEach((el,i)=>el.scrollTop=scroll[i]||0);
+    const grab=app.querySelector('.mm-sheet>.mm-handle');
+    if(grab){
+      let first;
+      grab.onpointerdown=e=>{
+        if(window.__abCommenting)return;
+        first=e.clientY;grab.setPointerCapture(e.pointerId);
+      };
+      grab.onpointerup=e=>{
+        if(first==null||Math.abs(e.clientY-first)<18)return;
+        const up=e.clientY<first;first=null;
+        if(page==='results'&&!night){
+          step(up?(state.stage==='low'?'half':'high'):(state.stage==='high'?'half':'low'));
+        }else if(!up&&page==='station')back();
+        else if(!up&&page==='home'){state.expanded=true;render()}
+      };
+    }
+    app.dataset.ready='true';
+  }
+  function refreshList(){
+    app.querySelector('.mm-choice-body').innerHTML=stationChoices();
+    app.querySelector('[data-do="clear"]').classList.toggle('invisible',!state.query);
+    if(!state.query.trim())scrollToRelevant();
+  }
+  app.addEventListener('input',e=>{
+    if(e.target.id==='place'){state.query=e.target.value;refreshList()}
+    if(e.target.id==='scrub-time'){
+      state.draft.minute=(+e.target.dataset.start+(+e.target.value)+1440)%1440;
+      app.querySelector('.clock-digits').textContent=clock(state.draft.minute);
+      app.querySelector('.mm-ticks').style.setProperty('--now',((+e.target.value+30)*100/60)+'%');
+    }
+  });
+  app.addEventListener('change',e=>{
+    if(e.target.id==='scrub-time')render(true);
+    if(e.target.id==='fallback-walk'){state.draft.unknown=+e.target.value;render(true)}
+  });
+  app.addEventListener('wheel',e=>{
+    if(e.ctrlKey||e.metaKey||window.__abCommenting)return;
+    const scroll=e.target.closest('.mm-detail-scroll,.mm-cards,.mm-service-scroll,.mm-settings-scroll,.mm-catalog nav,.mm-station-list,.mm-search-hits,.mm-dialog');
+    if(scroll&&scroll.scrollHeight>scroll.clientHeight&&Math.abs(e.deltaY)>Math.abs(e.deltaX))e.stopPropagation();
+  },{passive:true});
+  app.addEventListener('keydown',e=>{
+    if(window.__abCommenting)return;
+    if(e.key==='Escape'){e.stopPropagation();back()}
+    if(e.target.id==='place'&&e.key==='Enter')app.querySelector('.mm-search-result')?.click();
+  });
+  app.addEventListener('click',e=>{
+    if(window.__abCommenting)return;
+    if(e.target.classList.contains('mm-shade'))return back();
+    const b=e.target.closest('button[data-do]');if(!b||b.disabled)return;
+    const [op,...values]=b.dataset.do.split(':'),v=values.join(':');
+    switch(op){
+      case 'back':return back();
+      case 'info':state.dialog=true;return render(true);
+      case 'dismiss':state.dialog=false;return render(true);
+      case 'swap':[state.from,state.to]=[state.to,state.from];return plan();
+      case 'reset':state.from=state.to=null;return plan();
+      case 'full':state.expanded=!state.expanded;return render();
+      case 'in':mapCtrl?.zoom(1.6);return;
+      case 'out':mapCtrl?.zoom(1/1.6);return;
+      case 'fit':mapCtrl?.reset();return;
+      case 'plan':
+        if(!state.from)return pick('from');
+        if(!state.to||state.to.key===state.from.key)return pick('to');
+        return plan();
+      case 'pick':return pick(v);
+      case 'clear':state.query='';app.querySelector('#place').value='';refreshList();app.querySelector('#place').focus();return;
+      case 'map-pick':state.expanded=true;return back();
+      case 'line':state.line=v;return refreshList();
+      case 'choose':state[state.pick]=groups.get(v);return plan();
+      case 'station-day':state.day=+v;return render(true);
+      case 'group':state.focus.line=groups.get(v).lines[0];return render(true);
+      case 'mark-from':case 'mark-to':state[op.slice(5)]=byName(state.focus.name,state.focus.line);return plan();
+      case 'select':
+        if(b.classList.contains('mm-select')&&state.selected===+v)return show('detail');
+        state.selected=+v;state.details.clear();return step('half');
+      case 'stage':return step(state.stage==='low'?'half':'low');
+      case 'level':return step(({low:'half',half:'high',high:'low'})[state.stage]);
+      case 'time':case 'few':state.mode=op;state.selected=0;state.details.clear();return step('half');
+      case 'detail':state.selected=+v;return show('detail');
+      case 'route-map':state.stage='low';state.page='results';history=['home'];return render();
+      case 'via':if(state.details.has(+v))state.details.delete(+v);else state.details.add(+v);return render(true);
+      case 'settings':state.draft={...state.prefs};return show('settings');
+      case 'defaults':state.draft=defaults();return render();
+      case 'day':case 'margin':state.draft[op]=+v;return render(true);
+      case 'earlier':case 'later':state.draft.minute=(state.draft.minute+1440+(op==='earlier'?-5:5))%1440;return render(true);
+      case 'edit-time':state.editTime=true;return render(true);
+      case 'cancel-time':state.editTime=false;return render(true);
+      case 'confirm-time':state.draft.minute=+app.querySelector('#mm-hour').value*60 + +app.querySelector('#mm-minute').value;state.editTime=false;return render(true);
+      case 'apply':return applySettings();
+    }
+  });
+  render();
+  let size=app.clientWidth+':'+app.clientHeight;
+  new ResizeObserver(()=>{
+    const currentSize=app.clientWidth+':'+app.clientHeight;
+    if(size!==currentSize){size=currentSize;camera={};render(true)}
+  }).observe(app);
+})();
+</script>

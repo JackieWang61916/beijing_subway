@@ -1,0 +1,41 @@
+import json
+from pathlib import Path
+
+import pytest
+
+from tools.data_pipeline.network_timetable import compile_timetable
+
+
+@pytest.fixture(scope="module")
+def data():
+    return compile_timetable()
+
+
+def test_all_stations_and_directions(data):
+    graph = json.loads(Path("apps/mobile/assets/beijing_route_candidate.json").read_bytes())
+    ids = {n["id"] for n in graph["nodes"] if n["canBoardInCandidate"]}
+    assert data["routingEligible"] is data["productionPromotionAllowed"] is False
+    assert len(data["walks"]) == 217
+    assert len(ids) == 540
+    for day in range(1, 8):
+        rides = set()
+        for p in data["patterns"]:
+            if day not in p["weekdays"]:
+                continue
+            stops = [n for i, n in enumerate(p["nodes"]) if i not in p["passing"]]
+            rides.update(zip(stops, stops[1:]))
+        assert {a for a, _ in rides} == {b for _, b in rides} == ids
+        assert ("CAE:code:9827", "CAE:code:9825") in rides
+        assert ("CAE:code:9825", "CAE:code:9827") not in rides
+
+
+def test_matching_columns_and_no_invented_walk(data):
+    assert sum(w["seconds"] is None for w in data["walks"]) == 4
+    for p in data["patterns"]:
+        assert p["runs"]
+        for run in p["runs"]:
+            assert len(run) == len(p["nodes"]) + 2
+            assert all(a < b for a, b in zip(run[2:], run[3:]))
+        for prev, nxt in zip(p["runs"], p["runs"][1:]):
+            assert all(a <= b for a, b in zip(prev[2:], nxt[2:]))
+    assert data == json.loads(Path("apps/mobile/assets/network_timetable.json").read_bytes())

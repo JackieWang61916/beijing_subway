@@ -1,0 +1,65 @@
+part of 'main.dart';
+
+class _NetworkAssets {
+  _NetworkAssets(this.network, this.mapJson, this.preview)
+    : lineNames = {for (final line in network.lines) line.id: line.name},
+      mapLineIds = {
+        for (final line in network.lines)
+          line.name.replaceAll('/', ''): line.id,
+      },
+      boardableNames = {} {
+    for (final group in network.stationGroups) {
+      (stationGroups[group.name] ??= []).add(group);
+    }
+    for (final line in (jsonDecode(mapJson)['lines'] as List)) {
+      final id = mapLineIds[line['lineName']];
+      final color = int.tryParse('${line['sourceAttributes']['lc']}');
+      if (id != null && color != null) {
+        lineColors[id] = Color(0xff000000 | color);
+      }
+    }
+    for (final station in network.stations.where(
+      (station) => station.canBoard,
+    )) {
+      (boardableNames[station.lineId] ??= {}).add(station.name);
+    }
+  }
+
+  static Future<_NetworkAssets> load(AssetBundle bundle) async {
+    final routeJson = await bundle.loadString(
+      'assets/beijing_route_candidate.json',
+    );
+    final mapJson = await bundle.loadString(
+      'assets/official_operator_map.json',
+    );
+    final network = CandidateMetroNetwork.fromJson(
+      jsonDecode(routeJson) as Map<String, dynamic>,
+    );
+    NetworkTimetable? preview;
+    try {
+      final fixture = await bundle.loadString('assets/network_timetable.json');
+      preview = NetworkTimetable.fromJson(
+        network,
+        jsonDecode(fixture) as Map<String, dynamic>,
+      );
+    } catch (error) {
+      debugPrint('时刻表对比暂不可用 $error');
+    }
+    return _NetworkAssets(network, mapJson, preview);
+  }
+
+  final CandidateMetroNetwork network;
+  final String mapJson;
+  final NetworkTimetable? preview;
+  final Map<String, String> lineNames;
+  final Map<String, String> mapLineIds;
+  final lineColors = <String, Color>{};
+  final stationGroups = <String, List<CandidateStationGroup>>{};
+  Color lineColor(String id) => lineColors[id] ?? _mint;
+
+  final Map<String, Set<String>> boardableNames;
+
+  String lineName(String lineId) => lineNames[lineId] ?? lineId;
+  String lineNamesFor(CandidateStationGroup group) =>
+      group.lineIds.map(lineName).join(' · ');
+}

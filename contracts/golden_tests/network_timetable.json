@@ -1,0 +1,14 @@
+[
+  {"from":"西直门","to":"积水潭","line":"L2","stops":1},
+  {"from":"积水潭","to":"西直门","line":"L2","stops":1},
+  {"from":"丰台站","to":"首经贸","line":"L10","stops":1},
+  {"from":"北新桥","to":"2号航站楼","line":"CAE","stops":4},
+  {"from":"3号航站楼","to":"2号航站楼","line":"CAE","stops":1},
+  {"from":"六道口","to":"望京","line":"L15","stops":7},
+  {"from":"苹果园","to":"燕山","assumed":true},
+  {"from":"屈庄","to":"北京西站","assumed":true},
+  {"from":"大兴机场","to":"北京南站"},
+  {"from":"沙河","to":"九龙山","byMinute":546},
+  {"from":"九龙山","to":"沙河"},
+  {"from":"国贸","to":"北京西站"}
+]

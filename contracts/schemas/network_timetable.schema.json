@@ -1,0 +1,247 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "V11 network timetable comparison",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "routingEligible",
+    "productionPromotionAllowed",
+    "physicalTripIdentity",
+    "timeBasis",
+    "licenseStatus",
+    "sourceId",
+    "evidenceLevel",
+    "asOf",
+    "inputSha256",
+    "withheld",
+    "patterns",
+    "walks"
+  ],
+  "properties": {
+    "schema": {
+      "const": "metromind.network_timetable.v11"
+    },
+    "routingEligible": {
+      "const": false
+    },
+    "productionPromotionAllowed": {
+      "const": false
+    },
+    "physicalTripIdentity": {
+      "const": "not_proven"
+    },
+    "timeBasis": {
+      "const": "station_departure_minutes"
+    },
+    "licenseStatus": {
+      "const": "local_research_pending_review"
+    },
+    "sourceId": {
+      "const": "beijing_v6_service_day_replay"
+    },
+    "evidenceLevel": {
+      "const": "candidate"
+    },
+    "asOf": {
+      "type": "string",
+      "format": "date"
+    },
+    "inputSha256": {
+      "type": "object",
+      "required": [
+        "beijing_route_candidate.json",
+        "beijing_rail_dataset.sqlite",
+        "timetable_index.sqlite"
+      ],
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      }
+    },
+    "withheld": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "patterns": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/pattern"
+      }
+    },
+    "walks": {
+      "type": "array",
+      "minItems": 0,
+      "items": {
+        "$ref": "#/$defs/walk"
+      }
+    }
+  },
+  "$defs": {
+    "run": {
+      "description": "First event ID, inferred loop continuation first event ID (0 if none), one increasing service minute per node. Not a physical trip.",
+      "type": "array",
+      "minItems": 4,
+      "prefixItems": [
+        {
+          "type": "integer",
+          "minimum": 1
+        },
+        {
+          "type": "integer",
+          "minimum": 0
+        }
+      ],
+      "items": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 2879
+      }
+    },
+    "pattern": {
+      "description": "Passing indices are zero based. Only board before boardLimit. Weekdays use Monday=1 to Sunday=7.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "direction",
+        "dateGroup",
+        "weekdays",
+        "nodes",
+        "passing",
+        "boardLimit",
+        "runs"
+      ],
+      "properties": {
+        "direction": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dateGroup": {
+          "type": "string",
+          "minLength": 1
+        },
+        "weekdays": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 7
+          },
+          "uniqueItems": true
+        },
+        "nodes": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "passing": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "uniqueItems": true
+        },
+        "boardLimit": {
+          "type": "integer",
+          "minimum": 2
+        },
+        "runs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/run"
+          }
+        }
+      }
+    },
+    "walk": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "basis",
+        "seconds",
+        "sourceRowId",
+        "fromNode",
+        "toNode"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "in_station",
+            "virtual",
+            "out_of_station"
+          ]
+        },
+        "basis": {
+          "enum": [
+            "github_spec_reverse",
+            "github_candidate",
+            "unknown"
+          ]
+        },
+        "seconds": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "sourceRowId": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "fromNode": {
+          "type": "string",
+          "minLength": 1
+        },
+        "toNode": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "if": {
+        "properties": {
+          "basis": {
+            "const": "unknown"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "seconds": {
+            "const": null
+          },
+          "sourceRowId": {
+            "const": null
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "seconds": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "sourceRowId": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    }
+  }
+}

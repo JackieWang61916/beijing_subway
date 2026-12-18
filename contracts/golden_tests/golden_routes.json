@@ -1,0 +1,415 @@
+[
+  {
+    "name": "开发样例路线契约 01: guomao 至 chuanmeidaxue (fastest)",
+    "from": "guomao",
+    "to": "chuanmeidaxue",
+    "mode": "fastest",
+    "expected": {
+      "transferCount": 0,
+      "fareYuan": 4,
+      "linesUsed": [
+        "L1",
+        "BT"
+      ]
+    }
+  },
+  {
+    "name": "开发样例路线契约 02: guomao 至 dazhongsi (fastest)",
+    "from": "guomao",
+    "to": "dazhongsi",
+    "mode": "fastest",
+    "expected": {
+      "transferCount": 2,
+      "fareYuan": 5,
+      "linesUsed": [
+        "L1",
+        "L2",
+        "L13"
+      ]
+    }
+  },
+  {
+    "name": "开发样例路线契约 03: fuxingmen 至 t2 (fastest)",
+    "from": "fuxingmen",
+    "to": "t2",
+    "mode": "fastest",
+    "expected": {
+      "transferCount": 1,
+      "fareYuan": 29,
+      "linesUsed": [
+        "L2",
+        "CAE"
+      ]
+    }
+  },
+  {
+    "name": "开发样例路线契约 04: fuxingmen 至 t3 (fastest)",
+    "from": "fuxingmen",
+    "to": "t3",
+    "mode": "fastest",
+    "expected": {
+      "transferCount": 1,
+      "fareYuan": 29,
+      "linesUsed": [
+        "L2",
+        "CAE"
+      ]
+    }
+  },
+  {
+    "name": "开发样例路线契约 05: fuxingmen 至 chuanmeidaxue (fewestTransfers)",
+    "from": "fuxingmen",
+    "to": "chuanmeidaxue",
+    "mode": "fewestTransfers",
+    "expected": {
+      "transferCount": 0,
+      "fareYuan": 5,
+      "linesUsed": [
+        "L1",
+        "BT"
+      ]
+    }
+  },
+  {
+    "name": "开发样例路线契约 06: jianguomen 至 t2 (fastest)",
+    "from": "jianguomen",
+    "to": "t2",
+    "mode": "fastest",
+    "expected": {
+      "transferCount": 1,
+      "fareYuan": 28,
+      "linesUsed": [
+        "L2",
+        "CAE"
+      ]
+    }
+  },
+  {
+    "name": "开发样例路线契约 07: jianguomen 至 t3 (fastest)",
+    "from": "jianguomen",
+    "to": "t3",
+    "mode": "fastest",
+    "expected": {
+      "transferCount": 1,
+      "fareYuan": 28,
+      "linesUsed": [
+        "L2",
+        "CAE"
+      ]
+    }
+  },
+  {
+    "name": "开发样例路线契约 08: dongzhimen 至 t2 (fastest)",
+    "from": "dongzhimen",
+    "to": "t2",
+    "mode": "fastest",
+    "expected": {
+      "transferCount": 0,
+      "fareYuan": 25,
+      "linesUsed": [
+        "CAE"
+      ]
+    }
+  },
+  {
+    "name": "开发样例路线契约 09: t2 至 dongzhimen (fastest)",
+    "from": "t2",
+    "to": "dongzhimen",
+    "mode": "fastest",
+    "expected": {
+      "transferCount": 0,
+      "fareYuan": 25,
+      "linesUsed": [
+        "CAE"
+      ]
+    }
+  },
+  {
+    "name": "开发样例路线契约 10: t3 至 dongzhimen (fastest)",
+    "from": "t3",
+    "to": "dongzhimen",
+    "mode": "fastest",
+    "expected": {
+      "transferCount": 0,
+      "fareYuan": 25,
+      "linesUsed": [
+        "CAE"
+      ]
+    }
+  },
+  {
+    "name": "开发样例路线契约 11: t2 至 t3 (fastest)",
+    "from": "t2",
+    "to": "t3",
+    "mode": "fastest",
+    "expected": {
+      "transferCount": 0,
+      "fareYuan": 25,
+      "linesUsed": [
+        "CAE"
+      ]
+    }
+  },
+  {
+    "name": "开发样例路线契约 12: t3 至 t2 (fastest)",
+    "from": "t3",
+    "to": "t2",
+    "mode": "fastest",
+    "expected": {
+      "transferCount": 0,
+      "fareYuan": 25,
+      "linesUsed": [
+        "CAE"
+      ]
+    }
+  },
+  {
+    "name": "开发样例路线契约 13: sanyuanqiao 至 t2 (fastest)",
+    "from": "sanyuanqiao",
+    "to": "t2",
+    "mode": "fastest",
+    "expected": {
+      "transferCount": 0,
+      "fareYuan": 25,
+      "linesUsed": [
+        "CAE"
+      ]
+    }
+  },
+  {
+    "name": "开发样例路线契约 14: t2 至 sanyuanqiao (fastest)",
+    "from": "t2",
+    "to": "sanyuanqiao",
+    "mode": "fastest",
+    "expected": {
+      "transferCount": 0,
+      "fareYuan": 25,
+      "linesUsed": [
+        "CAE"
+      ]
+    }
+  },
+  {
+    "name": "开发样例路线契约 15: dazhongsi 至 fuxingmen (fastest)",
+    "from": "dazhongsi",
+    "to": "fuxingmen",
+    "mode": "fastest",
+    "expected": {
+      "transferCount": 1,
+      "fareYuan": 4,
+      "linesUsed": [
+        "L13",
+        "L2"
+      ]
+    }
+  },
+  {
+    "name": "开发样例路线契约 16: dazhongsi 至 guomao (fewestTransfers)",
+    "from": "dazhongsi",
+    "to": "guomao",
+    "mode": "fewestTransfers",
+    "expected": {
+      "transferCount": 2,
+      "fareYuan": 5,
+      "linesUsed": [
+        "L13",
+        "L2",
+        "L1"
+      ]
+    }
+  },
+  {
+    "name": "开发样例路线契约 17: chuanmeidaxue 至 fuxingmen (fastest)",
+    "from": "chuanmeidaxue",
+    "to": "fuxingmen",
+    "mode": "fastest",
+    "expected": {
+      "transferCount": 0,
+      "fareYuan": 5,
+      "linesUsed": [
+        "BT",
+        "L1"
+      ]
+    }
+  },
+  {
+    "name": "开发样例路线契约 18: chuanmeidaxue 至 dazhongsi (fastest)",
+    "from": "chuanmeidaxue",
+    "to": "dazhongsi",
+    "mode": "fastest",
+    "expected": {
+      "transferCount": 2,
+      "fareYuan": 6,
+      "linesUsed": [
+        "BT",
+        "L1",
+        "L2",
+        "L13"
+      ]
+    }
+  },
+  {
+    "name": "开发样例路线契约 19: xizhimen 至 t2 (fastest)",
+    "from": "xizhimen",
+    "to": "t2",
+    "mode": "fastest",
+    "expected": {
+      "transferCount": 1,
+      "fareYuan": 29,
+      "linesUsed": [
+        "L2",
+        "CAE"
+      ]
+    }
+  },
+  {
+    "name": "开发样例路线契约 20: t2 至 xizhimen (fewestTransfers)",
+    "from": "t2",
+    "to": "xizhimen",
+    "mode": "fewestTransfers",
+    "expected": {
+      "transferCount": 1,
+      "fareYuan": 29,
+      "linesUsed": [
+        "CAE",
+        "L2"
+      ]
+    }
+  },
+  {
+    "name": "开发样例路线契约 21: guomao 至 fuxingmen (fastest)",
+    "from": "guomao",
+    "to": "fuxingmen",
+    "mode": "fastest",
+    "expected": {
+      "transferCount": 0,
+      "fareYuan": 4,
+      "linesUsed": [
+        "L1"
+      ]
+    }
+  },
+  {
+    "name": "开发样例路线契约 22: fuxingmen 至 guomao (fewestTransfers)",
+    "from": "fuxingmen",
+    "to": "guomao",
+    "mode": "fewestTransfers",
+    "expected": {
+      "transferCount": 0,
+      "fareYuan": 4,
+      "linesUsed": [
+        "L1"
+      ]
+    }
+  },
+  {
+    "name": "开发样例路线契约 23: guomao 至 jianguomen (fastest)",
+    "from": "guomao",
+    "to": "jianguomen",
+    "mode": "fastest",
+    "expected": {
+      "transferCount": 0,
+      "fareYuan": 3,
+      "linesUsed": [
+        "L1"
+      ]
+    }
+  },
+  {
+    "name": "开发样例路线契约 24: jianguomen 至 guomao (fastest)",
+    "from": "jianguomen",
+    "to": "guomao",
+    "mode": "fastest",
+    "expected": {
+      "transferCount": 0,
+      "fareYuan": 3,
+      "linesUsed": [
+        "L1"
+      ]
+    }
+  },
+  {
+    "name": "开发样例路线契约 25: sihuidong 至 chuanmeidaxue (fastest)",
+    "from": "sihuidong",
+    "to": "chuanmeidaxue",
+    "mode": "fastest",
+    "expected": {
+      "transferCount": 0,
+      "fareYuan": 3,
+      "linesUsed": [
+        "BT"
+      ]
+    }
+  },
+  {
+    "name": "开发样例路线契约 26: chuanmeidaxue 至 sihuidong (fastest)",
+    "from": "chuanmeidaxue",
+    "to": "sihuidong",
+    "mode": "fastest",
+    "expected": {
+      "transferCount": 0,
+      "fareYuan": 3,
+      "linesUsed": [
+        "BT"
+      ]
+    }
+  },
+  {
+    "name": "开发样例路线契约 27: dongzhimen 至 dazhongsi (fastest)",
+    "from": "dongzhimen",
+    "to": "dazhongsi",
+    "mode": "fastest",
+    "expected": {
+      "transferCount": 1,
+      "fareYuan": 4,
+      "linesUsed": [
+        "L2",
+        "L13"
+      ]
+    }
+  },
+  {
+    "name": "开发样例路线契约 28: dazhongsi 至 dongzhimen (fastest)",
+    "from": "dazhongsi",
+    "to": "dongzhimen",
+    "mode": "fastest",
+    "expected": {
+      "transferCount": 1,
+      "fareYuan": 4,
+      "linesUsed": [
+        "L13",
+        "L2"
+      ]
+    }
+  },
+  {
+    "name": "开发样例路线契约 29: sanyuanqiao 至 guomao (fastest)",
+    "from": "sanyuanqiao",
+    "to": "guomao",
+    "mode": "fastest",
+    "expected": {
+      "transferCount": 2,
+      "fareYuan": 29,
+      "linesUsed": [
+        "CAE",
+        "L2",
+        "L1"
+      ]
+    }
+  },
+  {
+    "name": "开发样例路线契约 30: guomao 至 sanyuanqiao (fewestTransfers)",
+    "from": "guomao",
+    "to": "sanyuanqiao",
+    "mode": "fewestTransfers",
+    "expected": {
+      "transferCount": 2,
+      "fareYuan": 29,
+      "linesUsed": [
+        "L1",
+        "L2",
+        "CAE"
+      ]
+    }
+  }
+]

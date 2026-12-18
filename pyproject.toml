@@ -1,0 +1,13 @@
+[project]
+name = "metromind-data-pipeline"
+version = "0.1.0"
+description = "MetroMind Data-as-Code validation and SQLite compiler"
+requires-python = ">=3.11"
+dependencies = [
+    "json5>=0.9,<1",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra"

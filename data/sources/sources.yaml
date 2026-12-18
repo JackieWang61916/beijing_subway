@@ -1,0 +1,158 @@
+# MetroMind source registry.
+# Evidence level describes source authority; freshness and field coverage are tracked separately.
+# Do not import a source into network.json until its raw artifact, terms, and mapping are reviewed.
+sources:
+  - id: beijing_open_rail_stations
+    name: "北京市公共数据开放平台：轨道站点信息（出行）"
+    source_url: "https://data.beijing.gov.cn/zyml/ajg/sjtw/3246d313de5c4470826f7384a297688b.htm"
+    provider: "北京市交通委员会"
+    publisher: "北京市公共数据开放平台"
+    dataset_updated_at: "2026-08-06"
+    collected_at: "2026-12-06 (user-provided archive; exact time unknown)"
+    verified_at: "2026-12-06"
+    record_count: 1110
+    retrieved_csv_record_count: 555
+    retrieved_rdf_record_count: 555
+    line_category_count: 33
+    exact_station_name_count: 437
+    fields: ["线路名/线路名称", "车站名/站点名称", "站点编码"]
+    evidence_level: "A"
+    freshness: "B"
+    license_status: "平台标记无条件开放；成果需注明来源并按要求备案；下载/API需注册用户"
+    retrieval_status: "csv_and_rdf_archived_and_cross_checked_xlsx_pending_parse"
+    notes: "平台目录元数据显示1110条，但用户下载的CSV和RDF各解析到555条；两者在站点编码去除前导零后完全一致。1110与实际导出记录数存在2倍差异，需核实平台记录统计口径；不可把1110当物理站点数。数据字典暂不提供。"
+
+  - id: beijing_open_rail_lines
+    name: "北京市公共数据开放平台：轨道线路信息（出行）"
+    source_url: "https://data.beijing.gov.cn/zyml/ajg/sjtw/17455.htm"
+    provider: "北京市交通委员会"
+    publisher: "北京市公共数据开放平台"
+    dataset_updated_at: "2026-08-06"
+    collected_at: null
+    verified_at: null
+    record_count: 66
+    fields: ["线路名称", "线路编码", "站点数"]
+    evidence_level: "A"
+    freshness: "B"
+    license_status: "平台标记无条件开放；成果需注明来源并按要求备案；下载/API需注册用户"
+    retrieval_status: "metadata_verified_raw_file_not_yet_retrieved"
+    notes: "66 为线路数据记录数，不一定等于 66 条正在运营的地铁线路；需检查记录类型和运营状态。"
+
+  - id: beijing_accessibility_rail_2024
+    name: "北京市公共数据开放平台：轨道交通无障碍设施（历史开放数据）"
+    source_url: "https://data.beijing.gov.cn/zyml/wnkfsj/2d7cedc8be8f459d927181b358feb497.htm"
+    provider: "北京市残疾人联合会"
+    publisher: "北京市公共数据开放平台（往年开放数据）"
+    dataset_updated_at: "2024-03-27"
+    collected_at: null
+    verified_at: null
+    record_count: 189
+    fields: ["所属领域", "类别", "点位名称", "地址", "百度地图经纬度", "所属区划", "所属街道", "点位编码", "元素名称", "元素状态", "元素对应标识", "标识状态"]
+    evidence_level: "A"
+    freshness: "C"
+    license_status: "平台法律声明：政务数据非排他使用，成果需注明来源；下载/API需注册用户"
+    retrieval_status: "metadata_verified_raw_file_not_yet_retrieved"
+    notes: "189 条记录，2024 年更新，不能作为 2026 年现状的唯一依据。字段称百度地图经纬度，而平台通用说明称空间数据采用 WGS84；必须检查原始文件元数据确认坐标系。"
+
+  - id: beijing_subway_official_station_pages
+    name: "北京地铁官方网站：站点及周边信息、首末车时间、服务设施"
+    source_url: "https://www.bjsubway.com/station/xltcx/"
+    provider: "北京市地铁运营有限公司"
+    publisher: "北京地铁官方网站"
+    dataset_updated_at: "page_level"
+    collected_at: null
+    verified_at: null
+    record_count: null
+    fields: ["站点名称", "线路方向", "首末车时间", "列车时刻表入口", "出入口", "卫生间", "电梯", "无障碍设施", "周边信息"]
+    evidence_level: "A"
+    freshness: "B"
+    license_status: "网站内容使用条件需逐项核对；不批量复制受版权保护的图片/地图"
+    retrieval_status: "public_pages_reviewed_bulk_capture_pending"
+    notes: "抽查页面显示部分站点资料于 2026-03 更新；不同站点更新时间不一致，必须逐页记录。"
+
+  - id: beijing_subway_official_station_distances
+    name: "北京地铁官方网站：路网车站站间距信息"
+    source_url: "https://wenjuan.bjsubway.com/station/zjgls/"
+    provider: "北京市地铁运营有限公司"
+    publisher: "北京地铁官方网站"
+    dataset_updated_at: "page_level"
+    collected_at: null
+    verified_at: null
+    record_count: null
+    fields: ["线路名称", "起始站名", "目的站名", "距离（米）"]
+    evidence_level: "A"
+    freshness: "B"
+    license_status: "网站内容使用条件需逐项核对；提取事实性距离并保留来源证据"
+    retrieval_status: "public_page_reviewed_bulk_capture_pending"
+    notes: "页面覆盖多条线路的相邻站间距；需与 2026 运营线路及站点数据核对，不能单独证明区间方向或双向运营。"
+
+  - id: beijing_standard_fare_rules_2026
+    name: "北京市城市轨道交通车票使用规则（2026年修订版）"
+    source_url: "https://www.mtr.bj.cn/page/instructions.html"
+    provider: "北京市轨道交通运营管理有限公司及运营单位"
+    publisher: "北京京港地铁有限公司"
+    dataset_updated_at: "2026-09"
+    collected_at: null
+    verified_at: null
+    record_count: null
+    fields: ["普通路网计程票价", "机场线排除范围", "定期票规则", "付费区时限"]
+    evidence_level: "A"
+    freshness: "A"
+    license_status: "运营规则事实引用；保留官方链接和版本日期"
+    retrieval_status: "official_rule_reviewed"
+    notes: "普通路网 6/12/22/32 公里阶梯票价；首都机场线和大兴机场线不适用普通路网规则。"
+
+  - id: beijing_daxing_airport_fare_rules_2026_10
+    name: "北京大兴国际机场线车票使用规则（2026年10月修订版）"
+    source_url: "https://www.bjmoa.cn/newsInfo_8439.html"
+    provider: "北京市轨道交通运营管理有限公司"
+    publisher: "北京市轨道交通运营管理有限公司"
+    dataset_updated_at: "2026-10"
+    collected_at: null
+    verified_at: null
+    record_count: null
+    fields: ["普通车厢票价", "商务车厢票价", "区间计次票", "联程换乘站"]
+    evidence_level: "A"
+    freshness: "A"
+    license_status: "运营规则事实引用；保留官方链接和版本日期"
+    retrieval_status: "official_rule_reviewed"
+    notes: "普通车厢按 20km/30km 分档 10/25/35 元；商务车厢全程 50 元。不可沿用当前样例中机场线单一票价假设。"
+
+  - id: beijing_subway_tools_github
+    name: "Beijing-Subway-Tools"
+    source_url: "https://github.com/Mick235711/Beijing-Subway-Tools"
+    provider: "Mick235711"
+    publisher: "GitHub"
+    dataset_updated_at: "rolling"
+    collected_at: "2026-12-06"
+    verified_at: "2026-12-06"
+    record_count: null
+    archived_file_count: 36
+    main_line_station_instance_count: 445
+    fields: ["19条主线线路站序与时刻表", "支线/机场线数据", "方向性换乘耗时", "换乘距离", "楼梯数量", "票价规则", "示意图坐标"]
+    evidence_level: "B"
+    freshness: "B"
+    license_status: "已归档仓库 MIT LICENSE；第三方来源及事实数据再发布许可仍需文件级审查"
+    retrieval_status: "pinned_commit_snapshot_archived"
+    notes: "已归档 commit 629ce448f5b749e6d7e318af3cb57ec705a4402e（2026-12-06），包含 36 个文件及 blob SHA 清单。19 条主线 JSON5 解析到 445 条线路站点实例记录（不是去重物理站点数）；另有支线、S1、机场线、时刻、换乘和图示坐标。作者明确提示可能有错误；文件头数据截止日期不一致，不能直接作为生产权威源。"
+
+  - id: china_transit_osm_odbl_2026_12_04
+    name: "China Transit Open Data（基于 OpenStreetMap）"
+    source_url: "https://zouzou.app/en/data"
+    provider: "OpenStreetMap contributors / Zouzou"
+    publisher: "Zouzou"
+    dataset_updated_at: "2026-12-04"
+    collected_at: null
+    verified_at: null
+    record_count: 9812
+    fields: ["站点", "线路", "站序", "出入口", "WGS84 坐标", "运营状态"]
+    evidence_level: "B"
+    freshness: "A"
+    license_status: "ODbL 1.0；需署名 OpenStreetMap contributors，并评估衍生数据库同方式共享义务"
+    retrieval_status: "metadata_verified_download_pending_license_review"
+    notes: "9812 为中国范围站点/机场记录总量，12456 为出入口/终端总量，327 为线路总量；不是北京单城数据。2026-12-04 JSON 下载：https://zouzou.app/data/transit/v2026-12-04/transit-registry-v2026-12-04.json.gz；GeoJSON 下载：https://zouzou.app/data/transit/v2026-12-04/transit-registry-v2026-12-04.geojson.gz。仅作空间/站序辅助源。"
+
+references:
+  - id: trufi_core
+    url: "https://github.com/trufi-association/trufi-core"
+    usage: "Flutter 公共交通应用分层参考，不作为北京运营数据源"

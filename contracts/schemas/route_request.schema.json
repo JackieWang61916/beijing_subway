@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://metromind.local/schemas/route_request.schema.json",
+  "title": "MetroMind route request",
+  "type": "object",
+  "required": ["cityId", "startStationId", "endStationId", "optimization"],
+  "properties": {
+    "cityId": {"type": "string", "minLength": 1},
+    "startStationId": {"type": "string", "minLength": 1},
+    "endStationId": {"type": "string", "minLength": 1},
+    "departureAt": {"type": ["string", "null"], "format": "date-time"},
+    "optimization": {"enum": ["fastest", "fewest_transfers"]},
+    "accessibleOnly": {"type": "boolean", "default": false}
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,500 @@
+import 'dart:io';
+import 'dart:convert';
+import 'dart:math' as math;
+
+import 'package:flutter/widgets.dart' show InteractiveViewer, Matrix4;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart'
+    show MaterialApp, Text, CustomPaint, RRect, Colors;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:metromind_mobile/main.dart';
+import 'package:metromind_mobile/results_sheet.dart';
+import 'package:metromind_mobile/metro_map.dart';
+
+class _LocalFixtureBundle extends CachingAssetBundle {
+  final files = {
+    for (final key in [
+      'assets/beijing_route_candidate.json',
+      'assets/official_operator_map.json',
+      'assets/network_timetable.json',
+    ])
+      key: File(key).readAsStringSync(),
+  };
+
+  @override
+  Future<String> loadString(String key, {bool cache = true}) =>
+      SynchronousFuture(files[key]!);
+
+  @override
+  Future<ByteData> load(String key) => throw UnsupportedError(key);
+}
+
+Future<void> _openApp(WidgetTester tester) async {
+  await tester.pumpWidget(MetroMindApp(assetBundle: _LocalFixtureBundle()));
+  await tester.pumpAndSettle();
+}
+
+Future<void> _tapMapStation(WidgetTester tester, String name) async {
+  final map = jsonDecode(
+    File('assets/official_operator_map.json').readAsStringSync(),
+  );
+  final vertices = [
+    for (final l in map['lines'])
+      for (final v in l['schematicGeometry']) Offset(v['x'], v['y']),
+  ];
+  final s = [
+    for (final l in map['lines'])
+      for (final v in l['stations'])
+        if (v['stationName'] == name) v,
+  ].first;
+  final xs = vertices.map((v) => v.dx), ys = vertices.map((v) => v.dy);
+  final bounds = Rect.fromLTRB(
+    xs.reduce(math.min),
+    ys.reduce(math.min),
+    xs.reduce(math.max),
+    ys.reduce(math.max),
+  );
+  final finder = find.byType(InteractiveViewer);
+  final size = tester.getSize(finder);
+  final scale = math.min(
+    (size.width - 56) / bounds.width,
+    (size.height - 56) / bounds.height,
+  );
+  final point =
+      size.center(Offset.zero) +
+      (Offset(s['schematicX'], s['schematicY']) - bounds.center) * scale;
+  final shift = size.center(Offset.zero) - point * 7;
+  tester
+      .widget<InteractiveViewer>(finder)
+      .transformationController!
+      .value = Matrix4.identity()
+    ..translateByDouble(shift.dx, shift.dy, 0, 1)
+    ..scaleByDouble(7, 7, 1, 1);
+  await tester.pumpAndSettle();
+  await tester.tapAt(tester.getCenter(finder));
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  testWidgets(
+    'tied durations have distinguishable tabs and share the fastest indication',
+    (tester) async {
+      tester.view.devicePixelRatio = 3;
+      tester.view.physicalSize = const Size(1320, 2868);
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await _openApp(tester);
+      for (final (name, action) in [('六道口', '设为起点'), ('车公庄', '设为终点')]) {
+        await _tapMapStation(tester, name);
+        await tester.tap(find.text(action));
+        await tester.pumpAndSettle();
+      }
+      await tester.tap(find.byKey(const Key('travel-settings')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('周六'));
+      await tester.tap(find.text('+1 分钟'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('应用设置'));
+      await tester.pumpAndSettle();
+      final strip = find.byKey(const Key('map-trip-summary'));
+      expect(
+        find.descendant(of: strip, matching: find.text('40分')),
+        findsNWidgets(2),
+      );
+      expect(
+        find.descendant(of: strip, matching: find.textContaining('西土城')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: strip, matching: find.textContaining('蓟门桥')),
+        findsOneWidget,
+      );
+      expect(find.text('并列最快'), findsWidgets);
+      await tester.tap(find.text('少换乘'));
+      await tester.pumpAndSettle();
+      expect(find.text('2 次换乘'), findsOneWidget);
+      expect(find.text('经过 10 站'), findsOneWidget);
+      await tester.tap(find.text('按时间比较'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('周六'), findsOneWidget);
+    },
+  );
+  testWidgets(
+    'same station does not open a sheet and back preserves both fields',
+    (tester) async {
+      await _openApp(tester);
+      for (final action in ['设为起点', '设为终点']) {
+        await _tapMapStation(tester, '六道口');
+        await tester.tap(find.text(action));
+        await tester.pumpAndSettle();
+      }
+      expect(find.byType(ResultsSheet), findsNothing);
+      expect(find.textContaining('起点和终点相同'), findsOneWidget);
+      await _tapMapStation(tester, '望京');
+      await tester.tap(find.text('设为终点'));
+      await tester.pumpAndSettle();
+      expect(find.text('最快'), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(ResultsSheet), findsNothing);
+      expect(find.text('六道口'), findsOneWidget);
+      expect(find.text('望京'), findsOneWidget);
+      await tester.tap(find.text('查看路线'));
+      await tester.pumpAndSettle();
+      expect(find.byType(ResultsSheet), findsOneWidget);
+    },
+  );
+  testWidgets(
+    'a missing timetable opens the static route without inventing a fastest time',
+    (tester) async {
+      final bundle = _LocalFixtureBundle()
+        ..files['assets/network_timetable.json'] = '{}';
+      await tester.pumpWidget(MetroMindApp(assetBundle: bundle));
+      await tester.pumpAndSettle();
+      for (final (station, action) in [('六道口', '设为起点'), ('望京', '设为终点')]) {
+        await _tapMapStation(tester, station);
+        await tester.tap(find.text(action));
+        await tester.pumpAndSettle();
+      }
+      expect(find.text('最快'), findsNothing);
+      expect(find.text('乘车计划用时'), findsOneWidget);
+      expect(find.textContaining('时刻数据不可用'), findsOneWidget);
+    },
+  );
+  testWidgets('time results snap over the map and change the visible path', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 3;
+    tester.view.physicalSize = const Size(1320, 2868);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await _openApp(tester);
+    await _tapMapStation(tester, '六道口');
+    await tester.tap(find.text('设为起点'));
+    await tester.pumpAndSettle();
+    await _tapMapStation(tester, '车公庄');
+    await tester.tap(find.text('设为终点'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('results-handle')), findsOneWidget);
+    expect(find.text('最快'), findsOneWidget);
+    final handle = find.byKey(const Key('results-handle'));
+    final map = find.byKey(const Key('preview-map'));
+    expect(handle, findsOneWidget);
+    final middle = tester.getTopLeft(handle).dy;
+    expect(middle, inInclusiveRange(300, 610));
+    final first = tester.widget<MetroSchematicMap>(map).highlightedLegs;
+    await tester.drag(handle, const Offset(0, 390));
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(handle).dy, greaterThan(middle + 180));
+    await tester.tap(find.byKey(const Key('route-tab-1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('展开路线结果'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('option-1')).hitTestable(), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.byKey(const Key('option-1'))).dy,
+      lessThan(tester.getTopLeft(find.byKey(const Key('option-0'))).dy),
+    );
+    expect(
+      tester.widget<MetroSchematicMap>(map).highlightedLegs,
+      isNot(equals(first)),
+    );
+    await tester.drag(handle, const Offset(0, -750));
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(handle).dy, lessThan(middle - 150));
+    await tester.drag(find.byKey(const Key('option-1')), const Offset(0, -360));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('option-2')).hitTestable(), findsOneWidget);
+    await tester.drag(handle, const Offset(0, 750));
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(handle).dy, greaterThan(middle + 180));
+    expect(tester.takeException(), isNull);
+  });
+  testWidgets('Liudaokou uses white text on both line badges', (tester) async {
+    await _openApp(tester);
+    await _tapMapStation(tester, '六道口');
+    for (final line in ['昌平线', '15号线']) {
+      expect(tester.widget<Text>(find.text(line)).style?.color, Colors.white);
+    }
+  });
+
+  testWidgets('map opens interchange details and sets both endpoints', (
+    tester,
+  ) async {
+    await _openApp(tester);
+    await _tapMapStation(tester, '九龙山');
+    expect(find.text('7号线'), findsWidgets);
+    expect(find.text('14号线'), findsWidgets);
+    await tester.tap(find.text('设为终点'));
+    await tester.pumpAndSettle();
+    expect(find.text('九龙山'), findsOneWidget);
+    await _tapMapStation(tester, '沙河');
+    expect(find.textContaining('巩华城'), findsWidgets);
+    await tester.tap(find.text('设为起点'));
+    await tester.pumpAndSettle();
+    expect(find.text('沙河 → 九龙山'), findsOneWidget);
+    expect(find.byKey(const Key('results-handle')), findsOneWidget);
+    expect(find.text('最快'), findsOneWidget);
+    expect(find.text('昌平线'), findsWidgets);
+    expect(find.text('10号线'), findsWidgets);
+    expect(find.textContaining('27 站'), findsWidgets);
+  });
+  testWidgets('closed map station cannot become an endpoint', (tester) async {
+    await _openApp(tester);
+    await _tapMapStation(tester, '八角游乐园');
+    expect(find.text('八角游乐园'), findsOneWidget);
+    expect(find.textContaining('不可上下车'), findsOneWidget);
+    expect(find.text('设为起点'), findsNothing);
+  });
+  testWidgets(
+    'airport to west-side route keeps endpoint and interchange callouts',
+    (tester) async {
+      tester.view.devicePixelRatio = 3;
+      tester.view.physicalSize = const Size(1320, 2868);
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await _openApp(tester);
+      for (final (key, name) in [
+        ('origin-selector', '2号航站楼'),
+        ('destination-selector', '万寿寺'),
+      ]) {
+        await tester.tap(find.byKey(Key(key)));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(name));
+        await tester.pumpAndSettle();
+      }
+      expect(find.text('2号航站楼 → 万寿寺'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('option-0')));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('查看这条线路'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('查看这条线路'));
+      await tester.pumpAndSettle();
+      final view = find
+          .descendant(
+            of: find.byKey(const Key('preview-map')),
+            matching: find.byWidgetPredicate(
+              (w) => w is CustomPaint && w.painter != null,
+            ),
+          )
+          .first;
+      final canvas = TestRecordingCanvas();
+      tester
+          .widget<CustomPaint>(view)
+          .painter!
+          .paint(canvas, tester.getSize(view));
+      final badges = canvas.invocations
+          .where((e) => e.invocation.memberName == #drawRRect)
+          .map((e) => e.invocation.positionalArguments.first as RRect)
+          .where((rect) => rect.tlRadiusX == 7)
+          .toSet();
+      expect(badges.length, greaterThanOrEqualTo(4));
+      final lineTags = canvas.invocations
+          .where((e) => e.invocation.memberName == #drawRRect)
+          .map((e) => e.invocation.positionalArguments.first as RRect)
+          .where((r) => r.tlRadiusX == 4);
+      expect(lineTags.length, greaterThanOrEqualTo(2));
+      await _tapMapStation(tester, '三元桥');
+      await tester.tap(find.text('设为终点'));
+      await tester.pumpAndSettle();
+      expect(find.text('2号航站楼 → 三元桥'), findsOneWidget);
+      expect(find.byKey(const Key('preview-map')), findsOneWidget);
+      expect(find.text('最快'), findsOneWidget);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.text('2号航站楼'), findsOneWidget);
+      expect(find.text('三元桥'), findsOneWidget);
+      expect(find.byKey(const Key('preview-map')), findsNothing);
+    },
+  );
+  testWidgets('opens a timetable scenario and draws the selected path', (
+    tester,
+  ) async {
+    await _openApp(tester);
+    expect(find.byKey(const Key('preview-shortcut')), findsNothing);
+    for (final (key, name, id) in [
+      ('origin-selector', '六道口', 'CP:code:9451'),
+      ('destination-selector', '望京', 'L14:code:1487'),
+    ]) {
+      await tester.tap(find.byKey(Key(key)));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('station-search')), name);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(Key('station:$id')));
+      await tester.pumpAndSettle();
+    }
+    expect(find.byKey(const Key('results-handle')), findsOneWidget);
+    expect(find.text('最快'), findsOneWidget);
+    expect(find.text('六道口 → 望京'), findsOneWidget);
+    // Open the full sheet on short landscape screens before reading the leg.
+    await tester.tapAt(
+      tester.getTopLeft(find.byKey(const Key('results-handle'))) +
+          const Offset(100, 12),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('15号线直达').hitTestable(), findsOneWidget);
+    await tester.tap(find.text('15号线直达'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('via-0')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('via-0')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('北沙滩'), findsWidgets);
+    await tester.ensureVisible(find.text('查看这条线路'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('查看这条线路'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('preview-map')), findsOneWidget);
+    expect(find.text('15号线直达'), findsOneWidget);
+    expect(find.byKey(const Key('map-trip-summary')), findsOneWidget);
+  });
+
+  testWidgets('searches stations and renders an offline cross-line route', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(360, 760);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await _openApp(tester);
+
+    await tester.tap(find.byKey(const Key('origin-selector')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('station-search')), '苹果园');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('station:L1-BT:code:103')));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('destination-selector')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('station-search')), '燕山');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('station:YF:code:9221')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('results-handle')), findsOneWidget);
+    expect(find.text('最快'), findsOneWidget);
+    final sheet = tester.state(find.byType(ResultsSheet));
+    await tester.tap(find.text('少换乘'));
+    await tester.pumpAndSettle();
+    expect(tester.state(find.byType(ResultsSheet)), same(sheet));
+    expect(find.text('3 次换乘'), findsOneWidget);
+    expect(find.text('经过 34 站'), findsOneWidget);
+    expect(find.text('乘车计划用时'), findsOneWidget);
+    await tester.tap(find.text('按时间比较'));
+    await tester.pumpAndSettle();
+    expect(tester.state(find.byType(ResultsSheet)), same(sheet));
+    expect(find.text('苹果园 → 燕山'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('travel-settings')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('缺少步行'), findsWidgets);
+  });
+
+  testWidgets('search excludes a station where trains pass without stopping', (
+    tester,
+  ) async {
+    await _openApp(tester);
+    await tester.tap(find.byKey(const Key('origin-selector')));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byKey(const Key('station-search')), '八角游乐园');
+    await tester.pumpAndSettle();
+    expect(find.text('未找到可上下客的站点'), findsOneWidget);
+  });
+
+  testWidgets('uses a full-screen map with a compact floating planner', (
+    tester,
+  ) async {
+    await _openApp(tester);
+
+    final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
+    expect(app.theme?.brightness, Brightness.light);
+    expect(app.theme?.useMaterial3, isTrue);
+    expect(find.byKey(const Key('metro-fullscreen-map')), findsOneWidget);
+    expect(find.byTooltip('放大线网图').hitTestable(), findsOneWidget);
+    expect(find.byTooltip('重置线网图视图').hitTestable(), findsOneWidget);
+    expect(find.text('MetroMind'), findsOneWidget);
+    expect(find.byKey(const Key('origin-selector')), findsOneWidget);
+    expect(find.byKey(const Key('destination-selector')), findsOneWidget);
+    expect(find.byKey(const Key('plan-route')), findsOneWidget);
+    expect(find.text('SMART CITY MOBILITY'), findsNothing);
+    expect(find.text('规划行程'), findsNothing);
+  });
+
+  testWidgets('shows a validated interchange as one physical station', (
+    tester,
+  ) async {
+    await _openApp(tester);
+    await tester.tap(find.byKey(const Key('destination-selector')));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byKey(const Key('station-search')), '九龙山');
+    await tester.pumpAndSettle();
+
+    // The query field also contains "九龙山"; assert the single result row
+    // by its stable station key instead of matching editable text.
+    expect(find.byKey(const Key('station:L14:code:1465')), findsOneWidget);
+    final lineSummary = tester
+        .widgetList<Text>(find.byType(Text))
+        .firstWhere(
+          (text) =>
+              text.data?.contains('7号线') == true &&
+              text.data?.contains('14号线') == true,
+        );
+    expect(lineSummary.data, contains('7号线'));
+    expect(lineSummary.data, contains('14号线'));
+  });
+
+  testWidgets('plans Shahe to Jiulongshan without choosing line 7 or 14', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(360, 760);
+    addTearDown(tester.view.resetPhysicalSize);
+    await _openApp(tester);
+
+    await tester.tap(find.byKey(const Key('origin-selector')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('station-search')), '沙河');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('station:CP:code:9433')));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('destination-selector')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('station-search')), '九龙山');
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('station:L14:code:1465')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('station:L14:code:1465')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('results-handle')), findsOneWidget);
+    expect(find.text('最快'), findsOneWidget);
+    expect(find.text('沙河 → 九龙山'), findsOneWidget);
+    expect(find.byKey(const Key('option-0')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('travel-settings')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('周六'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('option-1')), findsOneWidget);
+    await tester.tap(find.text('+1 分钟'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('option-0')), findsOneWidget);
+    await tester.tap(find.text('应用设置'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('周六'), findsOneWidget);
+    await tester.tap(find.text('少换乘'));
+    await tester.pumpAndSettle();
+    expect(find.text('乘车与换乘步骤'), findsOneWidget);
+    await tester.tap(find.text('按时间比较'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('周六'), findsOneWidget);
+    expect(find.textContaining('+1 分钟'), findsOneWidget);
+    await tester.tap(find.byTooltip('交换起终点'));
+    await tester.pumpAndSettle();
+    expect(find.text('九龙山 → 沙河'), findsOneWidget);
+    expect(find.text('最快'), findsOneWidget);
+  });
+}

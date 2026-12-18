@@ -1,0 +1,57 @@
+[
+  {
+    "name": "八角游乐园封闭期间保留通过区间",
+    "from": {"line": "L1-BT", "station": "古城"},
+    "to": {"line": "L1-BT", "station": "八宝山"},
+    "transfers": 0,
+    "rideStops": 1,
+    "operatorPlannedRideSec": 360,
+    "passThrough": "八角游乐园"
+  },
+  {
+    "name": "17号线列车通过暂缓开通的广渠门外",
+    "from": {"line": "L17", "station": "永安里"},
+    "to": {"line": "L17", "station": "潘家园西"},
+    "transfers": 0,
+    "rideStops": 1,
+    "operatorPlannedRideSec": 341,
+    "passThrough": "广渠门外"
+  },
+  {
+    "name": "2号线经过环线首尾连接",
+    "from": {"line": "L2", "station": "车公庄"},
+    "to": {"line": "L2", "station": "西直门"},
+    "transfers": 0,
+    "rideStops": 1
+  },
+  {
+    "name": "西土城与蓟门桥直连",
+    "from": {"line": "CP", "station": "西土城"},
+    "to": {"line": "CP", "station": "蓟门桥"},
+    "transfers": 0,
+    "rideStops": 1,
+    "operatorPlannedRideSec": 127
+  },
+  {
+    "name": "首都机场线按T3到T2方向行驶",
+    "from": {"line": "CAE", "station": "3号航站楼"},
+    "to": {"line": "CAE", "station": "2号航站楼"},
+    "transfers": 0,
+    "rideStops": 1,
+    "operatorPlannedRideSec": 790
+  },
+  {
+    "name": "燕山经阎村东接入主线",
+    "from": {"line": "YF", "station": "燕山"},
+    "to": {"line": "L1-BT", "station": "苹果园"},
+    "transfers": 3,
+    "rideStops": 34
+  },
+  {
+    "name": "西郊线与亦庄T1线跨全网相连",
+    "from": {"line": "XJ", "station": "香山"},
+    "to": {"line": "YZ-T1", "station": "定海园"},
+    "transfers": 4,
+    "rideStops": 37
+  }
+]

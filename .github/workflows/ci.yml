@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install test runner
+        run: python -m pip install pytest 'json5>=0.9,<1'
+      - name: Validate and compile sample data
+        run: python tools/data_pipeline/build_db.py
+      - name: Build provenance and reconciliation candidates
+        if: ${{ hashFiles('data/raw/beijing_open_data/*.xlsx') != '' }}
+        run: |
+          python tools/data_pipeline/source_manifest.py
+          python tools/data_pipeline/official_station_import.py --xlsx "data/raw/beijing_open_data/北京市交通委员会-轨道站点信息（出行）.xlsx" "data/raw/beijing_open_data/市交通委-轨道站点信息（出行）.xlsx"
+          python tools/data_pipeline/json5_adapter.py
+          python tools/data_pipeline/candidate_reconciliation.py
+      - name: Run Python tests
+        run: |
+          # Some integration tests need research archives held outside Git.
+          args=()
+          if [[ ! -f data/raw/bjsubway_map/beijing.xml ]]; then
+            args+=(--deselect=tests/test_operator_route_observations.py::test_full_query_plan_covers_reviewed_rings_and_airport_loop)
+          fi
+          if [[ ! -d data/baselines ]]; then
+            args+=(--deselect=tests/test_corridor_timetable.py::test_frozen_timetable_and_transfers
+                   --deselect=tests/test_corridor_timetable.py::test_bundled_experiment_is_reproducible
+                   --ignore=tests/test_network_timetable.py)
+          fi
+          python -m pytest -q "${args[@]}"
+
+  dart:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: stable
+      - name: Run package analysis when implementation exists
+        shell: bash
+        run: |
+          for package in packages/*; do
+            if [ -f "$package/pubspec.yaml" ] && find "$package/lib" -name '*.dart' -type f -print -quit | grep -q .; then
+              (
+                cd "$package"
+                dart pub get
+                dart format --output=none --set-exit-if-changed lib test
+                dart analyze
+                if [[ "$package" == packages/metro_routing && ! -f ../../apps/mobile/assets/network_timetable.json ]]; then
+                  dart test test/routing_engine_test.dart test/candidate_metro_network_test.dart test/time_dependent_routing_engine_test.dart
+                else
+                  dart test
+                fi
+              )
+            fi
+          done

@@ -1,0 +1,86 @@
+// Run with node design/preview/check.mjs. No browser, registry or network access.
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {gunzipSync} from 'node:zlib';
+import {runInThisContext} from 'node:vm';
+const read = name => readFileSync(new URL(name,import.meta.url), 'utf8');
+const original = name => JSON.parse(read('../../apps/mobile/assets/' + name + '.json'));
+const component = read('../components/metro-engine.html');
+const bundle = JSON.parse(gunzipSync(Buffer.from(component.match(/id="metro-offline">([^<]+)/)[1],'base64')));
+const official = original('official_operator_map');
+assert.equal(bundle.map.length, official.lines.length);
+for (const [i,line] of official.lines.entries()) {
+  const rendered = bundle.map[i];
+  assert.equal(rendered.color, '#' + Number(line.sourceAttributes.lc).toString(16).padStart(6,'0'));
+  assert.deepEqual(rendered.points.map(p=>p.slice(0,2)),line.schematicGeometry.map(v=>[v.x,v.y]));
+  assert.equal(rendered.points.filter(p=>p.length===3).length,line.stations.length);
+  assert.equal(rendered.loop,['02','10'].includes(line.lineCode) && line.sourceAttributes.loop==='true');
+}
+assert.deepEqual(bundle.network,original('beijing_route_candidate'));
+assert.deepEqual(bundle.timetable,original('network_timetable'));
+globalThis.self = globalThis;
+runInThisContext(component.match(/id="metro-engine">([\s\S]+?)<\/script>/)[1]);
+const load = time => JSON.parse(mmLoad(JSON.stringify(bundle.network),time ? JSON.stringify(bundle.timetable) : ''));
+const info=load(true);
+const get = name => info.groups.find(g=>g.name===name)?.key;
+const plan = (a,b,day=1,time=465,pad=0,walk=5) => JSON.parse(mmPlan(get(a),get(b),day,time,pad,walk));
+assert.equal(info.asOf,bundle.network.asOf);
+assert.equal(info.available,true);
+assert.equal(get('八角游乐园'),undefined);
+assert.equal(info.groups.filter(g=>g.name==='九龙山').length,1);
+const stations = JSON.parse(mmServices(get('西单'),1));
+assert.ok(stations.length===2 && stations.every(s=>s.rows.length>=2));
+assert.ok(stations.every(s=>s.rows.every(r=>r.first<=r.last&&r.next)));
+const trip = plan('六道口','望京');
+assert.equal(trip.timed[0].legs[0].line,'L15');
+assert.ok(trip.timed[0].legs[0].names.includes('北沙滩'));
+assert.equal(plan('苹果园','燕山').fewest.changes,3);
+assert.equal(plan('苹果园','燕山').fewest.stops,34);
+assert.equal(plan('沙河','九龙山').timed[0].stops,27);
+assert.ok(plan('2号航站楼','万寿寺').timed[0].legs.some(l=>l.to==='三元桥'));
+const dest = plan('北京南站','国贸');
+assert.ok(dest.timed.length>=2);
+assert.equal(dest.timed[0].legs.at(-1).to,'国贸');
+assert.equal(plan('国贸','北京南站',6,600,120,3).timed[0].legs.at(-1).to,'北京南站');
+assert.equal(plan('北京南站','国贸',1,1439).timed.length,0);
+assert.equal(plan('西单','西单').timed.length,0);
+assert.equal(load(false).available,false);
+const fallback=plan('西单','国贸');
+assert.equal(fallback.timed.length,0);
+assert.equal(fallback.fewest.changes,0);
+console.log('Verified source parity, route engine, transfers, service clocks, late trip and fallback.',info.groups.length,'groups');
+
+
+const evaluateComponent = file => {
+  const text=read('../components/'+file+'.html');
+  runInThisContext(text.match(/<script>([\s\S]*?)<\/script>/)[1]);
+};
+evaluateComponent('metro-map');
+const atlas=MetroRail.atlas(bundle.map,info.groups);
+assert.equal(atlas.lines.length,official.lines.length);
+for(const option of [...dest.timed,dest.fewest,...trip.timed]){
+  const overlay=atlas.overlay(option);
+  assert.equal(overlay.length, option.legs.filter(l=>!l.walk).length);
+  for (const {points,line} of overlay){
+    assert.ok(points.length>1);
+    assert.ok(points.every(p=>line.points.includes(p)));
+  }
+}
+assert.ok(atlas.stations.find(p=>p.name==='西单').members.length>=2);
+assert.ok(!atlas.stations.find(p=>p.name==='八角游乐园').members.some(s=>s.key));
+console.log('Map geometry, transfer markers and closed-station selection verified.');
+
+
+const shots=['01-home','02-picker','03-options','04-itinerary','05-station','06-settings','07-fewest','08-last-train'];
+for (const name of shots){
+  const s=read('../'+name+'.html');
+  assert.ok(s.includes('data-scene="'+name.slice(3)+'"'));
+  for(const module of ['metro-engine','metro-map','metro-ui']) assert.ok(s.includes('name="'+module+'"'));
+}
+const ui = read('../components/metro-ui.html');
+const scripts=Array.from(ui.matchAll(/<script>([\s\S]*?)<\/script>/g));
+assert.ok(scripts.length);
+for(const [,script] of scripts) new Function(script);
+assert.ok(!/\bfetch\(|https?:\/\//i.test(ui),'UI must not fetch online data.');
+console.log('All eight local ScreenBench entry points and scripts verified.');
+

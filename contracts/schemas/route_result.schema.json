@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://metromind.local/schemas/route_result.schema.json",
+  "title": "MetroMind route result",
+  "type": "object",
+  "required": ["status", "dataVersion"],
+  "properties": {
+    "status": {"enum": ["ok", "same_station", "unreachable", "station_unavailable", "invalid_request"]},
+    "routeId": {"type": ["string", "null"]},
+    "dataVersion": {"type": "string", "minLength": 1},
+    "totalDurationSec": {"type": ["integer", "null"], "minimum": 0},
+    "rideDurationSec": {"type": ["integer", "null"], "minimum": 0},
+    "waitDurationSec": {"type": ["integer", "null"], "minimum": 0},
+    "walkDurationSec": {"type": ["integer", "null"], "minimum": 0},
+    "transferCount": {"type": ["integer", "null"], "minimum": 0},
+    "totalFareYuan": {"type": ["integer", "null"], "minimum": 0},
+    "linesUsed": {"type": "array", "items": {"type": "string"}},
+    "steps": {"type": "array"}
+  },
+  "additionalProperties": true
+}

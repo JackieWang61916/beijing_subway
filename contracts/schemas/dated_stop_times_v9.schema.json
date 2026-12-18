@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MetroMind V9 带服务日期的逐车到发观测",
+  "type": "object",
+  "required": ["schema", "source", "trips"],
+  "properties": {
+    "schema": {"const": "metromind.v9.dated_stop_times.v1"},
+    "source": {
+      "type": "object",
+      "required": ["sourceId", "kind", "reference", "licenseStatus", "collectedAt"],
+      "properties": {
+        "sourceId": {"$ref": "#/$defs/name"},
+        "kind": {"enum": ["operator_dated_stop_times", "dev_sample"]},
+        "reference": {"$ref": "#/$defs/name"},
+        "licenseStatus": {"$ref": "#/$defs/name"},
+        "collectedAt": {"type": "string", "format": "date-time"}
+      },
+      "if": {"properties": {"kind": {"const": "dev_sample"}}},
+      "then": {"properties": {"sourceId": {"const": "dev_sample"}}},
+      "else": {"properties": {"sourceId": {"not": {"const": "dev_sample"}}}}
+    },
+    "trips": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["serviceDate", "dateGroup", "lineId", "direction", "operatorTripId", "stops"],
+        "properties": {
+          "serviceDate": {"type": "string", "format": "date", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+          "dateGroup": {"$ref": "#/$defs/name"},
+          "lineId": {"$ref": "#/$defs/name"},
+          "direction": {"$ref": "#/$defs/name"},
+          "operatorTripId": {"$ref": "#/$defs/name"},
+          "stops": {
+            "type": "array", "minItems": 2,
+            "description": "连续站序。仅首站可无到达，仅交路终点可无发车。至少两个发车锚点。",
+            "items": {
+              "type": "object",
+              "required": ["station", "arrival", "departure"],
+              "properties": {
+                "station": {"$ref": "#/$defs/name"},
+                "arrival": {"anyOf": [{"$ref": "#/$defs/instant"}, {"type": "null"}]},
+                "departure": {"anyOf": [{"$ref": "#/$defs/instant"}, {"type": "null"}]}
+              }
+            },
+            "contains": {"type": "object", "required": ["departure"], "properties": {"departure": {"$ref": "#/$defs/instant"}}},
+            "minContains": 2
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "name": {"type": "string", "pattern": "^\\S(.*\\S)?$"},
+    "instant": {"type": "string", "format": "date-time", "pattern": "T.*[+]08:00$"}
+  }
+}

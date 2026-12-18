@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MetroMind V9 本地连接审计产物",
+  "oneOf": [
+    {"$ref": "#/$defs/quality"},
+    {"$ref": "#/$defs/case"},
+    {"$ref": "#/$defs/serviceDay"},
+    {"$ref": "#/$defs/withheld"},
+    {"$ref": "#/$defs/datedAudit"}
+  ],
+  "$defs": {
+    "count": {"type": "integer", "minimum": 0},
+    "hashes": {
+      "type": "object", "minProperties": 1,
+      "additionalProperties": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+    },
+    "blocked": {
+      "type": "object",
+      "required": ["physicalTripIdentity", "productionPromotionAllowed", "routingEligible"],
+      "properties": {
+        "physicalTripIdentity": {"const": "not_proven"},
+        "productionPromotionAllowed": {"const": false}, "routingEligible": {"const": false}
+      }
+    },
+    "quality": {
+      "$ref": "#/$defs/blocked",
+      "required": ["schema", "generatedAt", "candidateChains", "candidateEvents", "candidateConnections",
+        "duplicateOriginAssignments", "duplicateDestinationAssignments", "verifiedPhysicalTripCount",
+        "serviceDay", "directions", "inputSha256", "artifactSha256", "withheldEvents"],
+      "properties": {
+        "schema": {"const": "metromind.trip_connection_reconstruction.v9"},
+        "generatedAt": {"type": "string", "format": "date-time"},
+        "candidateChains": {"$ref": "#/$defs/count"}, "candidateEvents": {"$ref": "#/$defs/count"},
+        "candidateConnections": {"$ref": "#/$defs/count"}, "withheldEvents": {"$ref": "#/$defs/count"},
+        "duplicateOriginAssignments": {"const": 0}, "duplicateDestinationAssignments": {"const": 0},
+        "verifiedPhysicalTripCount": {"const": 0},
+        "directions": {"type": "array", "minItems": 1,
+          "items": {"type": "object", "required": ["lineId", "direction", "source", "indexEventsInScope"]}},
+        "serviceDay": {"$ref": "#/$defs/dayCounts"},
+        "inputSha256": {"$ref": "#/$defs/hashes"}, "artifactSha256": {"$ref": "#/$defs/hashes"}
+      }
+    },
+    "case": {
+      "$ref": "#/$defs/blocked",
+      "required": ["schema", "origin", "destinations", "firstSectionComparison", "sectionOrderAudit",
+        "routes", "regressions", "operatorBoundaryChecks", "operatorTimetableChecks"],
+      "properties": {
+        "schema": {"const": "metromind.v9.corridor_audit.v1"},
+        "routes": {"type": "array", "minItems": 1, "items": {
+          "type": "object", "required": ["sources", "legs", "transferBoundaries", "totalDurationSec", "routingEligible"],
+          "properties": {
+            "totalDurationSec": {"type": "null"}, "routingEligible": {"const": false},
+            "legs": {"type": "array", "minItems": 1, "items": {
+              "type": "object", "required": ["lineId", "direction", "nodeIds", "timetableStations", "dateGroups"]
+            }},
+            "transferBoundaries": {"type": "array", "items": {
+              "type": "object", "required": ["station", "fromNode", "toNode", "nextTrainEventId", "walkSeconds", "routingEligible"],
+              "properties": {
+                "nextTrainEventId": {"type": "null"}, "walkSeconds": {"type": "null"},
+                "routingEligible": {"const": false}
+              }
+            }}
+          }
+        }},
+        "regressions": {"type": "array", "minItems": 1, "items": {
+          "type": "object", "required": ["eventIds", "serviceTimes", "dayOffsets", "dateGroup", "chainKey", "virtualReference"]
+        }},
+        "operatorTimetableChecks": {"type": "object", "required": ["dateGroups", "stations", "isPhysicalTripEvidence"],
+          "properties": {"isPhysicalTripEvidence": {"const": false}}}
+      }
+    },
+    "dayCounts": {"type": "object", "required": ["indexEventCount", "correctedRows", "clockCorrections",
+      "inheritedClockCorrections", "routeCorrections", "excludedAfterReplay", "missingInV6"],
+      "additionalProperties": {"$ref": "#/$defs/count"}},
+    "serviceDay": {
+      "type": "object", "required": ["summary", "changes"],
+      "properties": {
+        "summary": {"$ref": "#/$defs/dayCounts"},
+        "changes": {"type": "array", "items": {
+          "type": "object", "required": ["action", "lineId", "direction", "dateGroup", "station", "eventId", "serviceMinute", "routes"],
+          "properties": {
+            "action": {"enum": ["corrected", "missing_in_v6", "excluded_after_replay"]},
+            "serviceMinute": {"type": "integer", "minimum": 0, "maximum": 2879}
+          },
+          "if": {"properties": {"action": {"const": "missing_in_v6"}}},
+          "then": {"properties": {"eventId": {"type": "null"}}},
+          "else": {"properties": {"eventId": {"type": "integer", "minimum": 1}}}
+        }}
+      }
+    },
+    "withheld": {"type": "array", "items": {"type": "object",
+      "required": ["lineId", "direction", "dateGroup", "routeNames", "reason"]}},
+    "datedAudit": {
+      "type": "object", "required": ["schema", "matchedCount", "results", "sourceId", "sourceKind",
+        "verifiedPhysicalTripCount", "routingEligible", "productionPromotionAllowed"],
+      "properties": {
+        "schema": {"const": "metromind.v9.dated_audit.v1"},
+        "verifiedPhysicalTripCount": {"const": 0}, "routingEligible": {"const": false},
+        "productionPromotionAllowed": {"const": false}, "matchedCount": {"$ref": "#/$defs/count"},
+        "results": {"type": "array", "items": {"type": "object", "required": ["serviceDate", "status", "operatorTripId"]}}
+      }
+    }
+  }
+}

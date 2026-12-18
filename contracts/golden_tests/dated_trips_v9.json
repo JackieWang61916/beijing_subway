@@ -1,0 +1,24 @@
+{
+  "schema": "metromind.v9.dated_stop_times.v1",
+  "source": {
+    "sourceId": "dev_sample",
+    "kind": "dev_sample",
+    "reference": "Synthetic line X, used only by tests/test_dated_trip_audit.py",
+    "licenseStatus": "development_fixture_only",
+    "collectedAt": "2026-12-12T09:00:00+08:00"
+  },
+  "trips": [
+    {
+      "serviceDate": "2026-12-11",
+      "dateGroup": "工作日",
+      "lineId": "X",
+      "direction": "东行",
+      "operatorTripId": "DEV-A",
+      "stops": [
+        {"station": "甲", "arrival": null, "departure": "2026-12-11T23:57:15+08:00"},
+        {"station": "乙", "arrival": "2026-12-11T23:59:40+08:00", "departure": "2026-12-12T00:00:03+08:00"},
+        {"station": "丙", "arrival": "2026-12-12T00:04:45+08:00", "departure": null}
+      ]
+    }
+  ]
+}

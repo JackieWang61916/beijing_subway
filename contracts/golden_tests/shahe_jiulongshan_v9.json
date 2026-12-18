@@ -1,0 +1,57 @@
+{
+  "schema": "metromind.v9.shahe_jiulongshan.v1",
+  "origin": "CP:code:9433",
+  "destinations": ["L7:code:745", "L14:code:1465"],
+  "dateGroups": ["工作日", "双休日"],
+  "inputSha256": {
+    "data/baselines/2026-12-10-v0/baseline-manifest.json": "be30a1462b7e2f8c093aec7eec03afa92573d244f242a1f5e87f41c65122cf61",
+    "data/staging/fastest_route/2026-12-10-v6/quality_summary.json": "7cb4fdd2681db65506873e0e0f257e6b9674bd71a3f372e6deb0fbe5e9ab0da8",
+    "data/staging/fastest_route/2026-12-11-v8/quality_summary.json": "d54d523f96c948e888adc60d44070e42a8b386f7b1e3ea28cb583b7ce53c42ef",
+    "data/staging/fastest_route/2026-12-11-v8/trip_connection_audit.json": "bb16e8389be755b487a4180b8b1ca51a7751648f6012b0ec41e62787830c2484",
+    "data/sources/shahe_jiulongshan_operator_2026-12-12.json": "99da0f39e18f5b1fe6968a751ffdb2881216f1506b2c611c46a74d2bf25d315e",
+    "data/sources/shahe_jiulongshan_virtual_runs_2026-12-12.json": "c000a7483b71aabc435b0a94252809a64927ddea252c6e1b4310b52d9cd7de66",
+    "data/sources/shahe_jiulongshan_mtr_2026-12-12.json": "13f191fc7d48268ba3f4904f22c2fd5c2c244b682c4fe7a1326b81447c74b60a"
+  },
+  "regressions": [
+    {
+      "name": "沙河早高峰第一班复用反例",
+      "stations": ["沙河", "巩华城", "朱辛庄"],
+      "eventIds": [11172, 6804, 10370],
+      "serviceTimes": ["07:47", "07:49", "07:54"],
+      "dateGroup": "工作日",
+      "v8DestinationId": 6806
+    },
+    {
+      "name": "沙河早高峰第二班复用反例",
+      "stations": ["沙河", "巩华城", "朱辛庄"],
+      "eventIds": [11174, 6806, 10372],
+      "serviceTimes": ["07:51", "07:54", "07:58"],
+      "dateGroup": "工作日",
+      "v8DestinationId": 6806
+    },
+    {
+      "name": "沙河短交路跨午夜至朱辛庄结束",
+      "stations": ["沙河", "巩华城", "朱辛庄"],
+      "eventIds": [11373, 7005, 10587],
+      "serviceTimes": ["23:57", "24:00", "24:05"],
+      "dateGroup": "工作日",
+      "terminatesAt": "朱辛庄"
+    },
+    {
+      "name": "群芳跨午夜第一班",
+      "stations": ["群芳", "高楼金"],
+      "eventIds": [331775, 335540],
+      "serviceTimes": ["24:08", "24:10"],
+      "dateGroup": "双休日",
+      "v8DestinationId": 335540
+    },
+    {
+      "name": "群芳跨午夜第二班",
+      "stations": ["群芳", "高楼金"],
+      "eventIds": [331776, 335541],
+      "serviceTimes": ["24:16", "24:18"],
+      "dateGroup": "双休日",
+      "v8DestinationId": 335540
+    }
+  ]
+}
