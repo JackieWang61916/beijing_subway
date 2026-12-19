@@ -1,15 +1,10 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
-import 'package:crypto/crypto.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:metro_data/metro_data.dart';
-import 'package:metro_domain/metro_domain.dart';
 import 'package:metro_routing/metro_routing.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'metro_map.dart';
@@ -171,8 +166,6 @@ class _MetroMindAppState extends State<MetroMindApp> {
           }
           return _NetworkHome(
             assets: assets,
-            onPackageChanged: () => setState(() => _assets = _load()),
-            realtimeEnabled: widget.assetBundle == null,
           );
         },
       ),

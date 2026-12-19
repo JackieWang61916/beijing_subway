@@ -84,10 +84,9 @@ class _RouteResultsState extends State<_RouteResults> {
     final evidenceTime = timed
         ? widget.assets.preview?.asOf
         : widget.assets.network.asOf;
-    final audit = widget.assets.packageManifest['auditStatus'] ?? '未登记';
     return MistNote(
       '数据可信度：候选研究数据，未证明真实物理车次\n'
-      '证据更新时间：${evidenceTime ?? '未知'} · 审计状态：$audit',
+      '证据更新时间：${evidenceTime ?? '未知'} · 仅使用内置离线候选数据',
     );
   }
 

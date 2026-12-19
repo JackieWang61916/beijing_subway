@@ -4,7 +4,7 @@ import 'dart:math' as math;
 import 'dart:ui' show SemanticsAction;
 
 import 'package:flutter/widgets.dart'
-    show InteractiveViewer, Matrix4, Scrollable;
+    show InteractiveViewer, Matrix4;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -22,7 +22,6 @@ class _LocalFixtureBundle extends CachingAssetBundle {
       'assets/beijing_route_candidate.json',
       'assets/official_operator_map.json',
       'assets/network_timetable.json',
-      'assets/data_package_manifest.json',
     ])
       key: File(key).readAsStringSync(),
   };
@@ -101,33 +100,6 @@ void main() {
       await tester.tap(find.text('知道了'));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('home-planner')), findsOneWidget);
-    },
-  );
-
-  testWidgets(
-    'data package screen verifies the built-in package and exposes rollback status',
-    (tester) async {
-      await _openApp(tester);
-      await tester.tap(find.byTooltip('数据说明'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('数据包管理'));
-      await tester.pumpAndSettle();
-      expect(find.text('数据包管理'), findsOneWidget);
-      expect(find.text('beijing-local-2026-12-19'), findsOneWidget);
-      expect(find.byKey(const Key('realtime-status-card')), findsOneWidget);
-      expect(find.text('实时到站'), findsOneWidget);
-      expect(find.text('实时运营公告'), findsOneWidget);
-      expect(find.text('暂未连接数据源'), findsNWidgets(2));
-      expect(find.textContaining('不会用静态时刻表冒充实时到站'), findsOneWidget);
-      await tester.drag(find.byType(Scrollable).last, const Offset(0, -700));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('校验内置数据包'));
-      await tester.pumpAndSettle();
-      expect(find.text('内置数据包校验通过'), findsOneWidget);
-      await tester.ensureVisible(find.text('回滚上一版本'));
-      await tester.tap(find.text('回滚上一版本'));
-      await tester.pumpAndSettle();
-      expect(find.text('回滚上一版本'), findsOneWidget);
     },
   );
 

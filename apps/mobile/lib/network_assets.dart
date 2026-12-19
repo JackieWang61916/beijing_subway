@@ -1,7 +1,7 @@
 part of 'main.dart';
 
 class _NetworkAssets {
-  _NetworkAssets(this.network, this.mapJson, this.preview, this.packageManifest)
+  _NetworkAssets(this.network, this.mapJson, this.preview)
     : lineNames = {for (final line in network.lines) line.id: line.name},
       mapLineIds = {
         for (final line in network.lines)
@@ -46,71 +46,24 @@ class _NetworkAssets {
     final mapJson = await bundle.loadString(
       'assets/official_operator_map.json',
     );
-    Map<String, dynamic> candidateJson =
-        jsonDecode(routeJson) as Map<String, dynamic>;
-    if (Platform.environment['FLUTTER_TEST'] != 'true') {
-      try {
-        final documents = await getApplicationDocumentsDirectory().timeout(
-          const Duration(seconds: 2),
-        );
-        final active = Directory('${documents.path}/metromind_active_package');
-        if (await active.exists()) {
-          candidateJson = await SqliteCandidateNetworkAdapter.loadDirectory(
-            active,
-          );
-          debugPrint('已加载外部 SQLite 数据包路网');
-        }
-      } catch (error) {
-        debugPrint('外部 SQLite 数据包不可用，回退内置 JSON: $error');
-      }
-    }
-    final network = CandidateMetroNetwork.fromJson(candidateJson);
+    final network = CandidateMetroNetwork.fromJson(
+      jsonDecode(routeJson) as Map<String, dynamic>,
+    );
     NetworkTimetable? preview;
     try {
-      Map<String, dynamic> fixture;
-      final external = await _loadExternalTimetable();
-      if (external != null) {
-        fixture = external;
-        debugPrint('已加载外部 SQLite 数据包时刻表');
-      } else {
-        fixture = jsonDecode(
-          await bundle.loadString('assets/network_timetable.json'),
-        ) as Map<String, dynamic>;
-      }
+      final fixture = jsonDecode(
+        await bundle.loadString('assets/network_timetable.json'),
+      ) as Map<String, dynamic>;
       preview = NetworkTimetable.fromJson(network, fixture);
     } catch (error) {
       debugPrint('时刻表对比暂不可用 $error');
     }
-    Map<String, dynamic> packageManifest = const {};
-    try {
-      packageManifest = jsonDecode(
-        await bundle.loadString('assets/data_package_manifest.json'),
-      ) as Map<String, dynamic>;
-    } catch (error) {
-      debugPrint('数据包清单暂不可用 $error');
-    }
-    return _NetworkAssets(network, mapJson, preview, packageManifest);
-  }
-
-  static Future<Map<String, dynamic>?> _loadExternalTimetable() async {
-    if (Platform.environment['FLUTTER_TEST'] == 'true') return null;
-    try {
-      final documents = await getApplicationDocumentsDirectory().timeout(
-        const Duration(seconds: 2),
-      );
-      final active = Directory('${documents.path}/metromind_active_package');
-      if (!await active.exists()) return null;
-      return await SqliteCandidateNetworkAdapter.loadTimetableDirectory(active);
-    } catch (error) {
-      debugPrint('外部 SQLite 时刻表不可用，回退内置候选: $error');
-      return null;
-    }
+    return _NetworkAssets(network, mapJson, preview);
   }
 
   final CandidateMetroNetwork network;
   final String mapJson;
   final NetworkTimetable? preview;
-  final Map<String, dynamic> packageManifest;
   final Map<String, String> lineNames;
   final Map<String, String> mapLineIds;
   final stationsByLine = <String, List<CandidateStationGroup>>{};
