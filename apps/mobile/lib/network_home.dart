@@ -1,9 +1,10 @@
 part of 'main.dart';
 
 class _NetworkHome extends StatefulWidget {
-  const _NetworkHome({required this.assets});
+  const _NetworkHome({required this.assets, required this.onPackageChanged});
 
   final _NetworkAssets assets;
+  final VoidCallback onPackageChanged;
 
   @override
   State<_NetworkHome> createState() => _NetworkHomeState();
@@ -185,7 +186,10 @@ class _NetworkHomeState extends State<_NetworkHome> {
           TextButton(
             onPressed: () => Navigator.of(context).push<void>(
               MaterialPageRoute(
-                builder: (_) => _DataPackageScreen(assets: widget.assets),
+                builder: (_) => _DataPackageScreen(
+                  assets: widget.assets,
+                  onPackageChanged: widget.onPackageChanged,
+                ),
               ),
             ),
             child: const Text('数据包管理'),
@@ -581,8 +585,9 @@ class _DataCredits extends StatelessWidget {
 }
 
 class _DataPackageScreen extends StatefulWidget {
-  const _DataPackageScreen({required this.assets});
+  const _DataPackageScreen({required this.assets, required this.onPackageChanged});
   final _NetworkAssets assets;
+  final VoidCallback onPackageChanged;
 
   @override
   State<_DataPackageScreen> createState() => _DataPackageScreenState();
@@ -615,6 +620,7 @@ class _DataPackageScreenState extends State<_DataPackageScreen> {
           _externalManifest = installed.manifest;
           _externalStatus = '外部数据包已安装并校验通过';
         });
+        widget.onPackageChanged();
       }
     } catch (error) {
       if (mounted) setState(() => _externalStatus = '导入失败：$error');
@@ -632,6 +638,7 @@ class _DataPackageScreenState extends State<_DataPackageScreen> {
           _externalManifest = restored.manifest;
           _externalStatus = '已回滚到 ${restored.manifest.version}';
         });
+        widget.onPackageChanged();
       }
     } catch (error) {
       if (mounted) setState(() => _externalStatus = '回滚失败：$error');

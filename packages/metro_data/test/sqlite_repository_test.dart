@@ -1,3 +1,7 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:crypto/crypto.dart';
 import 'package:metro_data/metro_data.dart';
 import 'package:sqlite3/sqlite3.dart';
 import 'package:test/test.dart';
@@ -70,4 +74,61 @@ void main() {
     expect((await repository.getLines()).single.name, '1号线');
     expect((await repository.getFareRules()).baseTiers.single.maxMeters, 6000);
   });
+
+  test('converts verified SQLite rows into a candidate routing graph',
+      () async {
+    final directory = await _writeReleaseDirectory(database);
+    try {
+      final candidate =
+          await SqliteCandidateNetworkAdapter.loadDirectory(directory);
+      expect(candidate['schema'], 'metromind.beijing_route_candidate.v1');
+      expect((candidate['nodes'] as List).single['id'], 'a@L1');
+      expect((candidate['rideEdges'] as List).first['from'], 'a@L1');
+    } finally {
+      await directory.delete(recursive: true);
+    }
+  });
+}
+
+Future<Directory> _writeReleaseDirectory(Database database) async {
+  final directory =
+      await Directory.systemTemp.createTemp('metromind_candidate_');
+  final dbFile = File('${directory.path}/beijing.sqlite');
+  // sqlite3 does not expose a portable in-memory backup API here. The test
+  // creates a fresh file with the same small schema and rows at the seam.
+  final fileDb = sqlite3.open(dbFile.path);
+  fileDb.execute('''
+    CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+    CREATE TABLE lines (id TEXT PRIMARY KEY, name TEXT NOT NULL, color TEXT NOT NULL,
+      avg_wait_sec INTEGER NOT NULL, is_loop INTEGER NOT NULL, fare_type TEXT NOT NULL,
+      independent_price_yuan INTEGER NOT NULL);
+    CREATE TABLE stations (id TEXT PRIMARY KEY, name TEXT NOT NULL, aliases_json TEXT NOT NULL,
+      schematic_x REAL NOT NULL, schematic_y REAL NOT NULL, toilet TEXT, exits_json TEXT NOT NULL);
+    CREATE TABLE segments (id TEXT PRIMARY KEY, line_id TEXT NOT NULL, from_station TEXT NOT NULL,
+      to_station TEXT NOT NULL, duration_sec INTEGER NOT NULL, distance_meters INTEGER NOT NULL,
+      bidirectional INTEGER NOT NULL, accessible INTEGER, path_points_json TEXT NOT NULL,
+      evidence_level TEXT NOT NULL, source_id TEXT NOT NULL);
+    CREATE TABLE transfers (station_id TEXT NOT NULL, from_line TEXT NOT NULL, to_line TEXT NOT NULL,
+      transfer_type TEXT NOT NULL, walk_sec INTEGER NOT NULL, continuous_billing INTEGER NOT NULL,
+      accessible INTEGER NOT NULL, tip TEXT, evidence_level TEXT NOT NULL,
+      PRIMARY KEY (station_id, from_line, to_line));
+  ''');
+  fileDb.execute(
+      "INSERT INTO lines VALUES ('L1','1号线','#A4343A',120,0,'standard',0)");
+  fileDb.execute("INSERT INTO stations VALUES ('a','甲','[]',0,0,NULL,'[]')");
+  fileDb.execute(
+      "INSERT INTO segments VALUES ('s1','L1','a','a',60,1000,1,NULL,'[]','C','dev_sample')");
+  fileDb.dispose();
+  await File('${directory.path}/manifest.json').writeAsString(jsonEncode({
+    'city': 'beijing',
+    'version': 'test',
+    'schemaVersion': '1.1',
+    'generatedAt': '2026-12-19T00:00:00Z',
+    'database': {
+      'filename': 'beijing.sqlite',
+      'sizeBytes': await dbFile.length(),
+      'sha256': (await sha256.bind(dbFile.openRead()).first).toString()
+    },
+  }));
+  return directory;
 }

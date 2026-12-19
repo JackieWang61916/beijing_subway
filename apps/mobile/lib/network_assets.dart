@@ -46,9 +46,23 @@ class _NetworkAssets {
     final mapJson = await bundle.loadString(
       'assets/official_operator_map.json',
     );
-    final network = CandidateMetroNetwork.fromJson(
-      jsonDecode(routeJson) as Map<String, dynamic>,
-    );
+    Map<String, dynamic> candidateJson =
+        jsonDecode(routeJson) as Map<String, dynamic>;
+    try {
+      if (Platform.environment['FLUTTER_TEST'] == 'true') {
+        throw const FormatException('测试环境跳过外部数据包目录扫描');
+      }
+      final documents = await getApplicationDocumentsDirectory()
+          .timeout(const Duration(seconds: 2));
+      final active = Directory('${documents.path}/metromind_active_package');
+      if (await active.exists()) {
+        candidateJson = await SqliteCandidateNetworkAdapter.loadDirectory(active);
+        debugPrint('已加载外部 SQLite 数据包路网');
+      }
+    } catch (error) {
+      debugPrint('外部 SQLite 数据包不可用，回退内置 JSON: $error');
+    }
+    final network = CandidateMetroNetwork.fromJson(candidateJson);
     NetworkTimetable? preview;
     try {
       final fixture = await bundle.loadString('assets/network_timetable.json');

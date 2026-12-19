@@ -169,7 +169,10 @@ class _MetroMindAppState extends State<MetroMindApp> {
               ),
             );
           }
-          return _NetworkHome(assets: assets);
+          return _NetworkHome(
+            assets: assets,
+            onPackageChanged: () => setState(() => _assets = _load()),
+          );
         },
       ),
     );
