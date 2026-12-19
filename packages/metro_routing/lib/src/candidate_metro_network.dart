@@ -270,9 +270,8 @@ class CandidateMetroNetwork {
     if (first == null || first.steps.isEmpty || k == 1) {
       return first == null ? const [] : [first];
     }
-    final targets = toIds
-        .where((id) => stationById[id]?.canBoard == true)
-        .toSet();
+    final targets =
+        toIds.where((id) => stationById[id]?.canBoard == true).toSet();
     final accepted = <CandidateRoute>[first];
     final acceptedSignatures = {_routeSignature(first)};
     final candidates = <CandidateRoute>[];
@@ -280,9 +279,7 @@ class CandidateMetroNetwork {
 
     for (var iteration = 1; iteration < k; iteration++) {
       final previous = accepted[iteration - 1];
-      for (var spurIndex = 0;
-          spurIndex < previous.steps.length;
-          spurIndex++) {
+      for (var spurIndex = 0; spurIndex < previous.steps.length; spurIndex++) {
         final rootSteps = previous.steps.take(spurIndex).toList();
         final spurNode = previous.steps[spurIndex].fromId;
         final rootNodes = <String>[
@@ -386,9 +383,8 @@ class CandidateMetroNetwork {
     return true;
   }
 
-  static String _routeSignature(CandidateRoute route) => route.steps
-      .map((step) => '${step.fromId}>${step.toId}')
-      .join('|');
+  static String _routeSignature(CandidateRoute route) =>
+      route.steps.map((step) => '${step.fromId}>${step.toId}').join('|');
 
   static int _compareRoutes(CandidateRoute a, CandidateRoute b) {
     final transfers = a.transferCount.compareTo(b.transferCount);

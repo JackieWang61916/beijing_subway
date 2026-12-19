@@ -109,7 +109,8 @@ void main() {
       paretoOnly: true,
     );
     expect(options.length, greaterThanOrEqualTo(2));
-    expect(options.map((option) => option.via).toSet(), hasLength(options.length));
+    expect(
+        options.map((option) => option.via).toSet(), hasLength(options.length));
     for (var i = 0; i < options.length; i++) {
       for (var j = 0; j < options.length; j++) {
         if (i == j) continue;
@@ -125,5 +126,4 @@ void main() {
       }
     }
   });
-
 }

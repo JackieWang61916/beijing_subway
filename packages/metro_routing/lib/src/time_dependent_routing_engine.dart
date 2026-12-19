@@ -17,6 +17,8 @@ class ScheduledRideConnection {
     this.dateGroup,
     this.direction,
     this.sourceId,
+    this.accessible,
+    this.crowdLevel,
     this.routingEligible = false,
   });
 
@@ -30,6 +32,8 @@ class ScheduledRideConnection {
   final String? dateGroup;
   final String? direction;
   final String? sourceId;
+  final bool? accessible;
+  final int? crowdLevel;
 
   /// Must be true only after source rights and timetable quality are reviewed.
   final bool routingEligible;
@@ -67,6 +71,7 @@ class ScheduledTransferEdge {
     this.toDirection,
     this.windows = const [],
     this.sourceId,
+    this.accessible,
     this.routingEligible = false,
   }) : assert(walkSeconds > 0);
 
@@ -78,6 +83,7 @@ class ScheduledTransferEdge {
   final String? toDirection;
   final List<TransferAvailabilityWindow> windows;
   final String? sourceId;
+  final bool? accessible;
 
   /// Must be true only after the transfer path and operating rules are reviewed.
   final bool routingEligible;
@@ -137,6 +143,8 @@ class TimeDependentRouteStep {
     this.lineId,
     this.tripId,
     this.sourceId,
+    this.accessible,
+    this.crowdLevel,
   });
 
   final TimeDependentStepType type;
@@ -150,6 +158,8 @@ class TimeDependentRouteStep {
   final String? lineId;
   final String? tripId;
   final String? sourceId;
+  final bool? accessible;
+  final int? crowdLevel;
 }
 
 class TimeDependentRoute {
@@ -225,6 +235,8 @@ class TimeDependentRoutingEngine {
     required String toNodeId,
     required DateTime departureAt,
     required String dateGroup,
+    bool accessibleOnly = false,
+    int? maxCrowdLevel,
   }) {
     if (fromNodeId.isEmpty || toNodeId.isEmpty || dateGroup.isEmpty) {
       throw ArgumentError('起终点和日期组不能为空');
@@ -297,6 +309,11 @@ class TimeDependentRoutingEngine {
             ride.direction != current.state.requiredDirection) {
           continue;
         }
+        if (accessibleOnly && ride.accessible != true) continue;
+        if (maxCrowdLevel != null &&
+            (ride.crowdLevel == null || ride.crowdLevel! > maxCrowdLevel)) {
+          continue;
+        }
 
         final stayingOnTrain =
             current.state.tripId != null && current.state.tripId == ride.tripId;
@@ -330,6 +347,8 @@ class TimeDependentRoutingEngine {
               lineId: ride.lineId,
               tripId: ride.tripId,
               sourceId: ride.sourceId,
+              accessible: ride.accessible,
+              crowdLevel: ride.crowdLevel,
             ),
             dwellSeconds: dwell,
           ),
@@ -346,6 +365,7 @@ class TimeDependentRoutingEngine {
             current.state.direction != transfer.fromDirection) {
           continue;
         }
+        if (accessibleOnly && transfer.accessible != true) continue;
         final entryAt = transfer.nextEntryAt(current.arrivalAt, dateGroup);
         if (entryAt == null) continue;
         final transferWait = entryAt.difference(current.arrivalAt).inSeconds;
@@ -371,6 +391,7 @@ class TimeDependentRoutingEngine {
               waitSeconds: transferWait,
               movementSeconds: transfer.walkSeconds,
               sourceId: transfer.sourceId,
+              accessible: transfer.accessible,
             ),
           ),
           arrivals: arrivals,

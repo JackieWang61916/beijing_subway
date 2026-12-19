@@ -13,6 +13,8 @@ ScheduledRideConnection _ride(
   int arrivalHour,
   int arrivalMinute, {
   String dateGroup = '工作日',
+  bool? accessible,
+  int? crowdLevel,
 }) =>
     ScheduledRideConnection(
       id: id,
@@ -24,6 +26,8 @@ ScheduledRideConnection _ride(
       arrivalAt: _at(arrivalHour, arrivalMinute),
       dateGroup: dateGroup,
       sourceId: 'test:$id',
+      accessible: accessible,
+      crowdLevel: crowdLevel,
       routingEligible: true,
     );
 
@@ -52,6 +56,36 @@ void main() {
     expect(route.waitSeconds, 6 * 60);
     expect(route.rideSeconds, 9 * 60);
     expect(route.dwellSeconds, 0);
+  });
+
+  test('accessible and crowd constraints filter scheduled rides', () {
+    final engine = TimeDependentRoutingEngine(
+      rides: [
+        _ride('direct', 'crowded', 'A', 'B', 8, 0, 8, 10,
+            accessible: false, crowdLevel: 90),
+        _ride('ac', 'accessible', 'A', 'C', 8, 0, 8, 6,
+            accessible: true, crowdLevel: 10),
+        _ride('cb', 'accessible', 'C', 'B', 8, 7, 8, 13,
+            accessible: true, crowdLevel: 10),
+      ],
+      transfers: const [],
+    );
+    final accessible = engine.findEarliestArrival(
+      fromNodeId: 'A',
+      toNodeId: 'B',
+      departureAt: _at(8, 0),
+      dateGroup: '工作日',
+      accessibleOnly: true,
+    )!;
+    expect(accessible.steps.map((step) => step.edgeId), ['ac', 'cb']);
+    final uncrowded = engine.findEarliestArrival(
+      fromNodeId: 'A',
+      toNodeId: 'B',
+      departureAt: _at(8, 0),
+      dateGroup: '工作日',
+      maxCrowdLevel: 20,
+    )!;
+    expect(uncrowded.steps.map((step) => step.edgeId), ['ac', 'cb']);
   });
 
   test('same-trip continuation counts dwell but not platform wait', () {
