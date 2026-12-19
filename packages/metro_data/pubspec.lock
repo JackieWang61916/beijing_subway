@@ -176,6 +176,13 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
+  metro_routing:
+    dependency: "direct dev"
+    description:
+      path: "../metro_routing"
+      relative: true
+    source: path
+    version: "0.1.0"
   mime:
     dependency: transitive
     description:

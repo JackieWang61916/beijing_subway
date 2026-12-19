@@ -10,4 +10,6 @@ dependencies:
     path: ../metro_domain
   sqlite3: ^2.7.3
 dev_dependencies:
+  metro_routing:
+    path: ../metro_routing
   test: ^1.25.0
