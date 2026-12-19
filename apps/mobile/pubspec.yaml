@@ -10,7 +10,6 @@ dependencies:
   flutter:
     sdk: flutter
   crypto: ^3.0.6
-  file_selector: ^1.0.3
   material_ui: ^1.1.0
   metro_data:
     path: ../../packages/metro_data

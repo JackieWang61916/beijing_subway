@@ -610,10 +610,14 @@ class _DataPackageScreenState extends State<_DataPackageScreen> {
   }
 
   Future<void> _importExternalPackage() async {
-    final selected = await getDirectoryPath(confirmButtonText: '导入数据包');
-    if (selected == null || selected.isEmpty) return;
     setState(() => _externalStatus = '正在校验并安装…');
     try {
+      final selected = await const MethodChannel('metromind/package_import')
+          .invokeMethod<String>('pickPackageDirectory');
+      if (selected == null || selected.isEmpty) {
+        if (mounted) setState(() => _externalStatus = null);
+        return;
+      }
       final installed = await const ReleaseInstaller().install(
         incomingDirectory: Directory(selected),
         activeDirectory: await _activePackageDirectory(),

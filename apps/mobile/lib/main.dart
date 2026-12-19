@@ -5,7 +5,6 @@ import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
 import 'package:crypto/crypto.dart';
-import 'package:file_selector/file_selector.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:metro_data/metro_data.dart';
 import 'package:metro_routing/metro_routing.dart';

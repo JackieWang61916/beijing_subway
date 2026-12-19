@@ -27,14 +27,23 @@ class SqliteCandidateNetworkAdapter {
       final stations = db.select('SELECT id, name FROM stations ORDER BY id');
       final segments = db.select(
           'SELECT id, line_id, from_station, to_station, bidirectional, accessible FROM segments ORDER BY id');
-      final transfers = db.select(
-          'SELECT station_id, from_line, to_line, transfer_type, accessible FROM transfers ORDER BY station_id, from_line, to_line');
+      final transferColumns = db
+          .select("PRAGMA table_info(transfers)")
+          .map((row) => row['name'] as String)
+          .toSet();
+      final transferSql = transferColumns.contains('from_node_id') &&
+              transferColumns.contains('to_node_id')
+          ? 'SELECT station_id, from_line, to_line, transfer_type, accessible, from_node_id, to_node_id FROM transfers ORDER BY station_id, from_line, to_line'
+          : 'SELECT station_id, from_line, to_line, transfer_type, accessible FROM transfers ORDER BY station_id, from_line, to_line';
+      final transfers = db.select(transferSql);
       final stationNames = {
         for (final row in stations) row['id'] as String: row['name'] as String,
       };
       final nodes = <String, Map<String, dynamic>>{};
       void node(String stationId, String lineId) {
-        final id = '$stationId@$lineId';
+        final id = stationId.contains('@') || stationId.startsWith('$lineId:')
+            ? stationId
+            : '$stationId@$lineId';
         nodes[id] ??= {
           'id': id,
           'lineId': lineId,
@@ -50,11 +59,14 @@ class SqliteCandidateNetworkAdapter {
         final to = row['to_station'] as String;
         node(from, line);
         node(to, line);
-        rideEdges
-            .add({'from': '$from@$line', 'to': '$to@$line', 'kind': 'ride'});
+        final fromNode = from.contains('@') || from.startsWith('$line:')
+            ? from
+            : '$from@$line';
+        final toNode =
+            to.contains('@') || to.startsWith('$line:') ? to : '$to@$line';
+        rideEdges.add({'from': fromNode, 'to': toNode, 'kind': 'ride'});
         if ((row['bidirectional'] as int) != 0) {
-          rideEdges
-              .add({'from': '$to@$line', 'to': '$from@$line', 'kind': 'ride'});
+          rideEdges.add({'from': toNode, 'to': fromNode, 'kind': 'ride'});
         }
       }
       final transferEdges = <Map<String, dynamic>>[];
@@ -62,11 +74,20 @@ class SqliteCandidateNetworkAdapter {
         final station = row['station_id'] as String;
         final fromLine = row['from_line'] as String;
         final toLine = row['to_line'] as String;
-        node(station, fromLine);
-        node(station, toLine);
+        final fromRaw = row['from_node_id'] as String? ?? station;
+        final toRaw = row['to_node_id'] as String? ?? station;
+        final fromNode =
+            fromRaw.contains('@') || fromRaw.startsWith('$fromLine:')
+                ? fromRaw
+                : '$fromRaw@$fromLine';
+        final toNode = toRaw.contains('@') || toRaw.startsWith('$toLine:')
+            ? toRaw
+            : '$toRaw@$toLine';
+        node(fromRaw, fromLine);
+        node(toRaw, toLine);
         transferEdges.add({
-          'from': '$station@$fromLine',
-          'to': '$station@$toLine',
+          'from': fromNode,
+          'to': toNode,
           'kind': 'transfer',
           'transferType': row['transfer_type'] as String,
           'availableForTopologyQuery': true,

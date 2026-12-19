@@ -4,6 +4,10 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+dependencies {
+    implementation("androidx.documentfile:documentfile:1.0.1")
+}
+
 android {
     namespace = "app.metromind.metromind_mobile"
     compileSdk = flutter.compileSdkVersion
