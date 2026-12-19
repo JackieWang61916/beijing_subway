@@ -174,10 +174,18 @@ class MistNote extends StatelessWidget {
 /// Shows the availability of optional live data without fabricating a feed.
 /// The offline route engine remains usable in every state.
 class RealtimeStatusCard extends StatelessWidget {
-  const RealtimeStatusCard({super.key, this.snapshot, this.now});
+  const RealtimeStatusCard({
+    super.key,
+    this.snapshot,
+    this.now,
+    this.refreshing = false,
+    this.onRefresh,
+  });
 
   final RealtimeSnapshot? snapshot;
   final DateTime? now;
+  final bool refreshing;
+  final VoidCallback? onRefresh;
 
   @override
   Widget build(BuildContext context) {
@@ -190,6 +198,20 @@ class RealtimeStatusCard extends StatelessWidget {
       RealtimeDataStatus.stale => '数据已过期 · ${snapshot!.sourceId}',
       RealtimeDataStatus.unavailable => '暂未连接数据源',
     };
+    final arrivalText = status == RealtimeDataStatus.unavailable
+        ? statusText
+        : status == RealtimeDataStatus.stale
+        ? statusText
+        : snapshot!.arrivals.isEmpty
+        ? '官方源未提供到站数据'
+        : '$statusText · ${snapshot!.arrivals.length} 条';
+    final alertText = status == RealtimeDataStatus.unavailable
+        ? statusText
+        : status == RealtimeDataStatus.stale
+        ? statusText
+        : snapshot!.alerts.isEmpty
+        ? '已连接 · 当前无公告'
+        : '$statusText · ${snapshot!.alerts.length} 条';
     final statusColor = switch (status) {
       RealtimeDataStatus.fresh => originColor,
       RealtimeDataStatus.stale => const Color(0xffb16a00),
@@ -202,26 +224,63 @@ class RealtimeStatusCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              '实时运营',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+            Row(
+              children: [
+                const Expanded(
+                  child: Text(
+                    '实时运营',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+                  ),
+                ),
+                if (onRefresh != null)
+                  IconButton(
+                    tooltip: '刷新实时运营数据',
+                    onPressed: refreshing ? null : onRefresh,
+                    icon: refreshing
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.refresh_rounded),
+                  ),
+              ],
             ),
             const SizedBox(height: 12),
             _RealtimeStatusRow(
               icon: Icons.train_outlined,
               title: '实时到站',
-              detail: statusText,
+              detail: arrivalText,
               color: statusColor,
             ),
             const SizedBox(height: 10),
             _RealtimeStatusRow(
               icon: Icons.campaign_outlined,
               title: '实时运营公告',
-              detail: statusText,
+              detail: alertText,
               color: statusColor,
             ),
+            if (snapshot != null && snapshot!.alerts.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              for (final alert in snapshot!.alerts.take(3))
+                Padding(
+                  padding: const EdgeInsets.only(left: 34, bottom: 4),
+                  child: Text(
+                    '• ${alert.title} · ${alert.description}',
+                    style: const TextStyle(
+                      color: transitMuted,
+                      fontSize: 12,
+                      height: 1.35,
+                    ),
+                  ),
+                ),
+            ],
             const SizedBox(height: 12),
-            const MistNote('当前没有接入在线运营数据源，路线仍使用已校验的本地离线数据。'),
+            MistNote(
+              status == RealtimeDataStatus.stale
+                  ? '在线请求失败，当前显示缓存快照。路线仍使用已校验的本地离线数据。'
+                  : '实时信息只用于运营提示，不改变离线路线结果。没有到站数据时不会用静态时刻表冒充实时到站。',
+            ),
           ],
         ),
       ),

@@ -1,10 +1,15 @@
 part of 'main.dart';
 
 class _NetworkHome extends StatefulWidget {
-  const _NetworkHome({required this.assets, required this.onPackageChanged});
+  const _NetworkHome({
+    required this.assets,
+    required this.onPackageChanged,
+    this.realtimeEnabled = true,
+  });
 
   final _NetworkAssets assets;
   final VoidCallback onPackageChanged;
+  final bool realtimeEnabled;
 
   @override
   State<_NetworkHome> createState() => _NetworkHomeState();
@@ -189,6 +194,7 @@ class _NetworkHomeState extends State<_NetworkHome> {
                 builder: (_) => _DataPackageScreen(
                   assets: widget.assets,
                   onPackageChanged: widget.onPackageChanged,
+                  realtimeEnabled: widget.realtimeEnabled,
                 ),
               ),
             ),
@@ -588,9 +594,11 @@ class _DataPackageScreen extends StatefulWidget {
   const _DataPackageScreen({
     required this.assets,
     required this.onPackageChanged,
+    required this.realtimeEnabled,
   });
   final _NetworkAssets assets;
   final VoidCallback onPackageChanged;
+  final bool realtimeEnabled;
 
   @override
   State<_DataPackageScreen> createState() => _DataPackageScreenState();
@@ -599,10 +607,39 @@ class _DataPackageScreen extends StatefulWidget {
 class _DataPackageScreenState extends State<_DataPackageScreen> {
   String? _verification;
   String? _externalStatus;
+  String? _realtimeError;
   ReleaseManifest? _externalManifest;
+  RealtimeSnapshot? _realtimeSnapshot;
+  bool _refreshingRealtime = false;
   bool _checking = false;
 
+  @override
+  void initState() {
+    super.initState();
+    if (widget.realtimeEnabled) _refreshRealtime();
+  }
+
   Map<String, dynamic> get manifest => widget.assets.packageManifest;
+
+  Future<void> _refreshRealtime() async {
+    if (!widget.realtimeEnabled) return;
+    setState(() {
+      _refreshingRealtime = true;
+      _realtimeError = null;
+    });
+    try {
+      final documents = await getApplicationDocumentsDirectory();
+      final repository = OfficialRealtimeRepository(
+        cacheFile: File('${documents.path}/metromind_realtime_snapshot.json'),
+      );
+      final snapshot = await repository.getSnapshot(now: DateTime.now());
+      if (mounted) setState(() => _realtimeSnapshot = snapshot);
+    } catch (error) {
+      if (mounted) setState(() => _realtimeError = '实时数据刷新失败：$error');
+    } finally {
+      if (mounted) setState(() => _refreshingRealtime = false);
+    }
+  }
 
   Future<Directory> _activePackageDirectory() async {
     final documents = await getApplicationDocumentsDirectory();
@@ -726,7 +763,18 @@ class _DataPackageScreenState extends State<_DataPackageScreen> {
             ),
           ),
           const SizedBox(height: 12),
-          const RealtimeStatusCard(),
+          RealtimeStatusCard(
+            snapshot: _realtimeSnapshot,
+            refreshing: _refreshingRealtime,
+            onRefresh: widget.realtimeEnabled ? _refreshRealtime : null,
+          ),
+          if (_realtimeError != null) ...[
+            const SizedBox(height: 8),
+            Text(
+              _realtimeError!,
+              style: const TextStyle(color: Color(0xffa33428), fontSize: 12),
+            ),
+          ],
           const SizedBox(height: 12),
           Card(
             child: Padding(

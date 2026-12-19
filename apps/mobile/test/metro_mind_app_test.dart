@@ -118,7 +118,7 @@ void main() {
       expect(find.text('实时到站'), findsOneWidget);
       expect(find.text('实时运营公告'), findsOneWidget);
       expect(find.text('暂未连接数据源'), findsNWidgets(2));
-      expect(find.textContaining('路线仍使用已校验的本地离线数据'), findsOneWidget);
+      expect(find.textContaining('不会用静态时刻表冒充实时到站'), findsOneWidget);
       await tester.drag(find.byType(Scrollable).last, const Offset(0, -700));
       await tester.pumpAndSettle();
       await tester.tap(find.text('校验内置数据包'));

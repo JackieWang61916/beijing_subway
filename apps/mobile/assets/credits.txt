@@ -35,6 +35,14 @@ data/sources/beijing_route_reconciliation_2026-12-08.json
 data/sources/network_timetable_review_queue.jsonl
 creativelog/2026-12-19-p0-network-accuracy-audit.md
 
+实时运营来源登记
+data/sources/official_realtime_sources.md
+北京地铁官方动态状态接口：https://map.bjsubway.com/getrealdatas
+北京地铁运营信息主页：https://www.bjsubway.com/
+京港地铁延误告知：https://www.mtr.bj.cn/service/operation/
+
+实时到站说明：目前未取得公开逐站倒计时接口授权，不会用静态时刻表冒充实时到站。应用会显示在线、过期、缓存回退和未连接状态。
+
 以下为该项目随附的许可声明。第三方原始资料的权利归各自权利人所有。
 
 MIT License
