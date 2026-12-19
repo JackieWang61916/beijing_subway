@@ -2,6 +2,7 @@ import json
 from pathlib import Path
 
 import pytest
+from collections import Counter
 
 from tools.data_pipeline.network_timetable import compile_timetable
 
@@ -17,6 +18,12 @@ def test_all_stations_and_directions(data):
     assert data["routingEligible"] is data["productionPromotionAllowed"] is False
     assert len(data["walks"]) == 217
     assert len(ids) == 540
+    assert Counter(x["reason"] for x in data["withheldDetails"]) == Counter({
+        "unequal_station_counts": 4,
+        "non_increasing_time": 18,
+    })
+    assert all(p["lineId"] in {node.split(":", 1)[0] for node in ids}
+               for p in data["patterns"])
     for day in range(1, 8):
         rides = set()
         for p in data["patterns"]:
@@ -31,6 +38,11 @@ def test_all_stations_and_directions(data):
 
 def test_matching_columns_and_no_invented_walk(data):
     assert sum(w["seconds"] is None for w in data["walks"]) == 4
+    assert Counter(w["status"] for w in data["walks"]) == Counter({
+        "source_estimate": 157,
+        "reverse_estimate": 56,
+        "unknown_assumption": 4,
+    })
     for p in data["patterns"]:
         assert p["runs"]
         for run in p["runs"]:

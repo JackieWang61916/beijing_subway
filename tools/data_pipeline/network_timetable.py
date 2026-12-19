@@ -36,7 +36,14 @@ def _walks(graph):
                                 sourceRowId=row["sourceRowId"])
             else:
                 estimate = dict(fromNode=a, toNode=b, basis="unknown", seconds=None, sourceRowId=None)
-        yield {**estimate, "kind": edge["transferType"]}
+        yield {
+            **estimate,
+            "kind": edge["transferType"],
+            "status": "unknown_assumption" if estimate["seconds"] is None else (
+                "reverse_estimate" if estimate["basis"] == "github_spec_reverse"
+                else "source_estimate"
+            ),
+        }
 
 
 def _loop_links(chains, order, rules):
@@ -58,7 +65,7 @@ def _loop_links(chains, order, rules):
     return links
 
 
-def _patterns(payload, events, node, rides, audit):
+def _patterns(payload, line_id, events, node, rides, audit, audit_details):
     grouped = defaultdict(list)
     for event in events.values():
         grouped[event.direction, event.date_group].append(event)
@@ -77,6 +84,8 @@ def _patterns(payload, events, node, rides, audit):
                           train_routes={direction: dict(rules, reversed=False, end_circle=False)})
         chains, issues = reconstruct_chains(source, rows)
         audit.update(i["reason"] for i in issues)
+        audit_details.extend({"lineId": line_id, "direction": direction,
+                              "dateGroup": day, **issue} for issue in issues)
         links = _loop_links(chains, order, rules) if payload.get("loop") else {}
         groups = defaultdict(list)
         for chain in chains:
@@ -95,7 +104,8 @@ def _patterns(payload, events, node, rides, audit):
             runs.sort(key=lambda row: row[2])
             if any(any(x > y for x, y in zip(a[2:], b[2:])) for a, b in zip(runs, runs[1:])):
                 raise ValueError("班序不一致，不能按同一交路二分查找")
-            yield dict(direction=direction, dateGroup=day, weekdays=payload["date_groups"][day]["weekday"],
+            yield dict(lineId=line_id, direction=direction, dateGroup=day,
+                       weekdays=payload["date_groups"][day]["weekday"],
                        nodes=list(ids), passing=list(passing), boardLimit=limit, runs=runs)
 
 
@@ -125,7 +135,7 @@ def compile_timetable():
     graph = json.loads(GRAPH.read_bytes())
     names = {(n["lineId"], n["name"]): n["id"] for n in graph["nodes"] if n["canBoardInCandidate"]}
     rides = set(_passenger_edges(graph))
-    patterns, audit = [], Counter()
+    patterns, audit, audit_details = [], Counter(), []
     with closing(sqlite3.connect(DB.resolve().as_uri() + "?mode=ro", uri=True)) as db, \
             closing(sqlite3.connect(V6_INDEX.resolve().as_uri() + "?mode=ro", uri=True)) as index:
         roster = json.loads(db.execute("SELECT value_json FROM dataset_metadata WHERE key='roster'").fetchone()[0])
@@ -137,12 +147,14 @@ def compile_timetable():
                     for official, source in _station_keys(payload, overrides.get(line, {})).items()
                     if (line, official) in names}
             events, _ = load_service_day(index, line, payload)
-            patterns.extend(_patterns(payload, events, node, rides, audit))
+            patterns.extend(_patterns(payload, line, events, node, rides, audit,
+                                      audit_details))
     return dict(schema="metromind.network_timetable.v11", routingEligible=False,
                 productionPromotionAllowed=False, physicalTripIdentity="not_proven",
                 timeBasis="station_departure_minutes", evidenceLevel="candidate",
                 sourceId="beijing_v6_service_day_replay", asOf=graph["asOf"],
                 licenseStatus="local_research_pending_review", withheld=dict(audit),
+                withheldDetails=audit_details,
                 inputSha256={p.name: _sha256(p) for p in (GRAPH, DB, V6_INDEX)},
                 patterns=patterns, walks=list(_walks(graph)))
 

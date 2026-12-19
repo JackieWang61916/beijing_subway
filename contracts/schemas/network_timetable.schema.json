@@ -66,6 +66,20 @@
         "minimum": 0
       }
     },
+    "withheldDetails": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["lineId", "direction", "dateGroup", "reason"],
+        "properties": {
+          "lineId": {"type": "string", "minLength": 1},
+          "direction": {"type": "string", "minLength": 1},
+          "dateGroup": {"type": "string", "minLength": 1},
+          "reason": {"type": "string", "minLength": 1}
+        },
+        "additionalProperties": true
+      }
+    },
     "patterns": {
       "type": "array",
       "minItems": 1,
@@ -107,6 +121,7 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
+        "lineId",
         "direction",
         "dateGroup",
         "weekdays",
@@ -116,6 +131,7 @@
         "runs"
       ],
       "properties": {
+        "lineId": {"type": "string", "minLength": 1},
         "direction": {
           "type": "string",
           "minLength": 1
@@ -170,6 +186,7 @@
       "required": [
         "kind",
         "basis",
+        "status",
         "seconds",
         "sourceRowId",
         "fromNode",
@@ -189,6 +206,9 @@
             "github_candidate",
             "unknown"
           ]
+        },
+        "status": {
+          "enum": ["source_estimate", "reverse_estimate", "unknown_assumption"]
         },
         "seconds": {
           "type": [
