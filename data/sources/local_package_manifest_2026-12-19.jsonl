@@ -1,0 +1,3 @@
+{"path": "apps/mobile/assets/network_timetable.json", "sha256": "c617b3d2a4ce7ca05c58e252bff542349f0e7570746fea1ae13023ae81f0e81b", "bytes": 2411283, "status": "local_asset_not_committed", "auditStatus": "p0_scope_reviewed_2026-12-19"}
+{"path": "apps/mobile/assets/beijing_route_candidate.json", "sha256": "d08eeaa3dc8e59c4686e66740b7b6e9157eced68962586d2068e68ed1ffbdd4f", "bytes": 1303504, "status": "local_asset_not_committed", "auditStatus": null}
+{"path": "apps/mobile/assets/official_operator_map.json", "sha256": "85996d0a9587430e24efac22c6a53c56bec9a3e225c2944f652377ea7379b452", "bytes": 694784, "status": "local_asset_not_committed", "auditStatus": null}

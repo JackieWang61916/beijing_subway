@@ -14,3 +14,4 @@
 | official_yizhuang_access_20261012 | 网页 | `https://jtw.beijing.gov.cn/xxgk/dtxx/202610/t20261012_4898280.html` | unverified | 荣昌东街地面接驳与过街设施 |
 | official_line1_segment_operation_202611 | 网页 | `https://www.beijing.gov.cn/fuwu/bmfw/sy/jrts/202611/t20261114_4945882.html` | unverified | 1号线特定施工时段分段运营边界 |
 | official_line1_station_closure_202612 | 网页 | `https://www.beijing.gov.cn/fuwu/bmfw/sy/jrts/202612/t20261208_4976250.html` | unverified | 1号线八通线当月运营公告，未用于修改时刻 |
+| local_package_manifest_2026_12_19 | 文件 | `135a5090b6b53b7351767c4e5b1fac8c3be5d0f748b0b5ce0199ee1b83e396e8` | project_generated | 本地全网数据包哈希和审计状态 |
