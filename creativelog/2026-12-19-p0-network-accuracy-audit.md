@@ -38,10 +38,11 @@
 ## 验证命令
 
 ```powershell
+python -X utf8 tools/data_pipeline/network_timetable_audit.py --output $env:TEMP/network_timetable_audit.json
 python -X utf8 -m pytest -q
 cd packages/metro_routing
 dart analyze
 dart test
 ```
 
-全网时刻表契约由 `contracts/schemas/network_timetable.schema.json` 校验。候选包仍是研究数据，不是生产时刻表或真实车次证明。
+`network_timetable_audit.py` 是当前全网审计入口，输出每条线路、方向、日期组的候选首末发车范围、链数量和暂扣状态，并检查事件 ID 复用与周一至周日的有向站点覆盖。全网审计结果为 `structurally_valid_withheld_evidence`。全网时刻表契约由 `contracts/schemas/network_timetable.schema.json` 校验。候选包仍是研究数据，不是生产时刻表或真实车次证明。

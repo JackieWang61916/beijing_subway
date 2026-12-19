@@ -1,0 +1,38 @@
+import json
+from pathlib import Path
+
+from tools.data_pipeline.network_timetable_audit import audit_documents
+
+
+def test_full_network_audit_has_no_structural_errors():
+    root = Path(__file__).resolve().parents[1]
+    result = audit_documents(
+        json.loads((root / "apps/mobile/assets/beijing_route_candidate.json").read_bytes()),
+        json.loads((root / "apps/mobile/assets/network_timetable.json").read_bytes()),
+    )
+    assert result["candidateStatus"] == "structurally_valid_withheld_evidence"
+    assert result["network"]["lineCount"] == 28
+    assert result["network"]["candidateBoardingNodes"] == 540
+    assert result["timetable"]["patternCount"] == 335
+    assert result["timetable"]["runCount"] == 19375
+    assert result["eventIntegrity"]["duplicateFirstEventIds"] == {}
+    assert result["eventIntegrity"]["duplicateLoopContinuationIds"] == {}
+    assert result["transferEvidence"]["statusCounts"] == {
+        "source_estimate": 157,
+        "reverse_estimate": 56,
+        "unknown_assumption": 4,
+    }
+    assert all(not row["missingOutgoingNodes"] and not row["missingIncomingNodes"]
+               for row in result["dayCoverage"].values())
+
+
+def test_audit_rejects_a_non_monotonic_pattern():
+    root = Path(__file__).resolve().parents[1]
+    network = json.loads((root / "apps/mobile/assets/beijing_route_candidate.json").read_bytes())
+    timetable = json.loads((root / "apps/mobile/assets/network_timetable.json").read_bytes())
+    timetable["patterns"][0]["runs"][0][3] = timetable["patterns"][0]["runs"][0][2]
+    result = audit_documents(network, timetable)
+    assert result["candidateStatus"] == "structural_errors"
+    assert any(item["reason"] == "non_increasing_clock"
+               for item in result["structuralErrors"])
+
