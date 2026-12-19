@@ -590,9 +590,53 @@ class _DataPackageScreen extends StatefulWidget {
 
 class _DataPackageScreenState extends State<_DataPackageScreen> {
   String? _verification;
+  String? _externalStatus;
+  ReleaseManifest? _externalManifest;
   bool _checking = false;
 
   Map<String, dynamic> get manifest => widget.assets.packageManifest;
+
+  Future<Directory> _activePackageDirectory() async {
+    final documents = await getApplicationDocumentsDirectory();
+    return Directory('${documents.path}/metromind_active_package');
+  }
+
+  Future<void> _importExternalPackage() async {
+    final selected = await getDirectoryPath(confirmButtonText: '导入数据包');
+    if (selected == null || selected.isEmpty) return;
+    setState(() => _externalStatus = '正在校验并安装…');
+    try {
+      final installed = await const ReleaseInstaller().install(
+        incomingDirectory: Directory(selected),
+        activeDirectory: await _activePackageDirectory(),
+      );
+      if (mounted) {
+        setState(() {
+          _externalManifest = installed.manifest;
+          _externalStatus = '外部数据包已安装并校验通过';
+        });
+      }
+    } catch (error) {
+      if (mounted) setState(() => _externalStatus = '导入失败：$error');
+    }
+  }
+
+  Future<void> _rollbackExternalPackage() async {
+    setState(() => _externalStatus = '正在回滚…');
+    try {
+      final restored = await const ReleaseInstaller().rollback(
+        activeDirectory: await _activePackageDirectory(),
+      );
+      if (mounted) {
+        setState(() {
+          _externalManifest = restored.manifest;
+          _externalStatus = '已回滚到 ${restored.manifest.version}';
+        });
+      }
+    } catch (error) {
+      if (mounted) setState(() => _externalStatus = '回滚失败：$error');
+    }
+  }
 
   Future<void> _verifyBuiltInPackage() async {
     setState(() {
@@ -627,26 +671,6 @@ class _DataPackageScreenState extends State<_DataPackageScreen> {
     } finally {
       if (mounted) setState(() => _checking = false);
     }
-  }
-
-  void _showRollbackStatus() {
-    showDialog<void>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('回滚数据包'),
-        content: Text(
-          manifest['rollbackAvailable'] == true
-              ? '检测到可回滚版本。当前客户端仍需接入外部数据包目录后才能执行切换。'
-              : '当前安装包只包含一个内置版本，暂时没有可回滚的数据包。',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('知道了'),
-          ),
-        ],
-      ),
-    );
   }
 
   @override
@@ -740,13 +764,40 @@ class _DataPackageScreenState extends State<_DataPackageScreen> {
                     style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
                   ),
                   const SizedBox(height: 8),
-                  const Text('校验失败时应保留上一份可用数据。当前构建只内置一个版本。'),
-                  const SizedBox(height: 12),
-                  OutlinedButton.icon(
-                    onPressed: _showRollbackStatus,
-                    icon: const Icon(Icons.restore_rounded),
-                    label: const Text('检查可回滚版本'),
+                  const Text(
+                    '外部数据包会先校验 manifest、文件大小和 SHA-256，再安装到应用文档目录。当前内置 JSON 路由仍使用构建时资产。',
                   ),
+                  const SizedBox(height: 12),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      FilledButton.icon(
+                        onPressed: _importExternalPackage,
+                        icon: const Icon(Icons.folder_open_rounded),
+                        label: const Text('从目录导入'),
+                      ),
+                      OutlinedButton.icon(
+                        onPressed: _rollbackExternalPackage,
+                        icon: const Icon(Icons.restore_rounded),
+                        label: const Text('回滚上一版本'),
+                      ),
+                    ],
+                  ),
+                  if (_externalManifest != null) ...[
+                    const SizedBox(height: 10),
+                    _DataPackageRow('外部活动版本', _externalManifest!.version),
+                  ],
+                  if (_externalStatus != null) ...[
+                    const SizedBox(height: 10),
+                    Text(
+                      _externalStatus!,
+                      style: const TextStyle(
+                        color: transitInk,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),

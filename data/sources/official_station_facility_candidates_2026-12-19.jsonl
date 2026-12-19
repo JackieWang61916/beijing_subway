@@ -1,0 +1,175 @@
+{
+  "schema": "metromind.official_station_facility_candidates.v1",
+  "sourceFile": "official_station_facility_seed.csv",
+  "sourceSha256": "27355ee1f1ef78dedfb3c08ab9860e1d8f73a53f666b5cfc7f3d58d74f8ac127",
+  "recordCount": 15,
+  "records": [
+    {
+      "detail": "站台开往四惠东方向车头",
+      "type": "toilet",
+      "stationName": "复兴门",
+      "lineName": "1号线",
+      "verificationStatus": "official_page_reviewed",
+      "sourceUrl": "https://www.bjsubway.com/station/xltcx/line1/2013-08-19/14.html",
+      "sourceUpdatedAt": "2026-03",
+      "kind": "facility",
+      "sourceRowIndex": 2
+    },
+    {
+      "detail": "C口、上行车头",
+      "type": "assistance_device",
+      "stationName": "复兴门",
+      "lineName": "1号线",
+      "verificationStatus": "official_page_reviewed",
+      "sourceUrl": "https://www.bjsubway.com/station/xltcx/line1/2013-08-19/14.html",
+      "sourceUpdatedAt": "2026-03",
+      "kind": "facility",
+      "sourceRowIndex": 3
+    },
+    {
+      "detail": "C口",
+      "type": "platform_lift",
+      "stationName": "复兴门",
+      "lineName": "1号线",
+      "verificationStatus": "official_page_reviewed",
+      "sourceUrl": "https://www.bjsubway.com/station/xltcx/line1/2013-08-19/14.html",
+      "sourceUpdatedAt": "2026-03",
+      "kind": "facility",
+      "sourceRowIndex": 4
+    },
+    {
+      "detail": "C口",
+      "type": "ramp",
+      "stationName": "复兴门",
+      "lineName": "1号线",
+      "verificationStatus": "official_page_reviewed",
+      "sourceUrl": "https://www.bjsubway.com/station/xltcx/line1/2013-08-19/14.html",
+      "sourceUpdatedAt": "2026-03",
+      "kind": "facility",
+      "sourceRowIndex": 5
+    },
+    {
+      "detail": "有",
+      "type": "tactile_paving",
+      "stationName": "复兴门",
+      "lineName": "1号线",
+      "verificationStatus": "official_page_reviewed",
+      "sourceUrl": "https://www.bjsubway.com/station/xltcx/line1/2013-08-19/14.html",
+      "sourceUpdatedAt": "2026-03",
+      "kind": "facility",
+      "sourceRowIndex": 6
+    },
+    {
+      "detail": "站台开往苹果园方向车尾",
+      "type": "accessible_toilet",
+      "stationName": "复兴门",
+      "lineName": "1号线",
+      "verificationStatus": "official_page_reviewed",
+      "sourceUrl": "https://www.bjsubway.com/station/xltcx/line1/2013-08-19/14.html",
+      "sourceUpdatedAt": "2026-03",
+      "kind": "facility",
+      "sourceRowIndex": 7
+    },
+    {
+      "detail": "B口、C口（页面未提供完整周边目的地清单）",
+      "type": "service_location",
+      "stationName": "复兴门",
+      "lineName": "1号线",
+      "verificationStatus": "official_page_partial",
+      "sourceUrl": "https://www.bjsubway.com/station/xltcx/line1/2013-08-19/14.html",
+      "sourceUpdatedAt": "2026-03",
+      "kind": "exit",
+      "sourceRowIndex": 8
+    },
+    {
+      "detail": "站台开往长椿街方向车头",
+      "type": "toilet",
+      "stationName": "复兴门",
+      "lineName": "2号线",
+      "verificationStatus": "official_page_reviewed",
+      "sourceUrl": "https://www.bjsubway.com/station/xltcx/line2/2013-08-26/275.html",
+      "sourceUpdatedAt": "2024-12",
+      "kind": "facility",
+      "sourceRowIndex": 9
+    },
+    {
+      "detail": "A口、D口",
+      "type": "ticket_machine",
+      "stationName": "复兴门",
+      "lineName": "2号线",
+      "verificationStatus": "official_page_reviewed",
+      "sourceUrl": "https://www.bjsubway.com/station/xltcx/line2/2013-08-26/275.html",
+      "sourceUpdatedAt": "2024-12",
+      "kind": "facility",
+      "sourceRowIndex": 10
+    },
+    {
+      "detail": "1号线站厅",
+      "type": "police",
+      "stationName": "复兴门",
+      "lineName": "2号线",
+      "verificationStatus": "official_page_reviewed",
+      "sourceUrl": "https://www.bjsubway.com/station/xltcx/line2/2013-08-26/275.html",
+      "sourceUpdatedAt": "2024-12",
+      "kind": "facility",
+      "sourceRowIndex": 11
+    },
+    {
+      "detail": "A、C口",
+      "type": "platform_lift",
+      "stationName": "复兴门",
+      "lineName": "2号线",
+      "verificationStatus": "official_page_reviewed",
+      "sourceUrl": "https://www.bjsubway.com/station/xltcx/line2/2013-08-26/275.html",
+      "sourceUpdatedAt": "2024-12",
+      "kind": "facility",
+      "sourceRowIndex": 12
+    },
+    {
+      "detail": "A口",
+      "type": "ramp",
+      "stationName": "复兴门",
+      "lineName": "2号线",
+      "verificationStatus": "official_page_reviewed",
+      "sourceUrl": "https://www.bjsubway.com/station/xltcx/line2/2013-08-26/275.html",
+      "sourceUpdatedAt": "2024-12",
+      "kind": "facility",
+      "sourceRowIndex": 13
+    },
+    {
+      "detail": "有",
+      "type": "tactile_paving",
+      "stationName": "复兴门",
+      "lineName": "2号线",
+      "verificationStatus": "official_page_reviewed",
+      "sourceUrl": "https://www.bjsubway.com/station/xltcx/line2/2013-08-26/275.html",
+      "sourceUpdatedAt": "2024-12",
+      "kind": "facility",
+      "sourceRowIndex": 14
+    },
+    {
+      "detail": "站台开往长椿街方向车头",
+      "type": "accessible_toilet",
+      "stationName": "复兴门",
+      "lineName": "2号线",
+      "verificationStatus": "official_page_reviewed",
+      "sourceUrl": "https://www.bjsubway.com/station/xltcx/line2/2013-08-26/275.html",
+      "sourceUpdatedAt": "2024-12",
+      "kind": "facility",
+      "sourceRowIndex": 15
+    },
+    {
+      "detail": "A口、D口（页面未提供完整周边目的地清单）",
+      "type": "service_location",
+      "stationName": "复兴门",
+      "lineName": "2号线",
+      "verificationStatus": "official_page_partial",
+      "sourceUrl": "https://www.bjsubway.com/station/xltcx/line2/2013-08-26/275.html",
+      "sourceUpdatedAt": "2024-12",
+      "kind": "exit",
+      "sourceRowIndex": 16
+    }
+  ],
+  "routingEligible": false,
+  "productionPromotionAllowed": false
+}

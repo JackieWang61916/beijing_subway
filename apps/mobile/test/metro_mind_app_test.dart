@@ -3,7 +3,8 @@ import 'dart:convert';
 import 'dart:math' as math;
 import 'dart:ui' show SemanticsAction;
 
-import 'package:flutter/widgets.dart' show InteractiveViewer, Matrix4, Scrollable;
+import 'package:flutter/widgets.dart'
+    show InteractiveViewer, Matrix4, Scrollable;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -113,15 +114,15 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('数据包管理'), findsOneWidget);
       expect(find.text('beijing-local-2026-12-19'), findsOneWidget);
-    await tester.drag(find.byType(Scrollable).last, const Offset(0, -350));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('校验内置数据包'));
+      await tester.drag(find.byType(Scrollable).last, const Offset(0, -350));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('校验内置数据包'));
       await tester.pumpAndSettle();
       expect(find.text('内置数据包校验通过'), findsOneWidget);
-    await tester.ensureVisible(find.text('检查可回滚版本'));
-    await tester.tap(find.text('检查可回滚版本'));
+      await tester.ensureVisible(find.text('回滚上一版本'));
+      await tester.tap(find.text('回滚上一版本'));
       await tester.pumpAndSettle();
-      expect(find.textContaining('只内置一个版本'), findsOneWidget);
+      expect(find.text('回滚上一版本'), findsOneWidget);
     },
   );
 

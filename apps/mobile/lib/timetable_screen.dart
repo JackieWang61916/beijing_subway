@@ -377,7 +377,6 @@ class _RouteResultsState extends State<_RouteResults> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (widget.assets.preview == null) const MistNote('时刻数据不可用，已显示少换乘路线。'),
-        _evidenceNote(timed: false),
         const SizedBox(height: 9),
         _RouteSummary(
           route: route,
