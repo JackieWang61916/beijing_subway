@@ -51,7 +51,7 @@ html.__ab-standalone .screen:has(#metro){height:844px!important;flex:none}
 .mm-root .mm-note{display:flex;align-items:flex-start;gap:6px;color:var(--mm-muted);font-size:12px;line-height:1.6}
 .mm-note>.icon.info{width:15px;height:15px;margin-top:2px;flex:none}
 .mm-root .mm-notice{font-size:12px;color:#a33428;padding:6px 0 9px}
-.mm-badge{display:inline-flex;align-items:center;justify-content:center;min-height:22px;border-radius:6px;padding:2px 7px;font:720 12px/1.35 var(--mm-font);background:var(--lc);color:var(--mm-line-text);text-shadow:0 1px 1px rgb(13 23 36 / var(--mm-halo,.2)),0 0 2px rgb(13 23 36 / var(--mm-halo,.2));white-space:nowrap;letter-spacing:0}
+.mm-badge{display:inline-flex;align-items:center;justify-content:center;min-height:28px;box-sizing:border-box;border-radius:10px;padding:6px;font:760 13px/1.2 var(--mm-font);background:var(--lc);color:var(--mm-line-text);text-shadow:0 1px 1px rgb(13 23 36 / var(--mm-halo,.2)),0 0 2px rgb(13 23 36 / var(--mm-halo,.2));white-space:nowrap;letter-spacing:0}
 .mm-foot{display:flex;flex:none;padding:10px 19px 29px;background:#e8eef6}
 .mm-pair{display:flex;gap:12px;flex:none}
 .mm-pair>button{min-height:52px;border-radius:28px;flex:1;font-size:16px;font-weight:750}
@@ -129,7 +129,7 @@ html.__ab-standalone .screen:has(#metro){height:844px!important;flex:none}
 .mm-platform .station-ring.hub{width:16px;height:16px;top:calc(50% - 8px);left:0;border-color:#172635;box-shadow:0 0 0 2px white}
 .mm-platform strong{font-size:16px;font-weight:650;flex:1;overflow-wrap:anywhere}
 .mm-platform>span{display:flex;gap:3px;max-width:113px;flex-wrap:wrap;justify-content:flex-end}
-.mm-platform .mm-badge{font-size:11px;padding:2px 5px;min-height:20px;border-radius:5px}
+.mm-platform .mm-badge{font-size:13px;padding:6px;min-height:28px;border-radius:10px}
 .mm-platform .icon.next,.mm-search-result .icon.next{width:15px;color:#77869d;stroke-width:1.7}
 .mm-search-hits{padding:18px 20px 32px}
 .mm-search-hits>p{font-size:13px;color:var(--mm-muted)}
@@ -262,7 +262,7 @@ html.__ab-standalone .screen:has(#metro){height:844px!important;flex:none}
 .mm-arrive:before{border-width:3px;left:-25px;width:13px;height:13px}
 .mm-arrive time{font-size:13px;color:var(--mm-muted);font-weight:550}
 .mm-leg-label{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:9px 0 0;font-size:13px;font-weight:550}
-.mm-leg-label .mm-badge{font-size:12px;min-height:23px}
+.mm-leg-label .mm-badge{font-size:13px;min-height:28px;padding:6px;border-radius:10px}
 .mm-leg-label small{margin-left:auto;font-size:12px;color:var(--mm-muted);font-weight:500}
 .mm-leg>p{font-size:12px;font-weight:500;color:var(--mm-muted);margin-top:5px}
 .mm-root .mm-via{font-size:13px;min-height:36px;font-weight:550;color:#465467;gap:5px}
