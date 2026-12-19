@@ -6,9 +6,13 @@ from tools.data_pipeline.network_timetable_audit import audit_documents
 
 def test_full_network_audit_has_no_structural_errors():
     root = Path(__file__).resolve().parents[1]
+    network_path = root / "apps/mobile/assets/beijing_route_candidate.json"
+    timetable_path = root / "apps/mobile/assets/network_timetable.json"
+    if not network_path.is_file() or not timetable_path.is_file():
+        pytest.skip("Local full-network assets are not part of the public repository")
     result = audit_documents(
-        json.loads((root / "apps/mobile/assets/beijing_route_candidate.json").read_bytes()),
-        json.loads((root / "apps/mobile/assets/network_timetable.json").read_bytes()),
+        json.loads(network_path.read_bytes()),
+        json.loads(timetable_path.read_bytes()),
     )
     assert result["candidateStatus"] == "structurally_valid_withheld_evidence"
     assert result["network"]["lineCount"] == 28
@@ -28,8 +32,12 @@ def test_full_network_audit_has_no_structural_errors():
 
 def test_audit_rejects_a_non_monotonic_pattern():
     root = Path(__file__).resolve().parents[1]
-    network = json.loads((root / "apps/mobile/assets/beijing_route_candidate.json").read_bytes())
-    timetable = json.loads((root / "apps/mobile/assets/network_timetable.json").read_bytes())
+    network_path = root / "apps/mobile/assets/beijing_route_candidate.json"
+    timetable_path = root / "apps/mobile/assets/network_timetable.json"
+    if not network_path.is_file() or not timetable_path.is_file():
+        pytest.skip("Local full-network assets are not part of the public repository")
+    network = json.loads(network_path.read_bytes())
+    timetable = json.loads(timetable_path.read_bytes())
     timetable["patterns"][0]["runs"][0][3] = timetable["patterns"][0]["runs"][0][2]
     result = audit_documents(network, timetable)
     assert result["candidateStatus"] == "structural_errors"
