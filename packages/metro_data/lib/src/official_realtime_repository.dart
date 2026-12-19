@@ -50,7 +50,7 @@ class OfficialRealtimeRepository implements MetroRealtimeRepository {
           announcementText == null &&
           operatorStatusText == null &&
           arrivalText == null) {
-        return _readCache();
+        return await _readCache();
       }
       final snapshot = RealtimeSnapshot(
         fetchedAt: fetchedAt,
