@@ -59,7 +59,8 @@ def audit_documents(network: dict[str, Any], timetable: dict[str, Any],
                 event_ids[run[0]] += 1
                 if run[1]: loop_ids[run[1]] += 1
     statuses = Counter(w.get("status") for w in timetable.get("walks", []))
-    unknown = [{k: w.get(k) for k in ("fromNode", "toNode", "kind", "basis")}
+    unknown = [{k: w.get(k) for k in ("fromNode", "toNode", "kind", "basis",
+                                      "topologyStatus", "directionStatus")}
                for w in timetable.get("walks", []) if w.get("status") == "unknown_assumption"]
     duplicate_events = {str(k): v for k, v in event_ids.items() if v > 1}
     duplicate_loops = {str(k): v for k, v in loop_ids.items() if v > 1}
@@ -95,6 +96,8 @@ def audit_documents(network: dict[str, Any], timetable: dict[str, Any],
             "eventCount": sum(r["runCount"] * r["boardLimit"] for r in ranges),
             "withheld": timetable.get("withheld", {}), "withheldDetails": timetable.get("withheldDetails", [])},
         "transferEvidence": {"statusCounts": dict(statuses), "unknownAssumptionCount": len(unknown),
+                             "officialTopologyCount": sum(w.get("topologyStatus") == "official_confirmed"
+                                                           for w in timetable.get("walks", [])),
                              "unknownAssumptions": unknown},
         "eventIntegrity": {"duplicateFirstEventIds": duplicate_events,
                            "duplicateLoopContinuationIds": duplicate_loops},

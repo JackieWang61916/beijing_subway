@@ -51,6 +51,9 @@ def test_matching_columns_and_no_invented_walk(data):
         "reverse_estimate": 56,
         "unknown_assumption": 4,
     })
+    unknown = [w for w in data["walks"] if w["status"] == "unknown_assumption"]
+    assert all(w["topologyStatus"] == "official_confirmed" for w in unknown)
+    assert all(w["directionStatus"] == "official_confirmed" for w in unknown)
     for p in data["patterns"]:
         assert p["runs"]
         for run in p["runs"]:

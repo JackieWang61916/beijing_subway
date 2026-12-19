@@ -28,6 +28,10 @@ def test_full_network_audit_has_no_structural_errors():
         "reverse_estimate": 56,
         "unknown_assumption": 4,
     }
+    assert result["transferEvidence"]["officialTopologyCount"] == 6
+    assert all(row["topologyStatus"] == "official_confirmed"
+               and row["directionStatus"] == "official_confirmed"
+               for row in result["transferEvidence"]["unknownAssumptions"])
     assert all(not row["missingOutgoingNodes"] and not row["missingIncomingNodes"]
                for row in result["dayCoverage"].values())
 

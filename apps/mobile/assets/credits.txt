@@ -18,6 +18,23 @@ https://data.beijing.gov.cn/
 Beijing-Subway-Tools
 https://github.com/Mick235711/Beijing-Subway-Tools/tree/629ce448f5b749e6d7e318af3cb57ec705a4402e
 
+本轮 P0 复核引用的公开页面
+1号线复兴门站首末车页面
+https://www.bjsubway.com/station/xltcx/line1/2013-08-19/14.html
+京港地铁 1 号线时刻表入口
+https://www.mtr.bj.cn/service/line/timetable/line-1.html
+北京市交通委员会：燕房线、S1线、西郊线开通试运营
+https://jtw.beijing.gov.cn/xxgk/xwfbh/201912/t20191209_1007565.html
+北京市交通委员会：亦庄新城有轨电车 T1 线
+https://jtw.beijing.gov.cn/xxgk/dtxx/202005/t20200508_1892343.html
+北京市重大项目建设指挥部办公室：三条轨道交通新线开通
+https://zdb.beijing.gov.cn/zdxmjs/gdjtjs/202503/t20250328_4048602.html
+
+当前来源登记、页面日期和复核结论见仓库中的
+data/sources/beijing_route_reconciliation_2026-12-08.json
+data/sources/network_timetable_review_queue.jsonl
+creativelog/2026-12-19-p0-network-accuracy-audit.md
+
 以下为该项目随附的许可声明。第三方原始资料的权利归各自权利人所有。
 
 MIT License

@@ -193,6 +193,8 @@
         "kind",
         "basis",
         "status",
+        "topologyStatus",
+        "directionStatus",
         "evidenceSourceTypes",
         "sourceRowIds",
         "conditionalEvidenceCount",
@@ -218,6 +220,12 @@
         },
         "status": {
           "enum": ["source_estimate", "reverse_estimate", "unknown_assumption"]
+        },
+        "topologyStatus": {
+          "enum": ["official_confirmed", "candidate"]
+        },
+        "directionStatus": {
+          "enum": ["official_confirmed", "candidate"]
         },
         "evidenceSourceTypes": {
           "type": "array",

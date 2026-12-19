@@ -37,9 +37,13 @@ def _walks(graph):
             else:
                 estimate = dict(fromNode=a, toNode=b, basis="unknown", seconds=None, sourceRowId=None)
         evidence = edge.get("evidence", [])
+        topology_confirmed = any(item.get("sourceType") == "official_transfer_link"
+                                 for item in evidence)
         yield {
             **estimate,
             "kind": edge["transferType"],
+            "topologyStatus": "official_confirmed" if topology_confirmed else "candidate",
+            "directionStatus": "official_confirmed" if topology_confirmed else "candidate",
             "evidenceSourceTypes": sorted({item.get("sourceType") for item in evidence}),
             "sourceRowIds": sorted({item["sourceRowId"] for item in evidence
                                     if item.get("sourceRowId") is not None}),

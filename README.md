@@ -44,6 +44,7 @@
 | 拖动面板或切换方案 | 下拉腾出地图空间，上拉浏览最多三条方案。点卡片同步高亮路线。 |
 | 点「路线详情」 | 按时间轴查看候车、乘车和步行，点站数展开途经站与通过不停站。 |
 | 点右上角的时间 | 预览日期、时间、步行假设或换乘预留变化后的方案，点「应用设置」重新比较。 |
+| 点首页书签或站点详情书签 | 在本机保存常用站点，恢复为起点或终点。最近查询会自动保存在“收藏与历史”中。 |
 
 > **出行提示**　时间比较使用站点表列发车分钟和候选班次链，无法保证实际到站时间或一定能赶上换乘。缺少步行资料的方案会标注“含假设”，默认每次按 5 分钟试算，可修改。短交路、节假日及临时运营变动请以运营方公告为准。
 
@@ -128,4 +129,4 @@ node design/preview/check.mjs
 
 [全网可达性检查](creativelog/2026-12-17-v11-network-timetable.md)在四种运行图下分别以 07:45 为起点，覆盖 769,128 个有向站点组与日期组组合。这项检查验证了指定条件下的连通性，不能证明任意时刻的实际换乘可行性。实时到站、全网票价与无障碍通行仍待核验。
 
-更多资料见[开发记录](creativelog/)、[站点与地图交互](creativelog/2026-12-17-v12-station-map.md)和[项目协作规则](AGENTS.md)。界面与交通应用参考项目包括 [beijing-subway-map](https://github.com/next-beijing-prism/beijing-subway-map) 和 [Trufi Core](https://github.com/trufi-association/trufi-core)。
+更多资料见[开发记录](creativelog/)、[P0 全网时刻与换乘审计](creativelog/2026-12-19-p0-network-accuracy-audit.md)、[站点与地图交互](creativelog/2026-12-17-v12-station-map.md)和[项目协作规则](AGENTS.md)。界面与交通应用参考项目包括 [beijing-subway-map](https://github.com/next-beijing-prism/beijing-subway-map) 和 [Trufi Core](https://github.com/trufi-association/trufi-core)。

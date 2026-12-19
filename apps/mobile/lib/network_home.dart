@@ -19,6 +19,18 @@ class _NetworkHomeState extends State<_NetworkHome> {
       _origin != null && _destination != null && _origin != _destination;
   String? _status;
   bool _expanded = false;
+  _LocalUserData? _userData;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadUserData();
+  }
+
+  Future<void> _loadUserData() async {
+    final data = await _LocalUserData.load();
+    if (mounted) setState(() => _userData = data);
+  }
 
   Future<void> _chooseStation({required bool origin}) async {
     final station = await Navigator.push<CandidateStationGroup>(
@@ -44,8 +56,18 @@ class _NetworkHomeState extends State<_NetworkHome> {
       useSafeArea: true,
       showDragHandle: false,
       backgroundColor: Colors.transparent,
-      builder: (_) =>
-          _StationDetails(assets: widget.assets, pick: pick, initialDay: day),
+      builder: (_) => _StationDetails(
+        assets: widget.assets,
+        pick: pick,
+        initialDay: day,
+        isFavorite: (group) => _userData?.isFavorite(group) ?? false,
+        onToggleFavorite: (group) async {
+          final data = _userData;
+          if (data == null) return;
+          await data.toggleFavorite(group);
+          if (mounted) setState(() {});
+        },
+      ),
     );
     if (!mounted || result == null) return;
     _setStation(result.station, result.origin);
@@ -61,6 +83,65 @@ class _NetworkHomeState extends State<_NetworkHome> {
       }
       _updateSelection();
     });
+    if (_ready) _recordRecentRoute();
+  }
+
+  Future<void> _recordRecentRoute() async {
+    final data = _userData;
+    final origin = _origin;
+    final destination = _destination;
+    if (data == null || origin == null || destination == null) return;
+    await data.addRecentRoute(origin, destination);
+    if (mounted) setState(() {});
+  }
+
+  CandidateStationGroup? _resolveStation(List<String> ids) {
+    final wanted = ids.toSet();
+    for (final groups in widget.assets.stationGroups.values) {
+      for (final group in groups) {
+        if (group.stationIds.toSet().containsAll(wanted) &&
+            wanted.containsAll(group.stationIds)) {
+          return group;
+        }
+      }
+    }
+    return null;
+  }
+
+  Future<void> _showProfile() async {
+    final data = _userData;
+    if (data == null) return;
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: false,
+      backgroundColor: Colors.transparent,
+      builder: (_) => _ProfileSheet(
+        assets: widget.assets,
+        data: data,
+        onUseStation: (group, origin) {
+          Navigator.of(context).pop();
+          _setStation(group, origin);
+        },
+        onUseRoute: (route) {
+          final origin = _resolveStation(route.originIds);
+          final destination = _resolveStation(route.destinationIds);
+          if (origin == null || destination == null) return;
+          Navigator.of(context).pop();
+          setState(() {
+            _origin = origin;
+            _destination = destination;
+            _updateSelection();
+          });
+        },
+        onClearHistory: () async {
+          await data.clearHistory();
+          if (mounted) setState(() {});
+        },
+      ),
+    );
+    if (mounted) setState(() {});
   }
 
   void _swapStations() {
@@ -209,6 +290,19 @@ class _NetworkHomeState extends State<_NetworkHome> {
                             Icon(Icons.info_outline_rounded, size: 17),
                           ],
                         ),
+                      ),
+                    ),
+                    Tooltip(
+                      message: '收藏与历史',
+                      child: IconButton(
+                        onPressed: _showProfile,
+                        icon: Icon(
+                          Icons.bookmark_outline_rounded,
+                          color: transitMuted,
+                          size: 19,
+                        ),
+                        padding: const EdgeInsets.symmetric(horizontal: 7),
+                        constraints: const BoxConstraints(minWidth: 38),
                       ),
                     ),
                   ],
@@ -474,6 +568,182 @@ class _DataCredits extends StatelessWidget {
           );
         },
       ),
+    ),
+  );
+}
+
+class _ProfileSheet extends StatelessWidget {
+  const _ProfileSheet({
+    required this.assets,
+    required this.data,
+    required this.onUseStation,
+    required this.onUseRoute,
+    required this.onClearHistory,
+  });
+
+  final _NetworkAssets assets;
+  final _LocalUserData data;
+  final void Function(CandidateStationGroup group, bool origin) onUseStation;
+  final void Function(_LocalRouteHistory route) onUseRoute;
+  final Future<void> Function() onClearHistory;
+
+  CandidateStationGroup? _group(String key) {
+    final ids = key.split('|').toSet();
+    for (final groups in assets.stationGroups.values) {
+      for (final group in groups) {
+        if (group.stationIds.toSet().length == ids.length &&
+            group.stationIds.toSet().containsAll(ids)) {
+          return group;
+        }
+      }
+    }
+    return null;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final inset = math.max(24.0, MediaQuery.paddingOf(context).bottom);
+    return Material(
+      color: mistPaper,
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+      clipBehavior: Clip.antiAlias,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(18, 0, 18, inset),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxHeight: 620),
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const SheetGrip(),
+                Row(
+                  children: [
+                    const Expanded(
+                      child: Text(
+                        '收藏与历史',
+                        style: TextStyle(
+                          color: transitInk,
+                          fontSize: 23,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                    Text(
+                      '仅保存在本机',
+                      style: const TextStyle(color: transitMuted, fontSize: 12),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                const Text(
+                  '收藏站点',
+                  style: TextStyle(
+                    color: transitInk,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 16,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                if (data.favoriteStationKeys.isEmpty)
+                  const _ProfileEmpty(text: '在站点详情里点书签，可快速保存常用站点。')
+                else
+                  for (final key in data.favoriteStationKeys)
+                    if (_group(key) != null)
+                      Card(
+                        margin: const EdgeInsets.only(bottom: 8),
+                        child: ListTile(
+                          leading: const Icon(
+                            Icons.bookmark_rounded,
+                            color: mistBlue,
+                          ),
+                          title: Text(_group(key)!.name),
+                          subtitle: Text(assets.lineNamesFor(_group(key)!)),
+                          trailing: Wrap(
+                            spacing: 2,
+                            children: [
+                              IconButton(
+                                tooltip: '设为起点',
+                                onPressed: () =>
+                                    onUseStation(_group(key)!, true),
+                                icon: const Icon(
+                                  Icons.radio_button_checked_rounded,
+                                ),
+                              ),
+                              IconButton(
+                                tooltip: '设为终点',
+                                onPressed: () =>
+                                    onUseStation(_group(key)!, false),
+                                icon: const Icon(Icons.location_on_outlined),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    const Expanded(
+                      child: Text(
+                        '最近路线',
+                        style: TextStyle(
+                          color: transitInk,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 16,
+                        ),
+                      ),
+                    ),
+                    if (data.recentRoutes.isNotEmpty)
+                      TextButton(
+                        onPressed: onClearHistory,
+                        child: const Text('清空'),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                if (data.recentRoutes.isEmpty)
+                  const _ProfileEmpty(text: '完成一次路线查询后，会自动出现在这里。')
+                else
+                  for (final route in data.recentRoutes)
+                    Card(
+                      margin: const EdgeInsets.only(bottom: 8),
+                      child: ListTile(
+                        onTap: () => onUseRoute(route),
+                        leading: const Icon(
+                          Icons.history_rounded,
+                          color: transitMuted,
+                        ),
+                        title: Text(
+                          '${route.originName} → ${route.destinationName}',
+                        ),
+                        subtitle: const Text('点击恢复起点和终点'),
+                        trailing: const Icon(Icons.chevron_right_rounded),
+                      ),
+                    ),
+                const SizedBox(height: 4),
+                const MistNote('收藏和历史使用稳定站点 ID 保存，清除应用数据后会一并移除。'),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ProfileEmpty extends StatelessWidget {
+  const _ProfileEmpty({required this.text});
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(14),
+    decoration: BoxDecoration(
+      color: mistSoft,
+      borderRadius: BorderRadius.circular(16),
+    ),
+    child: Text(
+      text,
+      style: const TextStyle(color: transitMuted, fontSize: 13),
     ),
   );
 }

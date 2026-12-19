@@ -10,6 +10,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart'
     show MaterialApp, Text, CustomPaint, RRect, Colors, Navigator, TimeOfDay;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:metromind_mobile/main.dart';
 import 'package:metromind_mobile/results_sheet.dart';
 import 'package:metromind_mobile/metro_map.dart';
@@ -484,6 +485,23 @@ void main() {
     expect(find.text('昌平线'), findsWidgets);
     expect(find.text('10号线'), findsWidgets);
     expect(find.textContaining('27 站'), findsWidgets);
+  });
+  testWidgets('profile keeps local station favorites and recent routes', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    await _openApp(tester);
+    await _tapMapStation(tester, '六道口');
+    expect(find.byTooltip('收藏站点'), findsOneWidget);
+    await tester.tap(find.byTooltip('收藏站点'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('关闭站点详情'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('收藏与历史'));
+    await tester.pumpAndSettle();
+    expect(find.text('收藏与历史'), findsOneWidget);
+    expect(find.text('六道口'), findsOneWidget);
+    expect(find.byTooltip('设为起点'), findsOneWidget);
   });
   testWidgets('closed map station cannot become an endpoint', (tester) async {
     await _openApp(tester);

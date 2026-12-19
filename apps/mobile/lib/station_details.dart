@@ -7,10 +7,14 @@ class _StationDetails extends StatefulWidget {
     required this.assets,
     required this.pick,
     required this.initialDay,
+    this.isFavorite,
+    this.onToggleFavorite,
   });
   final _NetworkAssets assets;
   final MetroMapSelection pick;
   final int initialDay;
+  final bool Function(CandidateStationGroup group)? isFavorite;
+  final Future<void> Function(CandidateStationGroup group)? onToggleFavorite;
   @override
   State<_StationDetails> createState() => _StationDetailsState();
 }
@@ -23,6 +27,8 @@ class _StationDetailsState extends State<_StationDetails> {
   late CandidateStationGroup? selected = groups
       .where((g) => g.lineIds.contains(widget.pick.lineId))
       .firstOrNull;
+  late bool favorite =
+      selected != null && (widget.isFavorite?.call(selected!) ?? false);
 
   @override
   Widget build(BuildContext context) {
@@ -57,6 +63,23 @@ class _StationDetailsState extends State<_StationDetails> {
                   ),
                 ),
                 const SizedBox(width: 10),
+                if (active != null)
+                  IconButton(
+                    tooltip: favorite ? '取消收藏' : '收藏站点',
+                    onPressed: widget.onToggleFavorite == null
+                        ? null
+                        : () async {
+                            setState(() => favorite = !favorite);
+                            await widget.onToggleFavorite!(active);
+                          },
+                    icon: Icon(
+                      favorite
+                          ? Icons.bookmark_rounded
+                          : Icons.bookmark_outline_rounded,
+                      color: favorite ? mistBlue : transitMuted,
+                    ),
+                  ),
+                const SizedBox(width: 2),
                 Text(
                   lines.isEmpty ? '线路示意站点' : '途经 ${lines.length} 条线路',
                   style: const TextStyle(color: transitMuted, fontSize: 13),
@@ -105,7 +128,11 @@ class _StationDetailsState extends State<_StationDetails> {
                             for (final g in groups)
                               ChoiceChip(
                                 selected: g == active,
-                                onSelected: (_) => setState(() => selected = g),
+                                onSelected: (_) => setState(() {
+                                  selected = g;
+                                  favorite =
+                                      widget.isFavorite?.call(g) ?? false;
+                                }),
                                 label: Wrap(
                                   spacing: 4,
                                   children: [
