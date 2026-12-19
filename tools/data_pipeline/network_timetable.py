@@ -36,9 +36,14 @@ def _walks(graph):
                                 sourceRowId=row["sourceRowId"])
             else:
                 estimate = dict(fromNode=a, toNode=b, basis="unknown", seconds=None, sourceRowId=None)
+        evidence = edge.get("evidence", [])
         yield {
             **estimate,
             "kind": edge["transferType"],
+            "evidenceSourceTypes": sorted({item.get("sourceType") for item in evidence}),
+            "sourceRowIds": sorted({item["sourceRowId"] for item in evidence
+                                    if item.get("sourceRowId") is not None}),
+            "conditionalEvidenceCount": sum(bool(item.get("hasConditions")) for item in evidence),
             "status": "unknown_assumption" if estimate["seconds"] is None else (
                 "reverse_estimate" if estimate["basis"] == "github_spec_reverse"
                 else "source_estimate"
@@ -106,6 +111,7 @@ def _patterns(payload, line_id, events, node, rides, audit, audit_details):
                 raise ValueError("班序不一致，不能按同一交路二分查找")
             yield dict(lineId=line_id, direction=direction, dateGroup=day,
                        weekdays=payload["date_groups"][day]["weekday"],
+                       routeNames=list(_),
                        nodes=list(ids), passing=list(passing), boardLimit=limit, runs=runs)
 
 

@@ -24,6 +24,12 @@ def test_all_stations_and_directions(data):
     })
     assert all(p["lineId"] in {node.split(":", 1)[0] for node in ids}
                for p in data["patterns"])
+    deadhead = {"复兴门始发空车", "四惠东出库车", "四惠出库车"}
+    withheld_names = {
+        name for detail in data["withheldDetails"]
+        for name in detail.get("routeNames", [])
+    }
+    assert deadhead.issubset(withheld_names)
     for day in range(1, 8):
         rides = set()
         for p in data["patterns"]:
