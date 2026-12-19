@@ -1,7 +1,7 @@
 part of 'main.dart';
 
 class _NetworkAssets {
-  _NetworkAssets(this.network, this.mapJson, this.preview)
+  _NetworkAssets(this.network, this.mapJson, this.preview, this.packageManifest)
     : lineNames = {for (final line in network.lines) line.id: line.name},
       mapLineIds = {
         for (final line in network.lines)
@@ -59,12 +59,21 @@ class _NetworkAssets {
     } catch (error) {
       debugPrint('时刻表对比暂不可用 $error');
     }
-    return _NetworkAssets(network, mapJson, preview);
+    Map<String, dynamic> packageManifest = const {};
+    try {
+      packageManifest = jsonDecode(
+        await bundle.loadString('assets/data_package_manifest.json'),
+      ) as Map<String, dynamic>;
+    } catch (error) {
+      debugPrint('数据包清单暂不可用 $error');
+    }
+    return _NetworkAssets(network, mapJson, preview, packageManifest);
   }
 
   final CandidateMetroNetwork network;
   final String mapJson;
   final NetworkTimetable? preview;
+  final Map<String, dynamic> packageManifest;
   final Map<String, String> lineNames;
   final Map<String, String> mapLineIds;
   final stationsByLine = <String, List<CandidateStationGroup>>{};

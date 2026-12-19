@@ -224,7 +224,8 @@ class NetworkTimetable {
   // line requires a later departure. Staying aboard is one downstream scan.
   Map<String, _Label> _search(CandidateStationGroup origin, int day, int minute,
       int margin, int unknown,
-      {Set<String>? targets, (String, String)? blocked}) {
+      {Set<String>? targets,
+      Set<(String, String)> blocked = const <(String, String)>{}}) {
     if (day < 1 ||
         day > 7 ||
         minute < 0 ||
@@ -258,7 +259,7 @@ class NetworkTimetable {
         // A transfer is a platform-to-platform estimate, not a pedestrian
         // network. Never combine two of them to invent a shortcut.
         if (x.walk != null) break;
-        if (blocked == (x.id, walk.to)) continue;
+        if (blocked.contains((x.id, walk.to))) continue;
         // No interchange buffer is required after the final walk.
         final elapsed = (walk.seconds ?? unknown) +
             (targets?.contains(walk.to) == true ? 0 : margin);
@@ -340,10 +341,17 @@ class NetworkTimetable {
 
   List<TimetableOption> compare(CandidateStationGroup origin,
       CandidateStationGroup destination, int weekday, int minute,
-      {int bufferSeconds = 0, int unknownWalkSeconds = 300}) {
+      {int bufferSeconds = 0,
+      int unknownWalkSeconds = 300,
+      int maxRoutes = 3,
+      bool paretoOnly = false}) {
+    // Generate K route deviations by blocking each transfer edge from every
+    // accepted route, then retain only non-dominated time/transfer/walk
+    // profiles. This keeps the interface small while exposing Pareto options.
+    if (maxRoutes < 1) throw ArgumentError.value(maxRoutes, 'maxRoutes');
     final targets = destination.stationIds.toSet();
     if (origin.stationIds.any(targets.contains)) return [];
-    TimetableOption? plan([(String, String)? blocked]) {
+    TimetableOption? plan(Set<(String, String)> blocked) {
       final found = _search(
           origin, weekday, minute, bufferSeconds, unknownWalkSeconds,
           targets: targets, blocked: blocked);
@@ -354,19 +362,49 @@ class NetworkTimetable {
       return null;
     }
 
-    final first = plan();
+    final first = plan(const <(String, String)>{});
     if (first == null) return [];
-    final options = [first];
-    // A small set of alternatives, not a claim to enumerate every possible path.
+    final options = <TimetableOption>[first];
+    final candidates = <TimetableOption>[];
     final seen = {first.via};
-    for (final s in first.steps.where((s) => s.isWalk)) {
-      final other = plan((s.nodeIds.first, s.nodeIds.last));
-      if (other != null && seen.add(other.via)) options.add(other);
+    void addDeviations(TimetableOption route) {
+      for (final step in route.steps.where((s) => s.isWalk)) {
+        final other = plan({(step.nodeIds.first, step.nodeIds.last)});
+        if (other != null && seen.add(other.via)) candidates.add(other);
+      }
     }
-    options.sort((a, b) {
+
+    addDeviations(first);
+    while (options.length < maxRoutes && candidates.isNotEmpty) {
+      candidates.sort((a, b) {
+        final time = a.endSeconds.compareTo(b.endSeconds);
+        return time == 0 ? a.transfers.compareTo(b.transfers) : time;
+      });
+      final next = candidates.removeAt(0);
+      options.add(next);
+      addDeviations(next);
+    }
+
+    final pareto = (paretoOnly
+            ? options.where((candidate) {
+                return !options.any((other) {
+                  if (identical(candidate, other)) return false;
+                  final dominates =
+                      other.elapsedSeconds <= candidate.elapsedSeconds &&
+                          other.transfers <= candidate.transfers &&
+                          other.walkSeconds <= candidate.walkSeconds;
+                  return dominates &&
+                      (other.elapsedSeconds < candidate.elapsedSeconds ||
+                          other.transfers < candidate.transfers ||
+                          other.walkSeconds < candidate.walkSeconds);
+                });
+              })
+            : options)
+        .toList();
+    pareto.sort((a, b) {
       final time = a.endSeconds.compareTo(b.endSeconds);
       return time == 0 ? a.transfers.compareTo(b.transfers) : time;
     });
-    return options.take(3).toList();
+    return pareto.take(maxRoutes).toList();
   }
 }

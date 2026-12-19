@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'dart:math' as math;
 import 'dart:ui' show SemanticsAction;
 
-import 'package:flutter/widgets.dart' show InteractiveViewer, Matrix4;
+import 'package:flutter/widgets.dart' show InteractiveViewer, Matrix4, Scrollable;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -21,6 +21,7 @@ class _LocalFixtureBundle extends CachingAssetBundle {
       'assets/beijing_route_candidate.json',
       'assets/official_operator_map.json',
       'assets/network_timetable.json',
+      'assets/data_package_manifest.json',
     ])
       key: File(key).readAsStringSync(),
   };
@@ -99,6 +100,28 @@ void main() {
       await tester.tap(find.text('知道了'));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('home-planner')), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'data package screen verifies the built-in package and exposes rollback status',
+    (tester) async {
+      await _openApp(tester);
+      await tester.tap(find.byTooltip('数据说明'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('数据包管理'));
+      await tester.pumpAndSettle();
+      expect(find.text('数据包管理'), findsOneWidget);
+      expect(find.text('beijing-local-2026-12-19'), findsOneWidget);
+    await tester.drag(find.byType(Scrollable).last, const Offset(0, -350));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('校验内置数据包'));
+      await tester.pumpAndSettle();
+      expect(find.text('内置数据包校验通过'), findsOneWidget);
+    await tester.ensureVisible(find.text('检查可回滚版本'));
+    await tester.tap(find.text('检查可回滚版本'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('只内置一个版本'), findsOneWidget);
     },
   );
 

@@ -99,4 +99,31 @@ void main() {
           reason: 'day $day should respect last-train cutoff');
     }
   });
+  test('K-shortest comparison can return more than the default UI slice', () {
+    final options = planner.compare(
+      group('沙河'),
+      group('九龙山'),
+      1,
+      465,
+      maxRoutes: 5,
+      paretoOnly: true,
+    );
+    expect(options.length, greaterThanOrEqualTo(2));
+    expect(options.map((option) => option.via).toSet(), hasLength(options.length));
+    for (var i = 0; i < options.length; i++) {
+      for (var j = 0; j < options.length; j++) {
+        if (i == j) continue;
+        final a = options[i], b = options[j];
+        final aDominates = a.elapsedSeconds <= b.elapsedSeconds &&
+            a.transfers <= b.transfers &&
+            a.walkSeconds <= b.walkSeconds &&
+            (a.elapsedSeconds < b.elapsedSeconds ||
+                a.transfers < b.transfers ||
+                a.walkSeconds < b.walkSeconds);
+        expect(aDominates, isFalse,
+            reason: 'dominated option ${a.via} remained beside ${b.via}');
+      }
+    }
+  });
+
 }

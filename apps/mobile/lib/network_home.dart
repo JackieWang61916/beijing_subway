@@ -183,6 +183,14 @@ class _NetworkHomeState extends State<_NetworkHome> {
             child: const Text('数据来源与许可'),
           ),
           TextButton(
+            onPressed: () => Navigator.of(context).push<void>(
+              MaterialPageRoute(
+                builder: (_) => _DataPackageScreen(assets: widget.assets),
+              ),
+            ),
+            child: const Text('数据包管理'),
+          ),
+          TextButton(
             onPressed: () => Navigator.pop(context),
             child: const Text('知道了'),
           ),
@@ -568,6 +576,211 @@ class _DataCredits extends StatelessWidget {
           );
         },
       ),
+    ),
+  );
+}
+
+class _DataPackageScreen extends StatefulWidget {
+  const _DataPackageScreen({required this.assets});
+  final _NetworkAssets assets;
+
+  @override
+  State<_DataPackageScreen> createState() => _DataPackageScreenState();
+}
+
+class _DataPackageScreenState extends State<_DataPackageScreen> {
+  String? _verification;
+  bool _checking = false;
+
+  Map<String, dynamic> get manifest => widget.assets.packageManifest;
+
+  Future<void> _verifyBuiltInPackage() async {
+    setState(() {
+      _checking = true;
+      _verification = null;
+    });
+    try {
+      final files = manifest['files'];
+      if (files is! Map) throw const FormatException('清单缺少 files');
+      for (final entry in files.entries) {
+        final name = entry.key;
+        final metadata = entry.value;
+        if (name is! String || metadata is! Map) {
+          throw const FormatException('清单文件项无效');
+        }
+        final data = await rootBundle.load('assets/$name');
+        final bytes = data.buffer.asUint8List(
+          data.offsetInBytes,
+          data.lengthInBytes,
+        );
+        final digest = sha256.convert(bytes).toString();
+        if (digest != metadata['sha256']) {
+          throw FormatException('文件校验失败: $name');
+        }
+        if (bytes.length != metadata['sizeBytes']) {
+          throw FormatException('文件大小不匹配: $name');
+        }
+      }
+      if (mounted) setState(() => _verification = '内置数据包校验通过');
+    } catch (error) {
+      if (mounted) setState(() => _verification = '校验失败：$error');
+    } finally {
+      if (mounted) setState(() => _checking = false);
+    }
+  }
+
+  void _showRollbackStatus() {
+    showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('回滚数据包'),
+        content: Text(
+          manifest['rollbackAvailable'] == true
+              ? '检测到可回滚版本。当前客户端仍需接入外部数据包目录后才能执行切换。'
+              : '当前安装包只包含一个内置版本，暂时没有可回滚的数据包。',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('知道了'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final files = (manifest['files'] as Map?)?.cast<String, dynamic>() ?? {};
+    return Scaffold(
+      appBar: AppBar(title: const Text('数据包管理')),
+      body: ListView(
+        padding: const EdgeInsets.all(18),
+        children: [
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(17),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    '当前内置数据包',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+                  ),
+                  const SizedBox(height: 12),
+                  _DataPackageRow(
+                    '版本',
+                    '${manifest['packageVersion'] ?? '未知'}',
+                  ),
+                  _DataPackageRow(
+                    'Schema',
+                    '${manifest['schemaVersion'] ?? '未知'}',
+                  ),
+                  _DataPackageRow('审计状态', '${manifest['auditStatus'] ?? '未知'}'),
+                  _DataPackageRow(
+                    '生产资格',
+                    manifest['productionPromotionAllowed'] == true
+                        ? '允许'
+                        : '暂不允许',
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(17),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    '文件校验',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+                  ),
+                  const SizedBox(height: 8),
+                  for (final entry in files.entries)
+                    _DataPackageRow(
+                      entry.key,
+                      '${entry.value['sizeBytes']} bytes',
+                    ),
+                  const SizedBox(height: 12),
+                  MistAction(
+                    _checking ? '正在校验…' : '校验内置数据包',
+                    icon: Icons.verified_outlined,
+                    onPressed: () {
+                      if (!_checking) _verifyBuiltInPackage();
+                    },
+                  ),
+                  if (_verification != null) ...[
+                    const SizedBox(height: 10),
+                    Text(
+                      _verification!,
+                      style: TextStyle(
+                        color: _verification == '内置数据包校验通过'
+                            ? const Color(0xff008c74)
+                            : const Color(0xffa33428),
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(17),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    '版本回滚',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+                  ),
+                  const SizedBox(height: 8),
+                  const Text('校验失败时应保留上一份可用数据。当前构建只内置一个版本。'),
+                  const SizedBox(height: 12),
+                  OutlinedButton.icon(
+                    onPressed: _showRollbackStatus,
+                    icon: const Icon(Icons.restore_rounded),
+                    label: const Text('检查可回滚版本'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DataPackageRow extends StatelessWidget {
+  const _DataPackageRow(this.label, this.value);
+  final String label, value;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 4),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          width: 90,
+          child: Text(label, style: const TextStyle(color: transitMuted)),
+        ),
+        Expanded(
+          child: Text(
+            value,
+            style: const TextStyle(
+              color: transitInk,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+      ],
     ),
   );
 }

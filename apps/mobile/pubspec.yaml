@@ -9,6 +9,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  crypto: ^3.0.6
   material_ui: ^1.1.0
   shared_preferences: ^2.5.3
   metro_routing:
@@ -25,5 +26,6 @@ flutter:
     - assets/beijing_route_candidate.json
     - assets/official_operator_map.json
     - assets/network_timetable.json
+    - assets/data_package_manifest.json
     - assets/credits.txt
 

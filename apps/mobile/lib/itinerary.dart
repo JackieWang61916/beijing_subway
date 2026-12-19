@@ -382,8 +382,8 @@ class _TransferRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = step;
-    final basis = s?.walkBasis == 'unknown' &&
-            s?.topologyStatus == 'official_confirmed'
+    final basis =
+        s?.walkBasis == 'unknown' && s?.topologyStatus == 'official_confirmed'
         ? '官方拓扑已确认，步行时间暂缺'
         : s?.walkBasis == 'unknown'
         ? '步行假设'
