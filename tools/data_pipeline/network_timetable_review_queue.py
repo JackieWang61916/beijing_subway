@@ -28,6 +28,24 @@ L1_OFFICIAL_SOURCES = [
         "evidence": "现行1号线站序与四惠、四惠东边界关系",
         "sourceMonthMatch": False,
     },
+    {
+        "sourceId": "beijing_government_line1_segment_operation_202611",
+        "publisher": "北京市人民政府门户网站（来源：北京地铁）",
+        "url": "https://www.beijing.gov.cn/fuwu/bmfw/sy/jrts/202611/t20261114_4945882.html",
+        "publishedAt": "2026-11-14",
+        "evidence": "官方公告确认特定施工时段分段运营，并调整苹果园与环球度假区方向终点",
+        "sourceMonthMatch": False,
+        "appliesToCandidateServiceDate": False,
+    },
+    {
+        "sourceId": "beijing_government_line1_station_closure_202612",
+        "publisher": "北京市人民政府门户网站（来源：北京地铁）",
+        "url": "https://www.beijing.gov.cn/fuwu/bmfw/sy/jrts/202612/t20261208_4976250.html",
+        "publishedAt": "2026-12-08",
+        "evidence": "官方公告确认天安门西站 B 口临时封闭，但未改变列车时刻或短交路身份",
+        "sourceMonthMatch": True,
+        "appliesToCandidateServiceDate": False,
+    },
 ]
 CONFIRMED_L8_MINUTES={437,465,493,521,549,577,605,633,661,689,717,745,773,801,829,585}
 ARCHIVE_CONFLICTS={("L8","工作日","木樨园","海户屯",1401),
@@ -77,8 +95,8 @@ def build_queue(timetable,departures=(),first_last=(),transfer_reviews=None):
             review_status="withheld_confirmed_minute_no_seconds"
             conclusion="source_image_confirms_same_minute_no_seconds"
         elif line=="L1-BT":
-            review_status="withheld_official_boundary_unresolved_route"
-            conclusion="official_boundary_found_short_route_identity_unresolved"
+            review_status="withheld_current_month_notice_scope_unresolved"
+            conclusion="current_month_notice_found_candidate_event_scope_unresolved"
         else:
             review_status="pending_manual_review"
             conclusion=None
@@ -94,9 +112,10 @@ def build_queue(timetable,departures=(),first_last=(),transfer_reviews=None):
                             {"checkedOn":"2026-12-19","archiveMonth":"2026-10",
                              "secondsEvidence":False,"sameMinuteVisible":False}
                             if review_status=="withheld_archive_month_mismatch" else
-                            {"checkedOn":"2026-12-19","sameMonthSource":False,
-                             "boundaryEvidence":True,"routeIdentityConfirmed":False}
-                            if review_status=="withheld_official_boundary_unresolved_route" else None),
+                            {"checkedOn":"2026-12-19","sameMonthSource":True,
+                             "boundaryEvidence":True,"routeIdentityConfirmed":False,
+                             "eventScopeConfirmed":False}
+                            if review_status=="withheld_current_month_notice_scope_unresolved" else None),
             "allowedActions":["verified","withheld","source_missing"],
             "doNotDo":["do_not_add_one_minute_automatically","do_not_use_planner_duration_as_arrival",
                        "do_not_extend_a_short_route_to_full_route"]}

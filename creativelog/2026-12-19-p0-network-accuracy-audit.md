@@ -23,9 +23,9 @@
 
 ## 1号线八通线短交路复核
 
-四条记录均已补入 [北京市地铁复兴门站页面](https://www.bjsubway.com/station/xltcx/line1/2013-08-19/14.html) 和 [京港地铁 1 号线页面](https://www.mtr.bj.cn/service/line/timetable/line-1.html)。官方页面确认 1 号线八通线的全程方向、四惠东边界以及部分半程末车信息。它们没有提供与当前四个候选事件一一对应的车次身份，也没有说明复兴门始发空车、四惠东出库车和四惠出库车是否允许乘客登乘。
+四条记录均已补入 [北京市地铁复兴门站页面](https://www.bjsubway.com/station/xltcx/line1/2013-08-19/14.html) 和 [京港地铁 1 号线页面](https://www.mtr.bj.cn/service/line/timetable/line-1.html)。本轮还找到 2026 年 11 月分段运营公告和 2026 年 12 月站口临时封闭公告。公告确认过特定施工时段的分段终点调整，但没有提供与当前四个候选事件一一对应的车次身份，也没有说明复兴门始发空车、四惠东出库车和四惠出库车是否允许乘客登乘。
 
-因此四条记录的结论是 `official_boundary_found_short_route_identity_unresolved`。当前候选仍保持暂扣，苹果园方向不补站，不改变时刻值，也不把出库车或空车放入生产寻路。
+因此四条记录的结论是 `current_month_notice_found_candidate_event_scope_unresolved`。当前候选仍保持暂扣，公告适用范围没有套用到常规日期组，苹果园方向不补站，不改变时刻值，也不把出库车或空车放入生产寻路。
 
 ## 四条未知换乘复核
 
@@ -44,7 +44,7 @@
 
 - 8号线 18 条记录中，16 条在固定 GitHub 提交的 2026-10 原始图片中能看到两站同一分钟。图片仍没有秒级信息，结论为 `withheld_confirmed_minute_no_seconds`，没有改写时间。
 - 2 条与该外部归档月份的分钟表存在差异，结论为 `withheld_archive_month_mismatch`。它们是双休日 20:12 金鱼胡同→王府井，以及工作日 14:01 木樨园→海户屯。不同归档月份不能直接覆盖当前时刻包。
-- 1号线八通线 4 条短交路已找到运营方站点页面和现行线路页，确认存在四惠东半程边界和复兴门等始发边界，但页面没有把候选事件逐车标为“可登乘”或“出库/空车”。四条记录改为 `withheld_official_boundary_unresolved_route`，不再是无来源待查，仍不扩展为全程车。
+- 1号线八通线 4 条短交路已找到运营方站点页面和 2026 年 11、12 月官方运营公告。公告只覆盖特定施工或站口状态，页面没有把候选事件逐车标为“可登乘”或“出库/空车”。四条记录改为 `withheld_current_month_notice_scope_unresolved`，不再是无来源待查，仍不扩展为全程车。
 
 复核记录已经写入 `data/sources/network_timetable_review_queue.jsonl` 和对应 Markdown 表格。当前队列包含 16 条原图确认同分钟但缺秒、2 条跨月份冲突、4 条官方边界已确认但车次身份未定、4 条官方换乘拓扑已确认但步行秒数缺失。
 
