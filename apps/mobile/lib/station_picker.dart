@@ -154,13 +154,10 @@ class _StationPickerState extends State<_StationPicker> {
                   ),
                 ),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    vertical: 5,
-                    horizontal: 3,
-                  ),
+                  padding: const EdgeInsets.all(6),
                   decoration: BoxDecoration(
                     color: color,
-                    borderRadius: BorderRadius.circular(7),
+                    borderRadius: BorderRadius.circular(10),
                   ),
                   child: Text(
                     label.replaceAll('/', '\n'),

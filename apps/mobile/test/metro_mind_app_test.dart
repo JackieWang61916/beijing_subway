@@ -3,8 +3,7 @@ import 'dart:convert';
 import 'dart:math' as math;
 import 'dart:ui' show SemanticsAction;
 
-import 'package:flutter/widgets.dart'
-    show InteractiveViewer, Matrix4;
+import 'package:flutter/widgets.dart' show InteractiveViewer, Matrix4;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -557,7 +556,7 @@ void main() {
       final lineTags = canvas.invocations
           .where((e) => e.invocation.memberName == #drawRRect)
           .map((e) => e.invocation.positionalArguments.first as RRect)
-          .where((r) => r.tlRadiusX == 4);
+          .where((r) => r.tlRadiusX == 10);
       expect(lineTags.length, greaterThanOrEqualTo(2));
       await _tapMapStation(tester, '三元桥');
       await tester.tap(find.text('设为终点'));

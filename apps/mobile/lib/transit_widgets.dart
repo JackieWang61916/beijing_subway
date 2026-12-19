@@ -209,13 +209,10 @@ class LineBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: EdgeInsets.symmetric(
-      vertical: compact ? 2 : 4,
-      horizontal: compact ? 5 : 7,
-    ),
+    padding: const EdgeInsets.all(6),
     decoration: BoxDecoration(
       color: color,
-      borderRadius: BorderRadius.circular(6),
+      borderRadius: BorderRadius.circular(10),
     ),
     child: Text(
       name,
@@ -224,8 +221,8 @@ class LineBadge extends StatelessWidget {
       style: TextStyle(
         color: Colors.white,
         fontWeight: FontWeight.w800,
-        fontSize: compact ? 11 : 12,
-        height: 1.3,
+        fontSize: 13,
+        height: 1.2,
         shadows: lineTextShadows(color),
       ),
     ),

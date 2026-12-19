@@ -911,16 +911,16 @@ class _MetroMapPainter extends CustomPainter {
               color: Colors.white,
               shadows: lineTextShadows(line.color),
               fontWeight: FontWeight.w800,
-              fontSize: 11,
-              height: 1.1,
+              fontSize: 13,
+              height: 1.2,
             ),
           ),
           textDirection: TextDirection.ltr,
         )..layout();
         box = place(
           Size(
-            math.max(labelSize.width, tag.width + 20),
-            labelSize.height + tag.height + 7,
+            math.max(labelSize.width, tag.width + 12),
+            labelSize.height + tag.height + 12,
           ),
         );
         if (box == null) {
@@ -977,11 +977,11 @@ class _MetroMapPainter extends CustomPainter {
         if (lineTag != null) {
           final badge = Rect.fromCenter(
             center: Offset(box.center.dx, box.bottom - 6 - lineTag.height / 2),
-            width: lineTag.width + 10,
-            height: lineTag.height + 4,
+            width: lineTag.width + 12,
+            height: lineTag.height + 12,
           );
           canvas.drawRRect(
-            RRect.fromRectAndRadius(badge, const Radius.circular(4)),
+            RRect.fromRectAndRadius(badge, const Radius.circular(10)),
             Paint()..color = label.change!.color,
           );
           lineTag.paint(
