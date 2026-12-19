@@ -726,6 +726,8 @@ class _DataPackageScreenState extends State<_DataPackageScreen> {
             ),
           ),
           const SizedBox(height: 12),
+          const RealtimeStatusCard(),
+          const SizedBox(height: 12),
           Card(
             child: Padding(
               padding: const EdgeInsets.all(17),

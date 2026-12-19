@@ -261,7 +261,7 @@ packages:
     source: path
     version: "0.1.0"
   metro_domain:
-    dependency: transitive
+    dependency: "direct main"
     description:
       path: "../../packages/metro_domain"
       relative: true

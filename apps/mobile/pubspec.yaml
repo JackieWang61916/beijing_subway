@@ -13,6 +13,8 @@ dependencies:
   material_ui: ^1.1.0
   metro_data:
     path: ../../packages/metro_data
+  metro_domain:
+    path: ../../packages/metro_domain
   path_provider: ^2.1.5
   shared_preferences: ^2.5.3
   metro_routing:

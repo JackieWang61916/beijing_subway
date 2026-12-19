@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:metro_domain/metro_domain.dart';
 
 /// Presentation tokens shared by the map, bottom sheets and route views.
 /// Line colors and the two endpoint colors have separate meanings.
@@ -164,6 +165,103 @@ class MistNote extends StatelessWidget {
             height: 1.5,
             color: transitMuted,
           ),
+        ),
+      ),
+    ],
+  );
+}
+
+/// Shows the availability of optional live data without fabricating a feed.
+/// The offline route engine remains usable in every state.
+class RealtimeStatusCard extends StatelessWidget {
+  const RealtimeStatusCard({super.key, this.snapshot, this.now});
+
+  final RealtimeSnapshot? snapshot;
+  final DateTime? now;
+
+  @override
+  Widget build(BuildContext context) {
+    final current = now ?? DateTime.now();
+    final status = snapshot == null
+        ? RealtimeDataStatus.unavailable
+        : snapshot!.status(current);
+    final statusText = switch (status) {
+      RealtimeDataStatus.fresh => '已连接 · ${snapshot!.sourceId}',
+      RealtimeDataStatus.stale => '数据已过期 · ${snapshot!.sourceId}',
+      RealtimeDataStatus.unavailable => '暂未连接数据源',
+    };
+    final statusColor = switch (status) {
+      RealtimeDataStatus.fresh => originColor,
+      RealtimeDataStatus.stale => const Color(0xffb16a00),
+      RealtimeDataStatus.unavailable => transitMuted,
+    };
+    return Card(
+      key: const Key('realtime-status-card'),
+      child: Padding(
+        padding: const EdgeInsets.all(17),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              '实时运营',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+            ),
+            const SizedBox(height: 12),
+            _RealtimeStatusRow(
+              icon: Icons.train_outlined,
+              title: '实时到站',
+              detail: statusText,
+              color: statusColor,
+            ),
+            const SizedBox(height: 10),
+            _RealtimeStatusRow(
+              icon: Icons.campaign_outlined,
+              title: '实时运营公告',
+              detail: statusText,
+              color: statusColor,
+            ),
+            const SizedBox(height: 12),
+            const MistNote('当前没有接入在线运营数据源，路线仍使用已校验的本地离线数据。'),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _RealtimeStatusRow extends StatelessWidget {
+  const _RealtimeStatusRow({
+    required this.icon,
+    required this.title,
+    required this.detail,
+    required this.color,
+  });
+
+  final IconData icon;
+  final String title;
+  final String detail;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Icon(icon, color: color),
+      const SizedBox(width: 10),
+      Expanded(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              title,
+              style: const TextStyle(
+                color: transitInk,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(detail, style: TextStyle(color: color, fontSize: 13)),
+          ],
         ),
       ),
     ],

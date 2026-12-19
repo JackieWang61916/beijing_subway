@@ -1,4 +1,5 @@
 import 'network_models.dart';
+import 'realtime_models.dart';
 import 'route_models.dart';
 
 abstract interface class MetroNetworkRepository {
@@ -17,4 +18,11 @@ abstract interface class MetroNetworkRepository {
 
 abstract interface class MetroRoutePlanner {
   Future<RouteResult> plan(RouteRequest request);
+}
+
+/// Optional online source for arrivals and operational announcements.
+/// Returning null means that no provider is configured or reachable. It must
+/// not be interpreted as an empty live network.
+abstract interface class MetroRealtimeRepository {
+  Future<RealtimeSnapshot?> getSnapshot({DateTime? now});
 }

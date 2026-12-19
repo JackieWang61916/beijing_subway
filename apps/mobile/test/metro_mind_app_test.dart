@@ -114,7 +114,12 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('数据包管理'), findsOneWidget);
       expect(find.text('beijing-local-2026-12-19'), findsOneWidget);
-      await tester.drag(find.byType(Scrollable).last, const Offset(0, -350));
+      expect(find.byKey(const Key('realtime-status-card')), findsOneWidget);
+      expect(find.text('实时到站'), findsOneWidget);
+      expect(find.text('实时运营公告'), findsOneWidget);
+      expect(find.text('暂未连接数据源'), findsNWidgets(2));
+      expect(find.textContaining('路线仍使用已校验的本地离线数据'), findsOneWidget);
+      await tester.drag(find.byType(Scrollable).last, const Offset(0, -700));
       await tester.pumpAndSettle();
       await tester.tap(find.text('校验内置数据包'));
       await tester.pumpAndSettle();
