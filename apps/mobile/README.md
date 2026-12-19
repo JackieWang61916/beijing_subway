@@ -1,6 +1,6 @@
 # MetroMind Mobile
 
-[下载雾蓝版 0.3.2](https://github.com/JackieWang61916/beijing_subway/releases/tag/v0.3.2)。Android 安装包使用与上一版相同的应用 ID 和本机调试证书，版本码为 3005，可覆盖版本码 3004 的旧 ARM64 内测包。安装时如果签名不一致，请先核对来源。当前版本供内测使用，未上架应用商店。
+[下载雾蓝版 0.3.3](https://github.com/JackieWang61916/beijing_subway/releases/tag/v0.3.3)。Android 安装包使用与上一版相同的应用 ID 和本机调试证书，版本码为 3006，可覆盖版本码 3005 的旧 ARM64 内测包。安装时如果签名不一致，请先核对来源。当前版本供内测使用，未上架应用商店。
 
 ## 在线网图上选站
 

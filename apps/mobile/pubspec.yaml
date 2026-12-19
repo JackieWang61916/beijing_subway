@@ -1,7 +1,7 @@
 name: metromind_mobile
 description: "MetroMind 北京地铁离线导航内测版"
 publish_to: 'none'
-version: 0.3.2+3005
+version: 0.3.3+3006
 
 environment:
   sdk: ^3.14.2
