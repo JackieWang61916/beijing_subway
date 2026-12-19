@@ -1,0 +1,19 @@
+import json
+from pathlib import Path
+
+from tools.data_pipeline.network_timetable_review_queue import build_queue
+
+
+def test_review_queue_contains_all_withheld_l1_l8_records():
+    root=Path(__file__).resolve().parents[1]
+    timetable=json.loads((root/"apps/mobile/assets/network_timetable.json").read_bytes())
+    queue=build_queue(timetable)
+    assert len(queue)==22
+    assert sum(item["lineId"]=="L8" for item in queue)==18
+    assert sum(item["lineId"]=="L1-BT" for item in queue)==4
+    assert all(item["reviewStatus"]=="pending_manual_review" for item in queue)
+    assert all(item["conclusion"] is None for item in queue)
+    assert all(item["sourceCandidates"] for item in queue)
+    assert all(item["station"] and item["toStation"] for item in queue)
+    assert all(item["lineId"]=="L8" for item in queue if item["issueType"]=="adjacent_station_same_minute")
+

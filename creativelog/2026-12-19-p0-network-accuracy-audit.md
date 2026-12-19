@@ -39,6 +39,7 @@
 
 ```powershell
 python -X utf8 tools/data_pipeline/network_timetable_audit.py --output $env:TEMP/network_timetable_audit.json
+python -X utf8 -m tools.data_pipeline.network_timetable_review_queue --jsonl data/sources/network_timetable_review_queue.jsonl --markdown data/sources/network_timetable_review_queue.md
 python -X utf8 -m pytest -q
 cd packages/metro_routing
 dart analyze
