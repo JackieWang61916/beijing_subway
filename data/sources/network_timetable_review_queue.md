@@ -38,7 +38,7 @@
 - 相邻站相同分钟只有在原图或秒级来源明确时才改写。
 - 短交路不能补成全程车，必须确认可登乘范围和终点。
 - 换乘方向和站内/站外属性可先按官方拓扑确认，步行秒数仍需同月或实测来源。
-- 结论只能写 verified、withheld 或 source_missing。
+- 时刻值结论只能写 verified、withheld 或 source_missing。换乘拓扑可单独记录为 verified_topology_withheld_time。
 - 未完成复核的记录不设置 routingEligible=true。
 
 候选仓库：https://github.com/MuNingWang/beijing-subway-timetables，提交：974a979d8a522cb657be9c8c17796030d075fd3b。
