@@ -1,0 +1,582 @@
+{
+  "schema": "metromind.last_train_matrix.v1",
+  "generatedFrom": "network_timetable.v11",
+  "cases": [
+    {
+      "from": "沙河",
+      "to": "九龙山",
+      "day": 1,
+      "minute": 1320,
+      "reachable": true,
+      "optionCount": 2,
+      "firstEndSeconds": 84840
+    },
+    {
+      "from": "沙河",
+      "to": "九龙山",
+      "day": 1,
+      "minute": 1350,
+      "reachable": false,
+      "optionCount": 0,
+      "firstEndSeconds": null
+    },
+    {
+      "from": "沙河",
+      "to": "九龙山",
+      "day": 1,
+      "minute": 1380,
+      "reachable": false,
+      "optionCount": 0,
+      "firstEndSeconds": null
+    },
+    {
+      "from": "沙河",
+      "to": "九龙山",
+      "day": 1,
+      "minute": 1410,
+      "reachable": false,
+      "optionCount": 0,
+      "firstEndSeconds": null
+    },
+    {
+      "from": "沙河",
+      "to": "九龙山",
+      "day": 5,
+      "minute": 1320,
+      "reachable": true,
+      "optionCount": 2,
+      "firstEndSeconds": 84840
+    },
+    {
+      "from": "沙河",
+      "to": "九龙山",
+      "day": 5,
+      "minute": 1350,
+      "reachable": false,
+      "optionCount": 0,
+      "firstEndSeconds": null
+    },
+    {
+      "from": "沙河",
+      "to": "九龙山",
+      "day": 5,
+      "minute": 1380,
+      "reachable": false,
+      "optionCount": 0,
+      "firstEndSeconds": null
+    },
+    {
+      "from": "沙河",
+      "to": "九龙山",
+      "day": 5,
+      "minute": 1410,
+      "reachable": false,
+      "optionCount": 0,
+      "firstEndSeconds": null
+    },
+    {
+      "from": "沙河",
+      "to": "九龙山",
+      "day": 6,
+      "minute": 1320,
+      "reachable": true,
+      "optionCount": 3,
+      "firstEndSeconds": 84420
+    },
+    {
+      "from": "沙河",
+      "to": "九龙山",
+      "day": 6,
+      "minute": 1350,
+      "reachable": false,
+      "optionCount": 0,
+      "firstEndSeconds": null
+    },
+    {
+      "from": "沙河",
+      "to": "九龙山",
+      "day": 6,
+      "minute": 1380,
+      "reachable": false,
+      "optionCount": 0,
+      "firstEndSeconds": null
+    },
+    {
+      "from": "沙河",
+      "to": "九龙山",
+      "day": 6,
+      "minute": 1410,
+      "reachable": false,
+      "optionCount": 0,
+      "firstEndSeconds": null
+    },
+    {
+      "from": "沙河",
+      "to": "九龙山",
+      "day": 7,
+      "minute": 1320,
+      "reachable": true,
+      "optionCount": 3,
+      "firstEndSeconds": 84420
+    },
+    {
+      "from": "沙河",
+      "to": "九龙山",
+      "day": 7,
+      "minute": 1350,
+      "reachable": false,
+      "optionCount": 0,
+      "firstEndSeconds": null
+    },
+    {
+      "from": "沙河",
+      "to": "九龙山",
+      "day": 7,
+      "minute": 1380,
+      "reachable": false,
+      "optionCount": 0,
+      "firstEndSeconds": null
+    },
+    {
+      "from": "沙河",
+      "to": "九龙山",
+      "day": 7,
+      "minute": 1410,
+      "reachable": false,
+      "optionCount": 0,
+      "firstEndSeconds": null
+    },
+    {
+      "from": "北京南站",
+      "to": "国贸",
+      "day": 1,
+      "minute": 1320,
+      "reachable": true,
+      "optionCount": 2,
+      "firstEndSeconds": 81240
+    },
+    {
+      "from": "北京南站",
+      "to": "国贸",
+      "day": 1,
+      "minute": 1350,
+      "reachable": true,
+      "optionCount": 2,
+      "firstEndSeconds": 82800
+    },
+    {
+      "from": "北京南站",
+      "to": "国贸",
+      "day": 1,
+      "minute": 1380,
+      "reachable": true,
+      "optionCount": 2,
+      "firstEndSeconds": 85020
+    },
+    {
+      "from": "北京南站",
+      "to": "国贸",
+      "day": 1,
+      "minute": 1410,
+      "reachable": false,
+      "optionCount": 0,
+      "firstEndSeconds": null
+    },
+    {
+      "from": "北京南站",
+      "to": "国贸",
+      "day": 5,
+      "minute": 1320,
+      "reachable": true,
+      "optionCount": 2,
+      "firstEndSeconds": 81240
+    },
+    {
+      "from": "北京南站",
+      "to": "国贸",
+      "day": 5,
+      "minute": 1350,
+      "reachable": true,
+      "optionCount": 2,
+      "firstEndSeconds": 82800
+    },
+    {
+      "from": "北京南站",
+      "to": "国贸",
+      "day": 5,
+      "minute": 1380,
+      "reachable": true,
+      "optionCount": 2,
+      "firstEndSeconds": 85020
+    },
+    {
+      "from": "北京南站",
+      "to": "国贸",
+      "day": 5,
+      "minute": 1410,
+      "reachable": false,
+      "optionCount": 0,
+      "firstEndSeconds": null
+    },
+    {
+      "from": "北京南站",
+      "to": "国贸",
+      "day": 6,
+      "minute": 1320,
+      "reachable": true,
+      "optionCount": 2,
+      "firstEndSeconds": 81180
+    },
+    {
+      "from": "北京南站",
+      "to": "国贸",
+      "day": 6,
+      "minute": 1350,
+      "reachable": true,
+      "optionCount": 2,
+      "firstEndSeconds": 83100
+    },
+    {
+      "from": "北京南站",
+      "to": "国贸",
+      "day": 6,
+      "minute": 1380,
+      "reachable": true,
+      "optionCount": 2,
+      "firstEndSeconds": 85020
+    },
+    {
+      "from": "北京南站",
+      "to": "国贸",
+      "day": 6,
+      "minute": 1410,
+      "reachable": false,
+      "optionCount": 0,
+      "firstEndSeconds": null
+    },
+    {
+      "from": "北京南站",
+      "to": "国贸",
+      "day": 7,
+      "minute": 1320,
+      "reachable": true,
+      "optionCount": 2,
+      "firstEndSeconds": 81180
+    },
+    {
+      "from": "北京南站",
+      "to": "国贸",
+      "day": 7,
+      "minute": 1350,
+      "reachable": true,
+      "optionCount": 2,
+      "firstEndSeconds": 83100
+    },
+    {
+      "from": "北京南站",
+      "to": "国贸",
+      "day": 7,
+      "minute": 1380,
+      "reachable": true,
+      "optionCount": 2,
+      "firstEndSeconds": 85020
+    },
+    {
+      "from": "北京南站",
+      "to": "国贸",
+      "day": 7,
+      "minute": 1410,
+      "reachable": false,
+      "optionCount": 0,
+      "firstEndSeconds": null
+    },
+    {
+      "from": "苹果园",
+      "to": "燕山",
+      "day": 1,
+      "minute": 1320,
+      "reachable": false,
+      "optionCount": 0,
+      "firstEndSeconds": null
+    },
+    {
+      "from": "苹果园",
+      "to": "燕山",
+      "day": 1,
+      "minute": 1350,
+      "reachable": false,
+      "optionCount": 0,
+      "firstEndSeconds": null
+    },
+    {
+      "from": "苹果园",
+      "to": "燕山",
+      "day": 1,
+      "minute": 1380,
+      "reachable": false,
+      "optionCount": 0,
+      "firstEndSeconds": null
+    },
+    {
+      "from": "苹果园",
+      "to": "燕山",
+      "day": 1,
+      "minute": 1410,
+      "reachable": false,
+      "optionCount": 0,
+      "firstEndSeconds": null
+    },
+    {
+      "from": "苹果园",
+      "to": "燕山",
+      "day": 5,
+      "minute": 1320,
+      "reachable": false,
+      "optionCount": 0,
+      "firstEndSeconds": null
+    },
+    {
+      "from": "苹果园",
+      "to": "燕山",
+      "day": 5,
+      "minute": 1350,
+      "reachable": false,
+      "optionCount": 0,
+      "firstEndSeconds": null
+    },
+    {
+      "from": "苹果园",
+      "to": "燕山",
+      "day": 5,
+      "minute": 1380,
+      "reachable": false,
+      "optionCount": 0,
+      "firstEndSeconds": null
+    },
+    {
+      "from": "苹果园",
+      "to": "燕山",
+      "day": 5,
+      "minute": 1410,
+      "reachable": false,
+      "optionCount": 0,
+      "firstEndSeconds": null
+    },
+    {
+      "from": "苹果园",
+      "to": "燕山",
+      "day": 6,
+      "minute": 1320,
+      "reachable": false,
+      "optionCount": 0,
+      "firstEndSeconds": null
+    },
+    {
+      "from": "苹果园",
+      "to": "燕山",
+      "day": 6,
+      "minute": 1350,
+      "reachable": false,
+      "optionCount": 0,
+      "firstEndSeconds": null
+    },
+    {
+      "from": "苹果园",
+      "to": "燕山",
+      "day": 6,
+      "minute": 1380,
+      "reachable": false,
+      "optionCount": 0,
+      "firstEndSeconds": null
+    },
+    {
+      "from": "苹果园",
+      "to": "燕山",
+      "day": 6,
+      "minute": 1410,
+      "reachable": false,
+      "optionCount": 0,
+      "firstEndSeconds": null
+    },
+    {
+      "from": "苹果园",
+      "to": "燕山",
+      "day": 7,
+      "minute": 1320,
+      "reachable": false,
+      "optionCount": 0,
+      "firstEndSeconds": null
+    },
+    {
+      "from": "苹果园",
+      "to": "燕山",
+      "day": 7,
+      "minute": 1350,
+      "reachable": false,
+      "optionCount": 0,
+      "firstEndSeconds": null
+    },
+    {
+      "from": "苹果园",
+      "to": "燕山",
+      "day": 7,
+      "minute": 1380,
+      "reachable": false,
+      "optionCount": 0,
+      "firstEndSeconds": null
+    },
+    {
+      "from": "苹果园",
+      "to": "燕山",
+      "day": 7,
+      "minute": 1410,
+      "reachable": false,
+      "optionCount": 0,
+      "firstEndSeconds": null
+    },
+    {
+      "from": "2号航站楼",
+      "to": "万寿寺",
+      "day": 1,
+      "minute": 1320,
+      "reachable": true,
+      "optionCount": 3,
+      "firstEndSeconds": 83100
+    },
+    {
+      "from": "2号航站楼",
+      "to": "万寿寺",
+      "day": 1,
+      "minute": 1350,
+      "reachable": false,
+      "optionCount": 0,
+      "firstEndSeconds": null
+    },
+    {
+      "from": "2号航站楼",
+      "to": "万寿寺",
+      "day": 1,
+      "minute": 1380,
+      "reachable": false,
+      "optionCount": 0,
+      "firstEndSeconds": null
+    },
+    {
+      "from": "2号航站楼",
+      "to": "万寿寺",
+      "day": 1,
+      "minute": 1410,
+      "reachable": false,
+      "optionCount": 0,
+      "firstEndSeconds": null
+    },
+    {
+      "from": "2号航站楼",
+      "to": "万寿寺",
+      "day": 5,
+      "minute": 1320,
+      "reachable": true,
+      "optionCount": 3,
+      "firstEndSeconds": 83100
+    },
+    {
+      "from": "2号航站楼",
+      "to": "万寿寺",
+      "day": 5,
+      "minute": 1350,
+      "reachable": false,
+      "optionCount": 0,
+      "firstEndSeconds": null
+    },
+    {
+      "from": "2号航站楼",
+      "to": "万寿寺",
+      "day": 5,
+      "minute": 1380,
+      "reachable": false,
+      "optionCount": 0,
+      "firstEndSeconds": null
+    },
+    {
+      "from": "2号航站楼",
+      "to": "万寿寺",
+      "day": 5,
+      "minute": 1410,
+      "reachable": false,
+      "optionCount": 0,
+      "firstEndSeconds": null
+    },
+    {
+      "from": "2号航站楼",
+      "to": "万寿寺",
+      "day": 6,
+      "minute": 1320,
+      "reachable": true,
+      "optionCount": 3,
+      "firstEndSeconds": 83100
+    },
+    {
+      "from": "2号航站楼",
+      "to": "万寿寺",
+      "day": 6,
+      "minute": 1350,
+      "reachable": false,
+      "optionCount": 0,
+      "firstEndSeconds": null
+    },
+    {
+      "from": "2号航站楼",
+      "to": "万寿寺",
+      "day": 6,
+      "minute": 1380,
+      "reachable": false,
+      "optionCount": 0,
+      "firstEndSeconds": null
+    },
+    {
+      "from": "2号航站楼",
+      "to": "万寿寺",
+      "day": 6,
+      "minute": 1410,
+      "reachable": false,
+      "optionCount": 0,
+      "firstEndSeconds": null
+    },
+    {
+      "from": "2号航站楼",
+      "to": "万寿寺",
+      "day": 7,
+      "minute": 1320,
+      "reachable": true,
+      "optionCount": 3,
+      "firstEndSeconds": 83100
+    },
+    {
+      "from": "2号航站楼",
+      "to": "万寿寺",
+      "day": 7,
+      "minute": 1350,
+      "reachable": false,
+      "optionCount": 0,
+      "firstEndSeconds": null
+    },
+    {
+      "from": "2号航站楼",
+      "to": "万寿寺",
+      "day": 7,
+      "minute": 1380,
+      "reachable": false,
+      "optionCount": 0,
+      "firstEndSeconds": null
+    },
+    {
+      "from": "2号航站楼",
+      "to": "万寿寺",
+      "day": 7,
+      "minute": 1410,
+      "reachable": false,
+      "optionCount": 0,
+      "firstEndSeconds": null
+    }
+  ]
+}

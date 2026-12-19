@@ -64,6 +64,10 @@
 
 ## 验证命令
 
+末班车回归矩阵已生成到 `contracts/golden_tests/last_train_reachability_matrix.json`，覆盖工作日、周五、周六、周日和四组晚间查询时间。配套说明见 `data/sources/last_train_reachability_matrix.md`。矩阵用于检测候选时刻包的变化，不等同于运营方实时末班承诺。`tools/data_pipeline/network_data_diff.py` 可比较两个时刻包的交路、换乘边和暂扣计数，当前尚未有可公开的上一版本全网时刻包，因此没有伪造差异报告。
+
+本轮关键来源和生成文件的哈希登记在 `data/sources/source_manifest_2026-12-19.jsonl`，说明页为 `data/sources/source_manifest_2026-12-19.md`。
+
 ```powershell
 python -X utf8 tools/data_pipeline/network_timetable_audit.py --output $env:TEMP/network_timetable_audit.json
 python -X utf8 -m tools.data_pipeline.network_timetable_review_queue --jsonl data/sources/network_timetable_review_queue.jsonl --markdown data/sources/network_timetable_review_queue.md

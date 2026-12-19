@@ -7,7 +7,7 @@ class TimetableStep {
   final String from, to, lineId, direction;
   final List<String> nodeIds;
   final int startSeconds, endSeconds, waitSeconds, bufferSeconds;
-  final String? walkBasis, transferType;
+  final String? walkBasis, transferType, topologyStatus;
   final int? sourceRowId, firstEventId, loopContinuationId;
   final bool reboard;
   final List<String> passing;
@@ -26,6 +26,7 @@ class TimetableStep {
       this.bufferSeconds,
       this.walkBasis,
       this.transferType,
+      this.topologyStatus,
       this.sourceRowId,
       this.firstEventId,
       this.loopContinuationId,
@@ -104,6 +105,7 @@ typedef _Walk = ({
   String to,
   String basis,
   String kind,
+  String topologyStatus,
   int? seconds,
   int? row
 });
@@ -182,6 +184,7 @@ class NetworkTimetable {
         seconds: seconds,
         basis: basis,
         kind: item['kind'] as String,
+        topologyStatus: item['topologyStatus'] as String? ?? 'candidate',
         row: item['sourceRowId'] as int?
       ));
     }
@@ -311,6 +314,7 @@ class NetworkTimetable {
           buffer,
           walk?.basis,
           walk?.kind,
+          walk?.topologyStatus,
           walk?.row,
           ride?.run.first,
           p != null && ride!.end >= p.boardLimit ? ride.run[1] : null,

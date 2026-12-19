@@ -33,196 +33,7 @@ CONFIRMED_L8_MINUTES={437,465,493,521,549,577,605,633,661,689,717,745,773,801,82
 ARCHIVE_CONFLICTS={("L8","工作日","木樨园","海户屯",1401),
                    ("L8","双休日","金鱼胡同","王府井",1212)}
 
-# These four transfer edges are usable for topology, but their walk duration is
-# still missing. Keep the evidence in the same review queue as timetable issues
-# so a future measured or same-month source can close the record without
-# changing the routing graph silently.
-TRANSFER_REVIEW_ITEMS = [
-    {
-        "queueId": "p0-transfer-023",
-        "lineId": "FS↔YF",
-        "direction": "房山线→燕房线",
-        "dateGroup": "全日期组",
-        "station": "阎村东",
-        "toStation": "阎村东",
-        "issueType": "transfer_direction_and_type",
-        "eventIds": [],
-        "currentCandidate": {
-            "fromNode": "FS:code:9543",
-            "toNode": "YF:code:9237",
-            "transferType": "in_station",
-            "availableForTopologyQuery": True,
-            "timingSeconds": None,
-        },
-        "sourceCandidates": [
-            {
-                "sourceId": "beijing_transport_2017_line_openings",
-                "publisher": "北京市交通委员会",
-                "url": "https://jtw.beijing.gov.cn/xxgk/xwfbh/201912/t20191209_1007565.html",
-                "publishedAt": "2017-12-29",
-                "evidence": "阎村东同台换乘，跨过站台约10米",
-                "sourceMonthMatch": False,
-            },
-            {
-                "sourceId": "beijing_traffic_yanfang_cross_platform_design",
-                "publisher": "北京市公安局交通管理局（转载北京日报）",
-                "url": "https://jtgl.beijing.gov.cn/jgj/jgxx/94246/mtlj/463145/index.html",
-                "publishedAt": "2016-07-12",
-                "evidence": "房山线与燕房线同台换乘设计",
-                "sourceMonthMatch": False,
-            },
-        ],
-        "reviewStatus": "verified_topology_withheld_time",
-        "conclusion": "official_direction_and_in_station_confirmed_walk_seconds_missing",
-        "manualReview": {"checkedOn": "2026-12-19", "sameMonthSource": False,
-                          "directionConfirmed": True, "transferTypeConfirmed": True,
-                          "secondsEvidence": False},
-        "allowedActions": ["verified_topology", "withheld_time", "source_missing"],
-        "doNotDo": ["do_not_invent_walk_seconds", "do_not_promote_without_same_month_evidence"],
-    },
-    {
-        "queueId": "p0-transfer-024",
-        "lineId": "YF↔FS",
-        "direction": "燕房线→房山线",
-        "dateGroup": "全日期组",
-        "station": "阎村东",
-        "toStation": "阎村东",
-        "issueType": "transfer_direction_and_type",
-        "eventIds": [],
-        "currentCandidate": {
-            "fromNode": "YF:code:9237",
-            "toNode": "FS:code:9543",
-            "transferType": "in_station",
-            "availableForTopologyQuery": True,
-            "timingSeconds": None,
-        },
-        "sourceCandidates": [
-            {
-                "sourceId": "beijing_transport_2017_line_openings",
-                "publisher": "北京市交通委员会",
-                "url": "https://jtw.beijing.gov.cn/xxgk/xwfbh/201912/t20191209_1007565.html",
-                "publishedAt": "2017-12-29",
-                "evidence": "阎村东同台换乘，跨过站台约10米",
-                "sourceMonthMatch": False,
-            },
-            {
-                "sourceId": "beijing_traffic_yanfang_cross_platform_design",
-                "publisher": "北京市公安局交通管理局（转载北京日报）",
-                "url": "https://jtgl.beijing.gov.cn/jgj/jgxx/94246/mtlj/463145/index.html",
-                "publishedAt": "2016-07-12",
-                "evidence": "房山线与燕房线同台换乘设计",
-                "sourceMonthMatch": False,
-            },
-        ],
-        "reviewStatus": "verified_topology_withheld_time",
-        "conclusion": "official_direction_and_in_station_confirmed_walk_seconds_missing",
-        "manualReview": {"checkedOn": "2026-12-19", "sameMonthSource": False,
-                          "directionConfirmed": True, "transferTypeConfirmed": True,
-                          "secondsEvidence": False},
-        "allowedActions": ["verified_topology", "withheld_time", "source_missing"],
-        "doNotDo": ["do_not_invent_walk_seconds", "do_not_promote_without_same_month_evidence"],
-    },
-    {
-        "queueId": "p0-transfer-025",
-        "lineId": "YZ↔YZ-T1",
-        "direction": "亦庄线→亦庄T1线",
-        "dateGroup": "全日期组",
-        "station": "荣昌东街",
-        "toStation": "荣昌东街",
-        "issueType": "transfer_direction_and_type",
-        "eventIds": [],
-        "currentCandidate": {
-            "fromNode": "YZ:code:9637",
-            "toNode": "YZ-T1:code:7929",
-            "transferType": "out_of_station",
-            "availableForTopologyQuery": True,
-            "timingSeconds": None,
-        },
-        "sourceCandidates": [
-            {
-                "sourceId": "beijing_transport_yizhuang_t1_transfer",
-                "publisher": "北京市交通委员会",
-                "url": "https://jtw.beijing.gov.cn/xxgk/dtxx/202005/t20200508_1892343.html",
-                "publishedAt": "2020-05-07",
-                "evidence": "荣昌东街站可换乘地铁亦庄线",
-                "sourceMonthMatch": False,
-            },
-            {
-                "sourceId": "beijing_major_projects_yizhuang_t1_opening",
-                "publisher": "北京市重大项目建设指挥部办公室",
-                "url": "https://zdb.beijing.gov.cn/zdxmjs/gdjtjs/202503/t20250328_4048602.html",
-                "publishedAt": "2020-12-31",
-                "evidence": "T1为地面站台，荣昌东街站可与地铁亦庄线换乘",
-                "sourceMonthMatch": False,
-            },
-            {
-                "sourceId": "beijing_transport_yizhuang_access_20261012",
-                "publisher": "北京市交通委员会",
-                "url": "https://jtw.beijing.gov.cn/xxgk/dtxx/202610/t20261012_4898280.html",
-                "publishedAt": "2026-10-12",
-                "evidence": "紧邻亦庄线荣昌东街站的地面接驳与过街设施",
-                "sourceMonthMatch": False,
-            },
-        ],
-        "reviewStatus": "verified_topology_withheld_time",
-        "conclusion": "official_direction_and_out_of_station_confirmed_walk_seconds_missing",
-        "manualReview": {"checkedOn": "2026-12-19", "sameMonthSource": False,
-                          "directionConfirmed": True, "transferTypeConfirmed": True,
-                          "secondsEvidence": False},
-        "allowedActions": ["verified_topology", "withheld_time", "source_missing"],
-        "doNotDo": ["do_not_invent_walk_seconds", "do_not_promote_without_same_month_evidence"],
-    },
-    {
-        "queueId": "p0-transfer-026",
-        "lineId": "YZ-T1↔YZ",
-        "direction": "亦庄T1线→亦庄线",
-        "dateGroup": "全日期组",
-        "station": "荣昌东街",
-        "toStation": "荣昌东街",
-        "issueType": "transfer_direction_and_type",
-        "eventIds": [],
-        "currentCandidate": {
-            "fromNode": "YZ-T1:code:7929",
-            "toNode": "YZ:code:9637",
-            "transferType": "out_of_station",
-            "availableForTopologyQuery": True,
-            "timingSeconds": None,
-        },
-        "sourceCandidates": [
-            {
-                "sourceId": "beijing_transport_yizhuang_t1_transfer",
-                "publisher": "北京市交通委员会",
-                "url": "https://jtw.beijing.gov.cn/xxgk/dtxx/202005/t20200508_1892343.html",
-                "publishedAt": "2020-05-07",
-                "evidence": "荣昌东街站可换乘地铁亦庄线",
-                "sourceMonthMatch": False,
-            },
-            {
-                "sourceId": "beijing_major_projects_yizhuang_t1_opening",
-                "publisher": "北京市重大项目建设指挥部办公室",
-                "url": "https://zdb.beijing.gov.cn/zdxmjs/gdjtjs/202503/t20250328_4048602.html",
-                "publishedAt": "2020-12-31",
-                "evidence": "T1为地面站台，荣昌东街站可与地铁亦庄线换乘",
-                "sourceMonthMatch": False,
-            },
-            {
-                "sourceId": "beijing_transport_yizhuang_access_20261012",
-                "publisher": "北京市交通委员会",
-                "url": "https://jtw.beijing.gov.cn/xxgk/dtxx/202610/t20261012_4898280.html",
-                "publishedAt": "2026-10-12",
-                "evidence": "紧邻亦庄线荣昌东街站的地面接驳与过街设施",
-                "sourceMonthMatch": False,
-            },
-        ],
-        "reviewStatus": "verified_topology_withheld_time",
-        "conclusion": "official_direction_and_out_of_station_confirmed_walk_seconds_missing",
-        "manualReview": {"checkedOn": "2026-12-19", "sameMonthSource": False,
-                          "directionConfirmed": True, "transferTypeConfirmed": True,
-                          "secondsEvidence": False},
-        "allowedActions": ["verified_topology", "withheld_time", "source_missing"],
-        "doNotDo": ["do_not_invent_walk_seconds", "do_not_promote_without_same_month_evidence"],
-    },
-]
+TRANSFER_QUEUE_PATH = Path(__file__).resolve().parents[2] / "data/sources/network_transfer_review_queue.jsonl"
 
 def _load_jsonl(path: Path|None)->list[dict[str,Any]]:
     if not path or not path.is_file(): return []
@@ -236,7 +47,7 @@ def _source_candidate(path,digest,record=None):
             "uncertainRows":record.get("uncertain_rows")})
     return result
 
-def build_queue(timetable,departures=(),first_last=()):
+def build_queue(timetable,departures=(),first_last=(),transfer_reviews=None):
     queue=[]
     for detail in timetable.get("withheldDetails",[]):
         line=detail.get("lineId");reason=detail["reason"]
@@ -292,7 +103,9 @@ def build_queue(timetable,departures=(),first_last=()):
         if not evidence:item["sourceCandidates"].append({"status":"source_candidate_not_downloaded","repository":REPO_URL,
             "commit":COMMIT,"licenseStatus":"unknown_pending_review"})
         queue.append(item)
-    queue.extend(TRANSFER_REVIEW_ITEMS)
+    if transfer_reviews is None:
+        transfer_reviews = _load_jsonl(TRANSFER_QUEUE_PATH)
+    queue.extend(transfer_reviews)
     return queue
 
 def markdown(queue):
