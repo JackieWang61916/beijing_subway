@@ -48,28 +48,36 @@ class _NetworkAssets {
     );
     Map<String, dynamic> candidateJson =
         jsonDecode(routeJson) as Map<String, dynamic>;
-    try {
-      if (Platform.environment['FLUTTER_TEST'] == 'true') {
-        throw const FormatException('测试环境跳过外部数据包目录扫描');
+    if (Platform.environment['FLUTTER_TEST'] != 'true') {
+      try {
+        final documents = await getApplicationDocumentsDirectory().timeout(
+          const Duration(seconds: 2),
+        );
+        final active = Directory('${documents.path}/metromind_active_package');
+        if (await active.exists()) {
+          candidateJson = await SqliteCandidateNetworkAdapter.loadDirectory(
+            active,
+          );
+          debugPrint('已加载外部 SQLite 数据包路网');
+        }
+      } catch (error) {
+        debugPrint('外部 SQLite 数据包不可用，回退内置 JSON: $error');
       }
-      final documents = await getApplicationDocumentsDirectory()
-          .timeout(const Duration(seconds: 2));
-      final active = Directory('${documents.path}/metromind_active_package');
-      if (await active.exists()) {
-        candidateJson = await SqliteCandidateNetworkAdapter.loadDirectory(active);
-        debugPrint('已加载外部 SQLite 数据包路网');
-      }
-    } catch (error) {
-      debugPrint('外部 SQLite 数据包不可用，回退内置 JSON: $error');
     }
     final network = CandidateMetroNetwork.fromJson(candidateJson);
     NetworkTimetable? preview;
     try {
-      final fixture = await bundle.loadString('assets/network_timetable.json');
-      preview = NetworkTimetable.fromJson(
-        network,
-        jsonDecode(fixture) as Map<String, dynamic>,
-      );
+      Map<String, dynamic> fixture;
+      final external = await _loadExternalTimetable();
+      if (external != null) {
+        fixture = external;
+        debugPrint('已加载外部 SQLite 数据包时刻表');
+      } else {
+        fixture = jsonDecode(
+          await bundle.loadString('assets/network_timetable.json'),
+        ) as Map<String, dynamic>;
+      }
+      preview = NetworkTimetable.fromJson(network, fixture);
     } catch (error) {
       debugPrint('时刻表对比暂不可用 $error');
     }
@@ -82,6 +90,21 @@ class _NetworkAssets {
       debugPrint('数据包清单暂不可用 $error');
     }
     return _NetworkAssets(network, mapJson, preview, packageManifest);
+  }
+
+  static Future<Map<String, dynamic>?> _loadExternalTimetable() async {
+    if (Platform.environment['FLUTTER_TEST'] == 'true') return null;
+    try {
+      final documents = await getApplicationDocumentsDirectory().timeout(
+        const Duration(seconds: 2),
+      );
+      final active = Directory('${documents.path}/metromind_active_package');
+      if (!await active.exists()) return null;
+      return await SqliteCandidateNetworkAdapter.loadTimetableDirectory(active);
+    } catch (error) {
+      debugPrint('外部 SQLite 时刻表不可用，回退内置候选: $error');
+      return null;
+    }
   }
 
   final CandidateMetroNetwork network;

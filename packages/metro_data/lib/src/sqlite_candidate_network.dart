@@ -90,4 +90,38 @@ class SqliteCandidateNetworkAdapter {
       db.dispose();
     }
   }
+
+  /// Reads an optional serialized network_timetable.v11 payload from an
+  /// external release. Older SQLite packages simply return null and let the
+  /// client keep its bundled candidate timetable.
+  static Future<Map<String, dynamic>?> loadTimetableDirectory(
+      Directory directory) async {
+    final manifest =
+        File('${directory.path}${Platform.pathSeparator}manifest.json');
+    if (!await manifest.exists()) return null;
+    final decoded =
+        jsonDecode(await manifest.readAsString()) as Map<String, dynamic>;
+    final filename =
+        (decoded['database'] as Map<String, dynamic>?)?['filename'] as String?;
+    if (filename == null) return null;
+    final db = sqlite3.open(
+      '${directory.path}${Platform.pathSeparator}$filename',
+      mode: OpenMode.readOnly,
+    );
+    try {
+      final table = db.select(
+          "SELECT name FROM sqlite_master WHERE type='table' AND name='timetable_package'");
+      if (table.isEmpty) return null;
+      final rows =
+          db.select('SELECT payload_json FROM timetable_package WHERE id = 1');
+      if (rows.isEmpty) return null;
+      final payload = jsonDecode(rows.first['payload_json'] as String);
+      if (payload is! Map<String, dynamic>) {
+        throw const FormatException('SQLite timetable_package 不是 JSON 对象');
+      }
+      return payload;
+    } finally {
+      db.dispose();
+    }
+  }
 }

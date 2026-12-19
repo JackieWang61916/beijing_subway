@@ -585,7 +585,10 @@ class _DataCredits extends StatelessWidget {
 }
 
 class _DataPackageScreen extends StatefulWidget {
-  const _DataPackageScreen({required this.assets, required this.onPackageChanged});
+  const _DataPackageScreen({
+    required this.assets,
+    required this.onPackageChanged,
+  });
   final _NetworkAssets assets;
   final VoidCallback onPackageChanged;
 

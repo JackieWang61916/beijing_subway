@@ -84,6 +84,9 @@ void main() {
       expect(candidate['schema'], 'metromind.beijing_route_candidate.v1');
       expect((candidate['nodes'] as List).single['id'], 'a@L1');
       expect((candidate['rideEdges'] as List).first['from'], 'a@L1');
+      final timetable =
+          await SqliteCandidateNetworkAdapter.loadTimetableDirectory(directory);
+      expect(timetable?['schema'], 'metromind.network_timetable.v11');
     } finally {
       await directory.delete(recursive: true);
     }
@@ -112,12 +115,15 @@ Future<Directory> _writeReleaseDirectory(Database database) async {
       transfer_type TEXT NOT NULL, walk_sec INTEGER NOT NULL, continuous_billing INTEGER NOT NULL,
       accessible INTEGER NOT NULL, tip TEXT, evidence_level TEXT NOT NULL,
       PRIMARY KEY (station_id, from_line, to_line));
+    CREATE TABLE timetable_package (id INTEGER PRIMARY KEY CHECK (id = 1), payload_json TEXT NOT NULL);
   ''');
   fileDb.execute(
       "INSERT INTO lines VALUES ('L1','1号线','#A4343A',120,0,'standard',0)");
   fileDb.execute("INSERT INTO stations VALUES ('a','甲','[]',0,0,NULL,'[]')");
   fileDb.execute(
       "INSERT INTO segments VALUES ('s1','L1','a','a',60,1000,1,NULL,'[]','C','dev_sample')");
+  fileDb.execute(
+      "INSERT INTO timetable_package VALUES (1, '{\"schema\":\"metromind.network_timetable.v11\",\"routingEligible\":false,\"productionPromotionAllowed\":false,\"physicalTripIdentity\":\"not_proven\",\"timeBasis\":\"station_departure_minutes\",\"asOf\":\"2026-12-19\",\"patterns\":[],\"walks\":[]}')");
   fileDb.dispose();
   await File('${directory.path}/manifest.json').writeAsString(jsonEncode({
     'city': 'beijing',

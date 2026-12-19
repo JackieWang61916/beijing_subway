@@ -210,6 +210,10 @@ def _build_sqlite_contents(data: dict[str, Any], output_path: Path) -> None:
                 evidence_level TEXT NOT NULL,
                 PRIMARY KEY (station_id, from_line, to_line)
             );
+            CREATE TABLE timetable_package (
+                id INTEGER PRIMARY KEY CHECK (id = 1),
+                payload_json TEXT NOT NULL
+            );
             CREATE INDEX idx_segments_from ON segments(from_station, line_id);
             CREATE INDEX idx_transfers_station ON transfers(station_id, from_line);
             """
@@ -291,6 +295,12 @@ def _build_sqlite_contents(data: dict[str, Any], output_path: Path) -> None:
                 for transfer in data["transfers"]
             ),
         )
+        timetable_payload = data.get("timetablePackage")
+        if timetable_payload is not None:
+            cursor.execute(
+                "INSERT INTO timetable_package VALUES (1, ?)",
+                (json.dumps(timetable_payload, ensure_ascii=False, separators=(",", ":")),),
+            )
         connection.commit()
     finally:
         connection.close()
