@@ -158,7 +158,7 @@ class ReleaseInstaller {
 
     final nonce = '${DateTime.now().microsecondsSinceEpoch}';
     final staging = Directory('${activeDirectory.path}.staging-$nonce');
-    final backup = Directory('${activeDirectory.path}.backup-$nonce');
+    final backup = Directory('${activeDirectory.path}.backup');
 
     try {
       await staging.create(recursive: true);
@@ -190,14 +190,38 @@ class ReleaseInstaller {
         rethrow;
       }
 
-      if (await backup.exists()) {
-        await backup.delete(recursive: true);
-      }
       return activeRelease;
     } catch (_) {
       if (await staging.exists()) {
         await staging.delete(recursive: true);
       }
+      rethrow;
+    }
+  }
+
+  /// Restores the last verified active release retained beside [activeDirectory].
+  /// The current release is retained as a backup so the operation can be
+  /// audited and reversed by a later install.
+  Future<VerifiedRelease> rollback({required Directory activeDirectory}) async {
+    final backup = Directory('${activeDirectory.path}.backup');
+    if (!await backup.exists()) {
+      throw const ReleaseVerificationException('没有可回滚的数据包');
+    }
+    await ReleaseVerifier.verify(backup);
+    final nonce = '${DateTime.now().microsecondsSinceEpoch}';
+    final failed = Directory('${activeDirectory.path}.rollback-$nonce');
+    final hadActive = await activeDirectory.exists();
+    if (hadActive) await activeDirectory.rename(failed.path);
+    try {
+      await backup.rename(activeDirectory.path);
+      final activeRelease = await ReleaseVerifier.verify(activeDirectory);
+      if (await failed.exists()) await failed.rename(backup.path);
+      return activeRelease;
+    } catch (_) {
+      if (await activeDirectory.exists())
+        await activeDirectory.delete(recursive: true);
+      if (hadActive && await failed.exists())
+        await failed.rename(activeDirectory.path);
       rethrow;
     }
   }

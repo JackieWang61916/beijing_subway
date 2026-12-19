@@ -219,6 +219,30 @@ void main() {
     expect(route.steps.map((step) => step.toId), ['A:earlier', 'A:middle']);
   });
 
+  test('Yen K routes returns loopless directed alternatives', () {
+    final data = _network();
+    _rows(data, 'nodes').addAll([
+      _node('A:detourOne', '绕行一'),
+      _node('A:detourTwo', '绕行二'),
+    ]);
+    _rows(data, 'rideEdges').addAll([
+      _ride('A:start', 'A:detourOne'),
+      _ride('A:detourOne', 'A:middle'),
+      _ride('A:start', 'A:detourTwo'),
+      _ride('A:detourTwo', 'A:middle'),
+    ]);
+    final routes = CandidateMetroNetwork.fromJson(data)
+        .findKRoutesBetweenStationIds(['A:start'], ['A:middle'], k: 3);
+
+    expect(routes, hasLength(3));
+    expect(
+        routes.map((route) => route.steps.map((s) => s.toId).join('>')).toSet(),
+        hasLength(3));
+    for (final route in routes) {
+      expect(route.steps.map((step) => step.toId), isNot(contains('A:start')));
+    }
+  });
+
   test('rejects assets from a different data schema', () {
     expect(() => CandidateMetroNetwork.fromJson({'schema': 'other'}),
         throwsFormatException);

@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:metro_data/metro_data.dart';
+import 'package:crypto/crypto.dart';
 import 'package:test/test.dart';
 
 void main() {
@@ -111,6 +112,34 @@ void main() {
     expect(installed.manifest.version, '1.1.0');
     expect(await File('${active.path}/beijing.sqlite').exists(), isTrue);
     expect(await File('${active.path}/manifest.json').exists(), isTrue);
+
+    final incomingV2 = Directory('${directory.path}/incoming-v2')..createSync();
+    final v2Bytes = [7, 8, 9];
+    await File('${incomingV2.path}/beijing.sqlite').writeAsBytes(v2Bytes);
+    // Use a valid digest generated from the bytes before installing.
+    final v2Digest = await sha256
+        .bind(File('${incomingV2.path}/beijing.sqlite').openRead())
+        .first;
+    await File('${incomingV2.path}/manifest.json').writeAsString(jsonEncode({
+      'city': 'beijing',
+      'version': '1.2.0',
+      'schemaVersion': '1.1',
+      'generatedAt': '2026-12-07T10:00:00+08:00',
+      'database': {
+        'filename': 'beijing.sqlite',
+        'sizeBytes': 3,
+        'sha256': v2Digest.toString(),
+      },
+    }));
+    final installedV2 = await const ReleaseInstaller().install(
+      incomingDirectory: incomingV2,
+      activeDirectory: active,
+    );
+    expect(installedV2.manifest.version, '1.2.0');
+    final rolledBack = await const ReleaseInstaller().rollback(
+      activeDirectory: active,
+    );
+    expect(rolledBack.manifest.version, '1.1.0');
 
     final broken = Directory('${directory.path}/broken')..createSync();
     await File('${broken.path}/beijing.sqlite').writeAsBytes([9, 9, 9]);

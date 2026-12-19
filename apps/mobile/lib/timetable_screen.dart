@@ -80,6 +80,17 @@ class _RouteResultsState extends State<_RouteResults> {
       ? '${widget.assets.lineName(o.steps.first.lineId)}直达'
       : '经${o.via}';
 
+  Widget _evidenceNote({required bool timed}) {
+    final evidenceTime = timed
+        ? widget.assets.preview?.asOf
+        : widget.assets.network.asOf;
+    final audit = widget.assets.packageManifest['auditStatus'] ?? '未登记';
+    return MistNote(
+      '数据可信度：候选研究数据，未证明真实物理车次\n'
+      '证据更新时间：${evidenceTime ?? '未知'} · 审计状态：$audit',
+    );
+  }
+
   Widget _map(TimetableOption? chosen) {
     final assets = widget.assets;
     final nodes = assets.network.stationById;
@@ -366,6 +377,7 @@ class _RouteResultsState extends State<_RouteResults> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (widget.assets.preview == null) const MistNote('时刻数据不可用，已显示少换乘路线。'),
+        _evidenceNote(timed: false),
         const SizedBox(height: 9),
         _RouteSummary(
           route: route,
@@ -445,6 +457,8 @@ class _RouteResultsState extends State<_RouteResults> {
           ),
           const SizedBox(height: 10),
         ],
+        _evidenceNote(timed: true),
+        const SizedBox(height: 4),
         const MistNote('离线试算，非实时到站。步行估值不含进出站。'),
       ],
     );

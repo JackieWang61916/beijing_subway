@@ -60,6 +60,9 @@ Source: beijing_accessibility_rail_2024
 - Unknown/missing status remains unknown, never true.
 - 2024 records require current revalidation before being presented as current accessible facilities.
 
+设施和出口采集模板位于 `data/sources/official_station_facility_template.csv`。使用
+`tools/data_pipeline/official_station_facility_import.py` 生成候选层时，必须保留线路、站名、记录类型、来源 URL、页面更新时间和核验状态。导入结果默认 `routingEligible=false`，直到完成逐站复核。
+
 ## GitHub transfer metadata
 
 Source: beijing_subway_tools_github

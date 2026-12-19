@@ -248,14 +248,93 @@ class CandidateMetroNetwork {
   CandidateRoute? findRouteBetweenStationIds(
     Iterable<String> fromIds,
     Iterable<String> toIds,
-  ) {
-    final starts = fromIds
+  ) =>
+      _shortestRoute(fromIds, toIds);
+
+  /// Returns up to [k] loopless routes using Yen's root/spur deviations.
+  /// Costs are ordered by transfers, passenger ride stops and graph edges.
+  List<CandidateRoute> findKRoutesBetweenGroups(
+    CandidateStationGroup from,
+    CandidateStationGroup to, {
+    int k = 3,
+  }) =>
+      findKRoutesBetweenStationIds(from.stationIds, to.stationIds, k: k);
+
+  List<CandidateRoute> findKRoutesBetweenStationIds(
+    Iterable<String> fromIds,
+    Iterable<String> toIds, {
+    int k = 3,
+  }) {
+    if (k < 1) throw ArgumentError.value(k, 'k');
+    final first = _shortestRoute(fromIds, toIds);
+    if (first == null || first.steps.isEmpty || k == 1) {
+      return first == null ? const [] : [first];
+    }
+    final targets = toIds
         .where((id) => stationById[id]?.canBoard == true)
+        .toSet();
+    final accepted = <CandidateRoute>[first];
+    final acceptedSignatures = {_routeSignature(first)};
+    final candidates = <CandidateRoute>[];
+    final candidateSignatures = <String>{};
+
+    for (var iteration = 1; iteration < k; iteration++) {
+      final previous = accepted[iteration - 1];
+      for (var spurIndex = 0;
+          spurIndex < previous.steps.length;
+          spurIndex++) {
+        final rootSteps = previous.steps.take(spurIndex).toList();
+        final spurNode = previous.steps[spurIndex].fromId;
+        final rootNodes = <String>[
+          previous.steps.first.fromId,
+          for (final step in rootSteps) step.toId,
+        ];
+        final forbiddenNodes = rootNodes.take(rootNodes.length - 1).toSet();
+        final forbiddenEdges = <(String, String)>{};
+        for (final route in accepted) {
+          if (route.steps.length <= spurIndex ||
+              !_samePrefix(route.steps, rootSteps)) continue;
+          final edge = route.steps[spurIndex];
+          forbiddenEdges.add((edge.fromId, edge.toId));
+        }
+        final spur = _shortestRoute(
+          [spurNode],
+          targets,
+          forbiddenNodes: forbiddenNodes,
+          forbiddenEdges: forbiddenEdges,
+        );
+        if (spur == null) continue;
+        final combined = _routeFromSteps([...rootSteps, ...spur.steps]);
+        final signature = _routeSignature(combined);
+        if (acceptedSignatures.contains(signature) ||
+            !candidateSignatures.add(signature)) continue;
+        candidates.add(combined);
+      }
+      if (candidates.isEmpty) break;
+      candidates.sort(_compareRoutes);
+      final next = candidates.removeAt(0);
+      accepted.add(next);
+      acceptedSignatures.add(_routeSignature(next));
+    }
+    return List.unmodifiable(accepted);
+  }
+
+  CandidateRoute? _shortestRoute(
+    Iterable<String> fromIds,
+    Iterable<String> toIds, {
+    Set<String> forbiddenNodes = const <String>{},
+    Set<(String, String)> forbiddenEdges = const <(String, String)>{},
+  }) {
+    final starts = fromIds
+        .where((id) =>
+            stationById[id]?.canBoard == true && !forbiddenNodes.contains(id))
         .toSet()
         .toList()
       ..sort();
-    final targets =
-        toIds.where((id) => stationById[id]?.canBoard == true).toSet();
+    final targets = toIds
+        .where((id) =>
+            stationById[id]?.canBoard == true && !forbiddenNodes.contains(id))
+        .toSet();
     if (starts.isEmpty || targets.isEmpty) return null;
 
     const zero = (transfers: 0, rideStops: 0, edges: 0);
@@ -277,6 +356,8 @@ class CandidateMetroNetwork {
         return _buildRoute(current.nodeId, current.cost, previous);
       }
       for (final step in _adjacency[current.nodeId] ?? const []) {
+        if (forbiddenNodes.contains(step.toId) ||
+            forbiddenEdges.contains((step.fromId, step.toId))) continue;
         final arrivesAtRideStop =
             step.isRide && stationById[step.toId]!.canBoard;
         final nextCost = (
@@ -293,6 +374,70 @@ class CandidateMetroNetwork {
       }
     }
     return null;
+  }
+
+  static bool _samePrefix(
+      List<CandidateRouteStep> steps, List<CandidateRouteStep> prefix) {
+    if (steps.length < prefix.length) return false;
+    for (var i = 0; i < prefix.length; i++) {
+      if (steps[i].fromId != prefix[i].fromId ||
+          steps[i].toId != prefix[i].toId) return false;
+    }
+    return true;
+  }
+
+  static String _routeSignature(CandidateRoute route) => route.steps
+      .map((step) => '${step.fromId}>${step.toId}')
+      .join('|');
+
+  static int _compareRoutes(CandidateRoute a, CandidateRoute b) {
+    final transfers = a.transferCount.compareTo(b.transferCount);
+    if (transfers != 0) return transfers;
+    final stops = a.rideStops.compareTo(b.rideStops);
+    if (stops != 0) return stops;
+    final edges = a.steps.length.compareTo(b.steps.length);
+    return edges != 0
+        ? edges
+        : _routeSignature(a).compareTo(_routeSignature(b));
+  }
+
+  CandidateRoute _routeFromSteps(List<CandidateRouteStep> steps) {
+    var transfers = 0;
+    var rideStops = 0;
+    for (final step in steps) {
+      if (step.isRide) {
+        if (stationById[step.toId]!.canBoard) rideStops++;
+      } else {
+        transfers++;
+      }
+    }
+    var plannedSeconds = 0;
+    var unobservedEdges = 0;
+    var index = 0;
+    while (index < steps.length) {
+      final step = steps[index];
+      if (!step.isRide) {
+        index++;
+        continue;
+      }
+      final observation = _observations[step.fromId]
+          ?.where((path) => path.matches(steps, index))
+          .firstOrNull;
+      if (observation == null) {
+        unobservedEdges++;
+        index++;
+      } else {
+        plannedSeconds += observation.seconds;
+        index += observation.destinations.length;
+      }
+    }
+    return CandidateRoute._(
+      transferCount: transfers,
+      rideStops: rideStops,
+      operatorPlannedRideSec: unobservedEdges == 0 ? plannedSeconds : null,
+      unobservedRideEdges: unobservedEdges,
+      steps: List.unmodifiable(steps),
+    );
   }
 
   CandidateRoute _buildRoute(
