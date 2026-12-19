@@ -1,4 +1,6 @@
 import json
+import sqlite3
+from contextlib import closing
 from pathlib import Path
 
 import pytest
@@ -57,3 +59,61 @@ def test_matching_columns_and_no_invented_walk(data):
         for prev, nxt in zip(p["runs"], p["runs"][1:]):
             assert all(a <= b for a, b in zip(prev[2:], nxt[2:]))
     assert data == json.loads(Path("apps/mobile/assets/network_timetable.json").read_bytes())
+
+
+def test_l2_l10_loop_continuations_match_the_next_station_and_keep_order():
+    root = Path(__file__).resolve().parents[1]
+    index = root / "data/staging/fastest_route/2026-12-10-v6/timetable_index.sqlite"
+    network = root / "apps/mobile/assets/beijing_route_candidate.json"
+    timetable = root / "apps/mobile/assets/network_timetable.json"
+    if not index.is_file() or not network.is_file() or not timetable.is_file():
+        pytest.skip("Local full-network research assets are required")
+    nodes = {row["id"]: row["name"] for row in json.loads(network.read_bytes())["nodes"]}
+    patterns = json.loads(timetable.read_bytes())["patterns"]
+    with closing(sqlite3.connect(index.as_uri() + "?mode=ro&immutable=1", uri=True)) as db:
+        for pattern in patterns:
+            if pattern["lineId"] not in {"L2", "L10"}:
+                continue
+            for run in pattern["runs"]:
+                if not run[1]:
+                    continue
+                first = db.execute(
+                    "SELECT station,direction,date_group,departure_minute "
+                    "FROM departure_events WHERE event_id=?", (run[0],)
+                ).fetchone()
+                continuation = db.execute(
+                    "SELECT station,direction,date_group,departure_minute "
+                    "FROM departure_events WHERE event_id=?", (run[1],)
+                ).fetchone()
+                boundary_index = pattern["boardLimit"]
+                assert first is not None and continuation is not None
+                assert first[1:] == (
+                    pattern["direction"], pattern["dateGroup"], run[2]
+                )
+                assert continuation[:3] == (
+                    nodes[pattern["nodes"][boundary_index]],
+                    pattern["direction"], pattern["dateGroup"],
+                )
+                assert run[boundary_index + 2] > run[boundary_index + 1]
+
+
+def test_unknown_transfer_directions_remain_explicitly_conditional():
+    graph = json.loads(Path("apps/mobile/assets/beijing_route_candidate.json").read_bytes())
+    unknown_pairs = {
+        ("FS:code:9543", "YF:code:9237"),
+        ("YF:code:9237", "FS:code:9543"),
+        ("YZ-T1:code:7929", "YZ:code:9637"),
+        ("YZ:code:9637", "YZ-T1:code:7929"),
+    }
+    edges = {(edge["from"], edge["to"]): edge for edge in graph["transferEdges"]}
+    for pair in unknown_pairs:
+        edge = edges[pair]
+        assert edge["availableForTopologyQuery"] is True
+        assert any(item.get("sourceType") == "official_transfer_link"
+                   for item in edge["evidence"])
+        conditional = [item for item in edge["evidence"] if item.get("hasConditions")]
+        if pair in {
+            ("FS:code:9543", "YF:code:9237"),
+            ("YZ:code:9637", "YZ-T1:code:7929"),
+        }:
+            assert conditional

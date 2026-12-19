@@ -90,4 +90,13 @@ void main() {
         greaterThanOrEqualTo(planner.compare(a, b, 6, 465).first.endSeconds));
     expect(planner.compare(a, b, 6, 465).length, greaterThan(1));
   });
+  test('late-night queries are unavailable in all four supported day groups',
+      () {
+    for (final day in [1, 5, 6, 7]) {
+      expect(planner.compare(group('沙河'), group('九龙山'), day, 1380), isEmpty,
+          reason: 'day $day should not invent a late-night connection');
+      expect(planner.compare(group('北京南站'), group('国贸'), day, 1420), isEmpty,
+          reason: 'day $day should respect last-train cutoff');
+    }
+  });
 }
