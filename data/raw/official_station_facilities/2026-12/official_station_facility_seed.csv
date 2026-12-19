@@ -1,0 +1,16 @@
+lineName,stationName,kind,type,detail,sourceUrl,sourceUpdatedAt,verificationStatus
+1号线,复兴门,facility,toilet,站台开往四惠东方向车头,https://www.bjsubway.com/station/xltcx/line1/2013-08-19/14.html,2026-03,official_page_reviewed
+1号线,复兴门,facility,assistance_device,C口、上行车头,https://www.bjsubway.com/station/xltcx/line1/2013-08-19/14.html,2026-03,official_page_reviewed
+1号线,复兴门,facility,platform_lift,C口,https://www.bjsubway.com/station/xltcx/line1/2013-08-19/14.html,2026-03,official_page_reviewed
+1号线,复兴门,facility,ramp,C口,https://www.bjsubway.com/station/xltcx/line1/2013-08-19/14.html,2026-03,official_page_reviewed
+1号线,复兴门,facility,tactile_paving,有,https://www.bjsubway.com/station/xltcx/line1/2013-08-19/14.html,2026-03,official_page_reviewed
+1号线,复兴门,facility,accessible_toilet,站台开往苹果园方向车尾,https://www.bjsubway.com/station/xltcx/line1/2013-08-19/14.html,2026-03,official_page_reviewed
+1号线,复兴门,exit,service_location,B口、C口（页面未提供完整周边目的地清单）,https://www.bjsubway.com/station/xltcx/line1/2013-08-19/14.html,2026-03,official_page_partial
+2号线,复兴门,facility,toilet,站台开往长椿街方向车头,https://www.bjsubway.com/station/xltcx/line2/2013-08-26/275.html,2024-12,official_page_reviewed
+2号线,复兴门,facility,ticket_machine,A口、D口,https://www.bjsubway.com/station/xltcx/line2/2013-08-26/275.html,2024-12,official_page_reviewed
+2号线,复兴门,facility,police,1号线站厅,https://www.bjsubway.com/station/xltcx/line2/2013-08-26/275.html,2024-12,official_page_reviewed
+2号线,复兴门,facility,platform_lift,A、C口,https://www.bjsubway.com/station/xltcx/line2/2013-08-26/275.html,2024-12,official_page_reviewed
+2号线,复兴门,facility,ramp,A口,https://www.bjsubway.com/station/xltcx/line2/2013-08-26/275.html,2024-12,official_page_reviewed
+2号线,复兴门,facility,tactile_paving,有,https://www.bjsubway.com/station/xltcx/line2/2013-08-26/275.html,2024-12,official_page_reviewed
+2号线,复兴门,facility,accessible_toilet,站台开往长椿街方向车头,https://www.bjsubway.com/station/xltcx/line2/2013-08-26/275.html,2024-12,official_page_reviewed
+2号线,复兴门,exit,service_location,A口、D口（页面未提供完整周边目的地清单）,https://www.bjsubway.com/station/xltcx/line2/2013-08-26/275.html,2024-12,official_page_partial
