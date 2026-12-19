@@ -1,4 +1,6 @@
 import json
+
+import pytest
 from pathlib import Path
 
 from tools.data_pipeline.network_timetable_review_queue import build_queue
@@ -6,7 +8,10 @@ from tools.data_pipeline.network_timetable_review_queue import build_queue
 
 def test_review_queue_contains_all_withheld_l1_l8_records():
     root=Path(__file__).resolve().parents[1]
-    timetable=json.loads((root/"apps/mobile/assets/network_timetable.json").read_bytes())
+    timetable_path=root/"apps/mobile/assets/network_timetable.json"
+    if not timetable_path.is_file():
+        pytest.skip("Local full-network assets are not part of the public repository")
+    timetable=json.loads(timetable_path.read_bytes())
     queue=build_queue(timetable)
     assert len(queue)==22
     assert sum(item["lineId"]=="L8" for item in queue)==18
