@@ -17,6 +17,7 @@ def data():
 def test_all_stations_and_directions(data):
     graph = json.loads(Path("apps/mobile/assets/beijing_route_candidate.json").read_bytes())
     ids = {n["id"] for n in graph["nodes"] if n["canBoardInCandidate"]}
+    assert data["auditStatus"] == "p0_scope_reviewed_2026-12-19"
     assert data["routingEligible"] is data["productionPromotionAllowed"] is False
     assert len(data["walks"]) == 217
     assert len(ids) == 540

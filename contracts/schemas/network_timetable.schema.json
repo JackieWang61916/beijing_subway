@@ -5,6 +5,7 @@
   "additionalProperties": false,
   "required": [
     "schema",
+    "auditStatus",
     "routingEligible",
     "productionPromotionAllowed",
     "physicalTripIdentity",
@@ -21,6 +22,9 @@
   "properties": {
     "schema": {
       "const": "metromind.network_timetable.v11"
+    },
+    "auditStatus": {
+      "const": "p0_scope_reviewed_2026-12-19"
     },
     "routingEligible": {
       "const": false

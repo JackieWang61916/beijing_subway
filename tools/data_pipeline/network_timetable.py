@@ -159,7 +159,8 @@ def compile_timetable():
             events, _ = load_service_day(index, line, payload)
             patterns.extend(_patterns(payload, line, events, node, rides, audit,
                                       audit_details))
-    return dict(schema="metromind.network_timetable.v11", routingEligible=False,
+    return dict(schema="metromind.network_timetable.v11", auditStatus="p0_scope_reviewed_2026-12-19",
+                routingEligible=False,
                 productionPromotionAllowed=False, physicalTripIdentity="not_proven",
                 timeBasis="station_departure_minutes", evidenceLevel="candidate",
                 sourceId="beijing_v6_service_day_replay", asOf=graph["asOf"],
