@@ -2,7 +2,7 @@
 
 ## Offline network timetable comparison
 
-`NetworkTimetable.fromJson(network, data)` loads the local V11 timetable. Pass two station groups, weekday (1–7), and minute at the origin platform (0–1439) to `compare`. Optional buffer and missing-walk assumptions are in seconds. Results include the first feasible comparison by destination clock and up to two alternatives using different transfers. An empty list means the data cannot support a connection under those inputs.
+`NetworkTimetable.fromJson(network, data)` loads the local V11 timetable. Pass two station groups, weekday (1–7), and minute at the origin platform (0–1439) to `compare`. Optional buffer and missing-walk assumptions are in seconds. `maxRoutes` controls K route deviations, while `paretoOnly` retains only non-dominated time, transfer and walking profiles. The default keeps the UI's three-route slice. An empty list means the data cannot support a connection under those inputs.
 
 The experiment uses candidate departure clocks and keeps both event keys for inferred loop joins. It does not instantiate production scheduled connections. The V10 corridor fixture remains for historical regression tests and is excluded from the app bundle.
 
