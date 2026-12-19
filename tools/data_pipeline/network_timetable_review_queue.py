@@ -11,6 +11,9 @@ FIRST_LAST_PATH="data/2026/2026-10/processed/first_last.jsonl"
 DEPARTURES_SHA256="10BF450374A3801EF8740079CBBC29911247124781B42982090680AA1C2F94AA"
 FIRST_LAST_SHA256="C52B906DDEE0F3746652DAE41E385B035AF138F4FF439BFCCF610431BA71C759"
 LINE_NAMES={"L8":"8号线","L1-BT":"1号线八通线"}
+CONFIRMED_L8_MINUTES={437,465,493,521,549,577,605,633,661,689,717,745,773,801,829,585}
+ARCHIVE_CONFLICTS={("L8","工作日","木樨园","海户屯",1401),
+                   ("L8","双休日","金鱼胡同","王府井",1212)}
 
 def _load_jsonl(path: Path|None)->list[dict[str,Any]]:
     if not path or not path.is_file(): return []
@@ -43,12 +46,29 @@ def build_queue(timetable,departures=(),first_last=()):
         first_last_records=[r for r in first_last if r.get("line_name")==LINE_NAMES[line] and r.get("station") in {station,destination}]
         evidence=[_source_candidate(DEPARTURES_PATH,DEPARTURES_SHA256,r) for r in source_records[:8]]
         if first_last_records:evidence.append(_source_candidate(FIRST_LAST_PATH,FIRST_LAST_SHA256))
+        from_minute=detail.get("fromMinute")
+        conflict_key=(line,detail.get("dateGroup"),station,destination,from_minute)
+        if conflict_key in ARCHIVE_CONFLICTS:
+            review_status="withheld_archive_month_mismatch"
+            conclusion="source_month_conflict_no_current_month_seconds"
+        elif line=="L8" and from_minute in CONFIRMED_L8_MINUTES:
+            review_status="withheld_confirmed_minute_no_seconds"
+            conclusion="source_image_confirms_same_minute_no_seconds"
+        else:
+            review_status="pending_manual_review"
+            conclusion=None
         item={"queueId":f"p0-{line.lower()}-{len(queue)+1:03d}","lineId":line,"direction":detail.get("direction"),
             "dateGroup":detail.get("dateGroup"),"station":station,"toStation":destination,
             "issueType":"adjacent_station_same_minute" if reason=="non_increasing_time" else "short_or_partial_route_station_count",
             "reason":reason,"eventIds":[v for k in ("fromEventId","toEventId") if (v:=detail.get(k)) is not None],
             "currentCandidate":{k:detail[k] for k in ("fromMinute","toMinute","ordinal","stationCounts","routeNames") if k in detail},
-            "sourceCandidates":evidence,"reviewStatus":"pending_manual_review","conclusion":None,
+            "sourceCandidates":evidence,"reviewStatus":review_status,"conclusion":conclusion,
+            "manualReview":({"checkedOn":"2026-12-19","archiveMonth":"2026-10",
+                             "secondsEvidence":False,"sameMinuteVisible":True}
+                            if review_status=="withheld_confirmed_minute_no_seconds" else
+                            {"checkedOn":"2026-12-19","archiveMonth":"2026-10",
+                             "secondsEvidence":False,"sameMinuteVisible":False}
+                            if review_status=="withheld_archive_month_mismatch" else None),
             "allowedActions":["verified","withheld","source_missing"],
             "doNotDo":["do_not_add_one_minute_automatically","do_not_use_planner_duration_as_arrival",
                        "do_not_extend_a_short_route_to_full_route"]}

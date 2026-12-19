@@ -21,6 +21,14 @@
 
 当前暂扣明细是 4 条站点计数不相等和 18 条相邻站分钟不递增。计数不相等主要是短交路、始发或回库交路的站点范围不同，不能通过补记录修正。相邻站相同分钟没有秒级证据，继续保留为暂扣，不能把分钟差当作真实到发秒数。
 
+### 2026-12-19 原图复核结果
+
+- 8号线 18 条记录中，16 条在固定 GitHub 提交的 2026-10 原始图片中能看到两站同一分钟。图片仍没有秒级信息，结论为 `withheld_confirmed_minute_no_seconds`，没有改写时间。
+- 2 条与该外部归档月份的分钟表存在差异，结论为 `withheld_archive_month_mismatch`。它们是双休日 20:12 金鱼胡同→王府井，以及工作日 14:01 木樨园→海户屯。不同归档月份不能直接覆盖当前时刻包。
+- 1号线八通线 4 条短交路尚未获得逐车或逐图的足够交路证据，继续保持 `pending_manual_review`。
+
+复核记录已经写入 `data/sources/network_timetable_review_queue.jsonl` 和对应 Markdown 表格。当前队列的结论数量是 16 条原图确认同分钟但缺秒、2 条跨月份冲突、4 条待核。
+
 ## GitHub 候选资料复核
 
 本轮检查了 [MuNingWang/beijing-subway-timetables](https://github.com/MuNingWang/beijing-subway-timetables)。该仓库保存 2026-10 北京地铁官方时刻表原图、OCR 分钟表和首末班记录，可作为 P0 复核来源。

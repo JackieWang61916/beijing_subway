@@ -9,24 +9,24 @@
 | p0-l1-bt-002 | L1-BT | 西行 | 工作日 | 四惠东 → 苹果园 | short_or_partial_route_station_count | 无 | pending_manual_review |
 | p0-l1-bt-003 | L1-BT | 西行 | 工作日 | 四惠 → 苹果园 | short_or_partial_route_station_count | 无 | pending_manual_review |
 | p0-l1-bt-004 | L1-BT | 西行 | 工作日 | 复兴门 → 苹果园 | short_or_partial_route_station_count | 无 | pending_manual_review |
-| p0-l8-005 | L8 | 北行 | 工作日 | 海户屯 → 木樨园 | adjacent_station_same_minute | 355069, 350608 | pending_manual_review |
-| p0-l8-006 | L8 | 南行 | 双休日 | 金鱼胡同 → 王府井 | adjacent_station_same_minute | 361183, 357344 | pending_manual_review |
-| p0-l8-007 | L8 | 南行 | 双休日 | 金鱼胡同 → 王府井 | adjacent_station_same_minute | 361187, 357348 | pending_manual_review |
-| p0-l8-008 | L8 | 南行 | 双休日 | 金鱼胡同 → 王府井 | adjacent_station_same_minute | 361191, 357352 | pending_manual_review |
-| p0-l8-009 | L8 | 南行 | 双休日 | 金鱼胡同 → 王府井 | adjacent_station_same_minute | 361195, 357356 | pending_manual_review |
-| p0-l8-010 | L8 | 南行 | 双休日 | 金鱼胡同 → 王府井 | adjacent_station_same_minute | 361199, 357360 | pending_manual_review |
-| p0-l8-011 | L8 | 南行 | 双休日 | 金鱼胡同 → 王府井 | adjacent_station_same_minute | 361203, 357364 | pending_manual_review |
-| p0-l8-012 | L8 | 南行 | 双休日 | 金鱼胡同 → 王府井 | adjacent_station_same_minute | 361207, 357368 | pending_manual_review |
-| p0-l8-013 | L8 | 南行 | 双休日 | 金鱼胡同 → 王府井 | adjacent_station_same_minute | 361211, 357372 | pending_manual_review |
-| p0-l8-014 | L8 | 南行 | 双休日 | 金鱼胡同 → 王府井 | adjacent_station_same_minute | 361215, 357376 | pending_manual_review |
-| p0-l8-015 | L8 | 南行 | 双休日 | 金鱼胡同 → 王府井 | adjacent_station_same_minute | 361219, 357380 | pending_manual_review |
-| p0-l8-016 | L8 | 南行 | 双休日 | 金鱼胡同 → 王府井 | adjacent_station_same_minute | 361223, 357384 | pending_manual_review |
-| p0-l8-017 | L8 | 南行 | 双休日 | 金鱼胡同 → 王府井 | adjacent_station_same_minute | 361227, 357388 | pending_manual_review |
-| p0-l8-018 | L8 | 南行 | 双休日 | 金鱼胡同 → 王府井 | adjacent_station_same_minute | 361231, 357392 | pending_manual_review |
-| p0-l8-019 | L8 | 南行 | 双休日 | 金鱼胡同 → 王府井 | adjacent_station_same_minute | 361235, 357396 | pending_manual_review |
-| p0-l8-020 | L8 | 南行 | 双休日 | 金鱼胡同 → 王府井 | adjacent_station_same_minute | 361239, 357400 | pending_manual_review |
-| p0-l8-021 | L8 | 南行 | 双休日 | 金鱼胡同 → 王府井 | adjacent_station_same_minute | 361313, 357474 | pending_manual_review |
-| p0-l8-022 | L8 | 南行 | 工作日 | 木樨园 → 海户屯 | adjacent_station_same_minute | 351102, 355563 | pending_manual_review |
+| p0-l8-005 | L8 | 北行 | 工作日 | 海户屯 → 木樨园 | adjacent_station_same_minute | 355069, 350608 | withheld_confirmed_minute_no_seconds |
+| p0-l8-006 | L8 | 南行 | 双休日 | 金鱼胡同 → 王府井 | adjacent_station_same_minute | 361183, 357344 | withheld_confirmed_minute_no_seconds |
+| p0-l8-007 | L8 | 南行 | 双休日 | 金鱼胡同 → 王府井 | adjacent_station_same_minute | 361187, 357348 | withheld_confirmed_minute_no_seconds |
+| p0-l8-008 | L8 | 南行 | 双休日 | 金鱼胡同 → 王府井 | adjacent_station_same_minute | 361191, 357352 | withheld_confirmed_minute_no_seconds |
+| p0-l8-009 | L8 | 南行 | 双休日 | 金鱼胡同 → 王府井 | adjacent_station_same_minute | 361195, 357356 | withheld_confirmed_minute_no_seconds |
+| p0-l8-010 | L8 | 南行 | 双休日 | 金鱼胡同 → 王府井 | adjacent_station_same_minute | 361199, 357360 | withheld_confirmed_minute_no_seconds |
+| p0-l8-011 | L8 | 南行 | 双休日 | 金鱼胡同 → 王府井 | adjacent_station_same_minute | 361203, 357364 | withheld_confirmed_minute_no_seconds |
+| p0-l8-012 | L8 | 南行 | 双休日 | 金鱼胡同 → 王府井 | adjacent_station_same_minute | 361207, 357368 | withheld_confirmed_minute_no_seconds |
+| p0-l8-013 | L8 | 南行 | 双休日 | 金鱼胡同 → 王府井 | adjacent_station_same_minute | 361211, 357372 | withheld_confirmed_minute_no_seconds |
+| p0-l8-014 | L8 | 南行 | 双休日 | 金鱼胡同 → 王府井 | adjacent_station_same_minute | 361215, 357376 | withheld_confirmed_minute_no_seconds |
+| p0-l8-015 | L8 | 南行 | 双休日 | 金鱼胡同 → 王府井 | adjacent_station_same_minute | 361219, 357380 | withheld_confirmed_minute_no_seconds |
+| p0-l8-016 | L8 | 南行 | 双休日 | 金鱼胡同 → 王府井 | adjacent_station_same_minute | 361223, 357384 | withheld_confirmed_minute_no_seconds |
+| p0-l8-017 | L8 | 南行 | 双休日 | 金鱼胡同 → 王府井 | adjacent_station_same_minute | 361227, 357388 | withheld_confirmed_minute_no_seconds |
+| p0-l8-018 | L8 | 南行 | 双休日 | 金鱼胡同 → 王府井 | adjacent_station_same_minute | 361231, 357392 | withheld_confirmed_minute_no_seconds |
+| p0-l8-019 | L8 | 南行 | 双休日 | 金鱼胡同 → 王府井 | adjacent_station_same_minute | 361235, 357396 | withheld_confirmed_minute_no_seconds |
+| p0-l8-020 | L8 | 南行 | 双休日 | 金鱼胡同 → 王府井 | adjacent_station_same_minute | 361239, 357400 | withheld_confirmed_minute_no_seconds |
+| p0-l8-021 | L8 | 南行 | 双休日 | 金鱼胡同 → 王府井 | adjacent_station_same_minute | 361313, 357474 | withheld_archive_month_mismatch |
+| p0-l8-022 | L8 | 南行 | 工作日 | 木樨园 → 海户屯 | adjacent_station_same_minute | 351102, 355563 | withheld_archive_month_mismatch |
 
 ## 复核规则
 
