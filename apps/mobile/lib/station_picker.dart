@@ -91,8 +91,10 @@ class _StationPickerState extends State<_StationPicker> {
   late final _assets = widget.assets;
   late final _index = {
     for (final g in _assets.network.stationGroups)
-      g: '${g.name} ${_assets.lineNamesFor(g)} ${g.lineIds.join(' ')}'
-          .toLowerCase(),
+      g:
+          '${g.name} ${g.stations.expand((s) => s.aliases).join(' ')} '
+                  '${_assets.lineNamesFor(g)} ${g.lineIds.join(' ')}'
+              .toLowerCase(),
   };
 
   @override

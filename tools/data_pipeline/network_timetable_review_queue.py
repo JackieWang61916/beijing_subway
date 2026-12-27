@@ -1,6 +1,7 @@
 """Build the P0 review queue for withheld timetable and transfer evidence."""
 from __future__ import annotations
 import argparse,json
+from collections import defaultdict
 from pathlib import Path
 from typing import Any
 
@@ -21,11 +22,11 @@ L1_OFFICIAL_SOURCES = [
         "sourceMonthMatch": False,
     },
     {
-        "sourceId": "mtr_line1_timetable_current",
+        "sourceId": "mtr_line1_distances",
         "publisher": "北京京港地铁有限公司",
         "url": "https://www.mtr.bj.cn/service/line/timetable/line-1.html",
         "publishedAt": None,
-        "evidence": "现行1号线站序与四惠、四惠东边界关系",
+        "evidence": "站序与站间距参考，不提供可登乘班次证据",
         "sourceMonthMatch": False,
     },
     {
@@ -52,6 +53,7 @@ ARCHIVE_CONFLICTS={("L8","工作日","木樨园","海户屯",1401),
                    ("L8","双休日","金鱼胡同","王府井",1212)}
 
 TRANSFER_QUEUE_PATH = Path(__file__).resolve().parents[2] / "data/sources/network_transfer_review_queue.jsonl"
+P0 = TRANSFER_QUEUE_PATH.parent / "p0_2026-12-27"
 
 def _load_jsonl(path: Path|None)->list[dict[str,Any]]:
     if not path or not path.is_file(): return []
@@ -125,22 +127,160 @@ def build_queue(timetable,departures=(),first_last=(),transfer_reviews=None):
     if transfer_reviews is None:
         transfer_reviews = _load_jsonl(TRANSFER_QUEUE_PATH)
     queue.extend(transfer_reviews)
+    if timetable.get("auditStatus") == "p0_crosschecked_2026-12-27":
+        _current_checks(queue, timetable)
     return queue
 
+
+def _current_checks(queue, timetable):
+    receipts = {s["key"]: s for s in _load_jsonl(P0 / "receipts.jsonl")}
+    images = {x["sha256"]: x for x in receipts.values() if x["key"].startswith("images/")}
+    prior = {(s["direction"], s["dateGroup"], *s["stations"]): s["candidates"]
+             for s in _load_jsonl(P0 / "prior_images.jsonl")}
+    transfers = {(s["fromNode"], s["toNode"]): s for s in _load_jsonl(P0 / "transfers.jsonl")}
+    details = timetable["withheldDetails"]
+    check_date = "2026-12-27"
+
+    def source(key):
+        return {**receipts[key], "licenseStatus": "publicly_viewable_reuse_permission_pending_review",
+                "evidenceLevel": "operator_publication"}
+
+    held = [r for r in details if r["lineId"] in {"L1-BT","L8"}]
+    original = [r for r in queue if r["lineId"] in {"L1-BT","L8"}]
+    for item, detail in zip(original, held, strict=True):
+        if detail["lineId"] != item["lineId"]:
+            raise ValueError("暂扣队列与事件不对应")
+        item["manualReview"]["checkedOn"] = check_date
+        if detail["lineId"] == "L1-BT":
+            key = {("复兴门", "工作日"): "2095", ("复兴门", "双休日"): "2096",
+                   ("四惠东", "工作日"): "2129", ("四惠", "工作日"): "2217"}[item["station"], item["dateGroup"]]
+            item["eventIds"] = detail["heldEventIds"]
+            item["currentCandidate"].update({k: detail[k] for k in
+                ("heldOrdinal", "heldFirstMinute", "heldLastMinute", "missingTerminal", "recoveredCompleteRuns")})
+            item["reviewStatus"] = "withheld_missing_terminal_event"
+            item["conclusion"] = "complete_ranks_recovered_missing_terminal_not_padded"
+            item["manualReview"].update(lastObservedStation="古城", boardingConfirmed=False,
+                                        sameServiceMonthProven=False, sameMonthSourceScope="station_notice_only",
+                                        trace="p0_2026-12-27/short_turn_events.jsonl",
+                                        physicalTripConfirmed=False, derivedTerminalMissing=True)
+            item["sourceCandidates"].extend([source("getTimeinfos"), source("images/" + key + ".jpg"),
+                source("images/2102.jpg" if item["dateGroup"] == "工作日" else "images/2104.jpg")])
+        else:
+            key = (item["direction"], item["dateGroup"], item["station"], item["toStation"])
+            minutes = {("北行", "工作日", "海户屯", "木樨园"): {585},
+                       ("南行", "双休日", "金鱼胡同", "王府井"): {*range(437, 830, 28), 1212},
+                       ("南行", "工作日", "木樨园", "海户屯"): {1401}}
+            minute = detail["fromMinute"]
+            if minute not in minutes.get(key, set()) or minute != detail["toMinute"]:
+                raise ValueError(f"相邻站时刻超出原图复核范围 {key} {minute}")
+            item["sourceCandidates"] = [source(images[s["sourceImageSha256"]]["key"]) for s in prior[key]]
+            item["reviewStatus"] = "withheld_confirmed_minute_no_seconds"
+            item["conclusion"] = "same_minute_confirmed_by_both_official_images"
+            item["manualReview"] = dict(checkedOn=check_date, clock=f"{minute//60:02}:{minute%60:02}",
+                sameMinuteVisible=True, secondsEvidence=False, physicalTripConfirmed=False,
+                sameServiceMonthProven=False, previousArchiveImageSha256Match=True)
+    for item in (r for r in queue if r["issueType"]=="transfer_direction_and_type"):
+        current = item["currentCandidate"]
+        observation = transfers[current["fromNode"], current["toNode"]]
+        gap, = observation["observedGapsSec"]
+        current.update(plannerGapSec=gap, timingSeconds=None)
+        item["sourceCandidates"] = [s for s in item["sourceCandidates"] if not s.get("key")]
+        item["sourceCandidates"].append(source(observation["observations"][0]))
+        item["manualReview"].update(checkedOn=check_date, sameMonthPlanner=True, measuredWalkingTime=False)
+    for detail in (r for r in details if r["lineId"] not in {"L1-BT","L8"}):
+        if detail["reason"] != "official_chart_conflict":
+            raise ValueError(f"未分类的暂扣事件 {detail['reason']}")
+        queue.append(dict(queueId=f"p0-l22-{len(queue)+1:03d}", lineId=detail["lineId"],
+            direction=detail["direction"], dateGroup=detail["dateGroup"], station=detail["fromStation"],
+            toStation=detail["toStation"], eventIds=detail["heldEventIds"], issueType=detail["reason"],
+            currentCandidate=dict(firstMinute=detail["firstMinute"], conflicts=detail["conflicts"]),
+            sourceCandidates=[source(x["sourceKey"]) for x in detail["conflicts"]],
+            reviewStatus="withheld_official_image_disagreement",
+            conclusion="quarantined_entire_chain_without_retiming", manualReview=dict(checkedOn=check_date,
+                physicalTripConfirmed=False, secondsEvidence=False)))
+    for link in timetable.get("withheldThroughServices", []):
+        for conflict in link["conflicts"]:
+            queue.append(dict(queueId=f"p0-through-{conflict['eventId']}", lineId="L9→FS", direction="南行→出城",
+                dateGroup=link["dateGroup"], station=conflict["station"],toStation="阎村东",
+                issueType="through_station_minute_conflict", eventIds=[link["firstEventId"],conflict["eventId"],link["nextEventId"]],
+                currentCandidate=dict(**conflict,seamMinute=link["seamMinute"]),sourceCandidates=[
+                    source(conflict["sourceKey"]),source("images/415.jpg"),source("images/1017.jpg")],
+                reviewStatus="withheld_through_link",conclusion="do_not_link_at_guogongzhuang_or_edit_station_time",
+                manualReview=dict(checkedOn=check_date,physicalTripConfirmed=False,secondsEvidence=False)))
+    for dispute in timetable.get("boardingDisputes", []):
+        if dispute["node"] != "YF:code:9237" or dispute["firstEventId"] != 383976:
+            raise ValueError("未登记的上车争议，请补齐车站和方向证据")
+        queue.append(dict(queueId=f"p0-boarding-{dispute['firstEventId']}", lineId="YF",
+            direction=dispute["direction"], dateGroup=dispute["dateGroup"], station="阎村东", toStation="燕山",
+            eventIds=[dispute["firstEventId"]], issueType="official_boarding_dispute",
+            currentCandidate={k: dispute[k] for k in ("node", "publishedLast", "chartLast", "message")},
+            sourceCandidates=[source(k) for k in dispute["sourceKeys"]], reviewStatus="warning_candidate_only",
+            conclusion="warn_on_boarding_compare_alternative_without_retiming",
+            manualReview=dict(checkedOn=check_date, nextStop="紫草坞", nextStopLast=1352,
+                              physicalTripConfirmed=False, secondsEvidence=False, boardingConfirmed=False)))
+    exceptions = defaultdict(list)
+    for r in _load_jsonl(P0 / "boundary_exceptions.jsonl"):
+        exceptions[r["lineId"], r["station"], r["direction"]].append(r)
+    for i, ((line, station, direction), records) in enumerate(sorted(exceptions.items()), 1):
+        missing = all(r["status"] == "no_public_boundary" for r in records)
+        keys = {r.get("sourceKey", "getTimeinfos") for r in records}
+        if line == "DAE" and station == "大兴机场":
+            keys.update(["images/m26-6.jpg", "images/m26-7.jpg", "moa/bounds-26"])
+        if missing:
+            keys.add("lineStations")
+        queue.append(dict(queueId=f"p0-boundary-{i:03d}", lineId=line, direction=direction,
+            dateGroup=",".join(str(r["day"]) for r in records), station=station,
+            toStation=records[0].get("fullTo") or station, eventIds=[],
+            issueType="missing_public_boundary" if missing else "station_boundary_discrepancy",
+            currentCandidate={"comparisons":records}, sourceCandidates=[source(k) for k in sorted(keys)],
+            reviewStatus="source_missing" if missing else "withheld_boundary_difference",
+            conclusion="no_matching_public_first_last" if missing else "keep_reference_separate_from_trip_events"))
+
+    gaps={r["sourceKey"]:r["firstEventIds"] for r in timetable.get("boardingGaps",[])}
+    peer={r["lineId"]:r for r in _load_jsonl(P0/"peer_versions.jsonl")}
+    photos={p["key"]:p for p in _load_jsonl(P0/"poster_inventory.jsonl")}
+    for key,photo in photos.items():
+        if photo["status"] not in {"operator_conflict","review_required"}:
+            continue
+        dwell = photo["status"]=="review_required"
+        attached = [photos[k] for k in [key,*photo.get("linkedPanels",[])]]
+        sources=[{k:r[k] for k in ("url","key","sha256","collectedAt","licenseStatus")} for r in attached]
+        if photo.get("peerStatus"):
+            sources.append(peer[photo["lineId"]])
+        candidate = {k:photo[k] for k in ("observedCount","referenceCount","observedSha256","referenceSha256",
+                     "sampleReferenceMinute","sampleImageMinute","peerStatus") if k in photo}
+        candidate.update(retimed=False, warningAtBoarding=key in gaps)
+        queue.append(dict(queueId="p0-poster-"+Path(key).stem, lineId=photo["lineId"],direction=photo["direction"],
+            dateGroup=photo["dateGroup"],station=photo["station"],toStation=photo["station"],
+            issueType="dwell_supplement_scope" if dwell else "poster_sequence_difference",
+            eventIds=gaps.get(key,[]), eventIdBasis="first_event_of_affected_run",
+            currentCandidate=candidate,sourceCandidates=sources,
+            reviewStatus="warning_candidate_only" if key in gaps else "withheld_clock_update",
+            conclusion="review_supplemental_stop_scope" if dwell else "no_same_month_second_level_arrival_evidence",
+            manualReview=dict(checkedOn=check_date, note=photo["note"],secondsEvidence=False,
+                              physicalTripConfirmed=False)))
+
 def markdown(queue):
-    lines=["# P0 全网时刻与换乘复核队列","","本队列列出 8 号线相同分钟、1 号线八通线短交路，以及四条换乘方向和站内/站外属性记录。",
-        "候选来源来自固定提交和官方页面。未取得同月秒级到发或步行测量前，不覆盖产品数值。","",
+    lines=["# P0 全网时刻与换乘复核队列","",f"共 {len(queue)} 个复核项。日期编号 1、5、6、7 对应周一至周四、周五、周六、周日。",
+        "保留原始事件与来源指纹。站点边界汇总没有单一车次 ID，具体差值见同名 JSONL。规划累计秒差不作为步行秒数。",
+        "8 号线 18 组原图均可见同一分钟。服务分钟 1401 对应 23:21。1 号线 38 条完整链恢复，缺派生终点的 4 条仍暂扣。",
+        "22 号线 2 条工作日东行链与逐站图冲突，整链暂扣。首末车不同口径或资料缺失另列复核。",
+        "燕房线阎村东双休日站图 22:19 与汇总 22:30 不一致。仅在该站上车时提示风险，见[排除争议班次后的末班复算](last_train_reachability_matrix.md)。",
+        "房山线与 9 号线工作日跨线标识共 414 个。15 对候选可接续，另 3 对各有一站相差 1 分钟，保留分段记录、暂扣直通。","",
+        "站图项按图片计数，可与同站的首末班、直通或暂扣项重叠。事件列给出受影响候选链的首事件编号。原始证据见[逐图指纹](p0_2026-12-27/poster_inventory.jsonl)。","",
         "| ID | 线路 | 方向 | 日期组 | 车站 | 问题 | 事件 | 状态 |",
         "| --- | --- | --- | --- | --- | --- | --- | --- |"]
     for item in queue:
-        events=", ".join(str(x) for x in item.get("eventIds", [])) or "无"
+        ids = item.get("eventIds", [])
+        events = (f"{ids[0]} … {ids[-1]}（{len(ids)} 项）" if len(ids) > 2
+                  else ", ".join(str(x) for x in ids) or "—")
         lines.append(f"| {item['queueId']} | {item['lineId']} | {item['direction']} | {item['dateGroup']} | {item['station']} → {item['toStation']} | {item['issueType']} | {events} | {item['reviewStatus']} |")
     lines += ["","## 复核规则","","- 先核对原始官方图片和图片 SHA-256。",
-        "- 相邻站相同分钟只有在原图或秒级来源明确时才改写。",
+        "- 改写已有分钟必须同时取得相同服务月份、可追溯来源及秒级到发语义。分钟相同不自动加一。",
         "- 短交路不能补成全程车，必须确认可登乘范围和终点。",
         "- 换乘方向和站内/站外属性可先按官方拓扑确认，步行秒数仍需同月或实测来源。",
-        "- 结论只能写 verified、withheld 或 source_missing。",
-        "- 未完成复核的记录不设置 routingEligible=true。","",f"候选仓库：{REPO_URL}，提交：{COMMIT}。"]
+        "- 图示与较新参考表一致时仅对受影响的上车事件提示风险。任何站图差异均不自动写入发车分钟。",
+        "- 未完成复核的记录不设置 routingEligible=true。","",f"历史指纹对照见 [MuNingWang 的十月归档]({REPO_URL}/tree/{COMMIT})。"]
     return "\n".join(lines)+"\n"
 
 def main(argv=None):

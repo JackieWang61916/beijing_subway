@@ -22,8 +22,13 @@ def _walk_key(walk: dict[str, Any]) -> str:
 
 
 def diff_documents(before: dict[str, Any], after: dict[str, Any]) -> dict[str, Any]:
-    before_patterns = {_pattern_key(item): _digest(item) for item in before.get("patterns", [])}
-    after_patterns = {_pattern_key(item): _digest(item) for item in after.get("patterns", [])}
+    def grouped(document):
+        groups = {}
+        for pattern in document.get("patterns", []):
+            groups.setdefault(_pattern_key(pattern), []).append(_digest(pattern))
+        return {k: _digest(sorted(values)) for k, values in groups.items()}
+
+    before_patterns, after_patterns = grouped(before), grouped(after)
     before_walks = {_walk_key(item): _digest(item) for item in before.get("walks", [])}
     after_walks = {_walk_key(item): _digest(item) for item in after.get("walks", [])}
 
@@ -39,8 +44,8 @@ def diff_documents(before: dict[str, Any], after: dict[str, Any]) -> dict[str, A
         "beforeSchema": before.get("schema"),
         "afterSchema": after.get("schema"),
         "patterns": {
-            "before": len(before_patterns),
-            "after": len(after_patterns),
+            "before": len(before.get("patterns", [])),
+            "after": len(after.get("patterns", [])),
             **changes(before_patterns, after_patterns),
         },
         "walks": {

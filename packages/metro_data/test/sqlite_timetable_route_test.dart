@@ -8,6 +8,118 @@ import 'package:sqlite3/sqlite3.dart';
 import 'package:test/test.dart';
 
 void main() {
+  final releasePath = Platform.environment['METROMIND_P0_SQLITE'];
+  if (releasePath != null) {
+    test(
+        'reviewed SQLite and bundled JSON have identical passenger data and cutoffs',
+        () async {
+      final directory = Directory(releasePath);
+      final graph =
+          await SqliteCandidateNetworkAdapter.loadDirectory(directory);
+      final payload =
+          await SqliteCandidateNetworkAdapter.loadTimetableDirectory(directory);
+      for (final (name, document) in [
+        ('beijing_route_candidate', graph),
+        ('network_timetable', payload!)
+      ]) {
+        final asset = File('../../apps/mobile/assets/$name.json');
+        expect(
+            sha256.convert(utf8.encode(jsonEncode(document))).toString(),
+            sha256
+                .convert(utf8
+                    .encode(jsonEncode(jsonDecode(await asset.readAsString()))))
+                .toString());
+      }
+      final network = CandidateMetroNetwork.fromJson(graph);
+      expect(network.stationGroups, hasLength(440));
+      expect(network.stations.where((n) => n.canBoard), hasLength(561));
+      final planner = NetworkTimetable.fromJson(network, payload);
+      CandidateStationGroup group(String name) =>
+          network.stationGroups.singleWhere((g) => g.name == name);
+      final direct =
+          planner.compare(group('阎村东'), group('国家图书馆'), 1, 439).first;
+      expect(direct.transfers, 0);
+      expect(direct.steps.last.through, isTrue);
+      expect(
+          planner
+              .compare(group('郭公庄'), group('丰台科技园'), 6, 356)
+              .first
+              .boardingWarnings,
+          isNotEmpty);
+      final db = sqlite3.open('${directory.path}/beijing.sqlite',
+          mode: OpenMode.readOnly);
+      try {
+        expect(
+            db
+                .select('SELECT id FROM lines WHERE is_loop=1')
+                .map((r) => r['id']),
+            unorderedEquals(['L2', 'L10']));
+        expect(db.select('SELECT id FROM stations WHERE can_board=1'),
+            hasLength(561));
+        expect(
+            db.select(
+                'SELECT id FROM stations WHERE can_board=1 AND schematic_x IS NULL'),
+            isEmpty);
+        expect(db.select('SELECT * FROM transfers WHERE walk_sec IS NULL'),
+            hasLength(4));
+        expect(db.select('SELECT * FROM lines WHERE avg_wait_sec IS NOT NULL'),
+            isEmpty);
+      } finally {
+        db.dispose();
+      }
+      for (final day in [1, 5, 6, 7]) {
+        expect(
+            planner
+                .compare(group('红庙'), group('平谷'), day, 1320)
+                .first
+                .steps
+                .single
+                .lineId,
+            'L22');
+        expect(planner.compare(group('红庙'), group('平谷'), day, 1321), isEmpty);
+        expect(
+            planner.compare(group('红庙'), group('潞源东'), day, 1380), isNotEmpty);
+      }
+    });
+  }
+  test(
+      'compiled candidate snapshot keeps pass-through stops and verifies both reads',
+      () async {
+    final dir = await Directory.systemTemp.createTemp('metro-verified-');
+    addTearDown(() => dir.delete(recursive: true));
+    final file = File('${dir.path}/beijing.sqlite');
+    final db = sqlite3.open(file.path);
+    final graph = {
+      'schema': 'metromind.beijing_route_candidate.v1',
+      'nodes': [
+        {'id': 'A:pass', 'canBoardInCandidate': false}
+      ],
+      'operatorPlannedEdges': [
+        {'plannerDeltaSec': 135}
+      ],
+    };
+    db.execute(
+        'CREATE TABLE candidate_graph (id INTEGER PRIMARY KEY, payload_json TEXT NOT NULL)');
+    db.execute('INSERT INTO candidate_graph VALUES(1,?)', [jsonEncode(graph)]);
+    db.dispose();
+    await File('${dir.path}/manifest.json').writeAsString(jsonEncode({
+      'city': 'beijing',
+      'version': 'p0',
+      'schemaVersion': '1.1',
+      'generatedAt': '2026-12-27T00:00:00Z',
+      'database': {
+        'filename': 'beijing.sqlite',
+        'sizeBytes': await file.length(),
+        'sha256': (await sha256.bind(file.openRead()).first).toString()
+      }
+    }));
+    expect(await SqliteCandidateNetworkAdapter.loadDirectory(dir), graph);
+    await file.writeAsBytes([0], mode: FileMode.append);
+    await expectLater(SqliteCandidateNetworkAdapter.loadDirectory(dir),
+        throwsA(isA<ReleaseVerificationException>()));
+    await expectLater(SqliteCandidateNetworkAdapter.loadTimetableDirectory(dir),
+        throwsA(isA<ReleaseVerificationException>()));
+  });
   test('external SQLite timetable payload reaches the time-dependent engine',
       () async {
     final directory =

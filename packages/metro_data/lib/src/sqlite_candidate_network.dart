@@ -3,26 +3,31 @@ import 'dart:io';
 
 import 'package:sqlite3/sqlite3.dart';
 
+import 'release_manifest.dart';
+
 /// Converts the verified SQLite release schema into the small candidate graph
 /// consumed by the pure-Dart routing module. Timetable data remains separate.
 class SqliteCandidateNetworkAdapter {
   const SqliteCandidateNetworkAdapter._();
 
   static Future<Map<String, dynamic>> loadDirectory(Directory directory) async {
-    final manifest =
-        File('${directory.path}${Platform.pathSeparator}manifest.json');
-    if (!await manifest.exists())
-      throw const FormatException('数据包缺少 manifest.json');
-    final decoded =
-        jsonDecode(await manifest.readAsString()) as Map<String, dynamic>;
-    final database = decoded['database'] as Map<String, dynamic>?;
-    final filename = database?['filename'] as String?;
-    if (filename == null)
-      throw const FormatException('manifest 缺少 database.filename');
-    final db = sqlite3.open(
-        '${directory.path}${Platform.pathSeparator}$filename',
-        mode: OpenMode.readOnly);
+    final release = await ReleaseVerifier.verify(directory);
+    final db = sqlite3.open(release.databaseFile.path, mode: OpenMode.readOnly);
     try {
+      if (db
+          .select(
+              "SELECT 1 FROM sqlite_master WHERE type='table' AND name='candidate_graph'")
+          .isNotEmpty) {
+        final rows =
+            db.select('SELECT payload_json FROM candidate_graph WHERE id=1');
+        if (rows.isEmpty) throw const FormatException('候选路网缺失');
+        final graph = jsonDecode(rows.single['payload_json'] as String);
+        if (graph is! Map<String, dynamic> ||
+            graph['schema'] != 'metromind.beijing_route_candidate.v1') {
+          throw const FormatException('不支持的候选路网');
+        }
+        return graph;
+      }
       final lines = db.select('SELECT id, name FROM lines ORDER BY id');
       final stations = db.select('SELECT id, name FROM stations ORDER BY id');
       final segments = db.select(
@@ -98,7 +103,7 @@ class SqliteCandidateNetworkAdapter {
       }
       return {
         'schema': 'metromind.beijing_route_candidate.v1',
-        'asOf': decoded['generatedAt'] as String?,
+        'asOf': release.manifest.generatedAt.toIso8601String(),
         'lines': [
           for (final row in lines) {'id': row['id'], 'name': row['name']}
         ],
@@ -120,13 +125,9 @@ class SqliteCandidateNetworkAdapter {
     final manifest =
         File('${directory.path}${Platform.pathSeparator}manifest.json');
     if (!await manifest.exists()) return null;
-    final decoded =
-        jsonDecode(await manifest.readAsString()) as Map<String, dynamic>;
-    final filename =
-        (decoded['database'] as Map<String, dynamic>?)?['filename'] as String?;
-    if (filename == null) return null;
+    final release = await ReleaseVerifier.verify(directory);
     final db = sqlite3.open(
-      '${directory.path}${Platform.pathSeparator}$filename',
+      release.databaseFile.path,
       mode: OpenMode.readOnly,
     );
     try {

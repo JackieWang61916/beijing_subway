@@ -22,7 +22,7 @@
 
 ## 在 Windows 构建 Android 内测包
 
-先准备与路网快照配套的 `assets/network_timetable.json`，再在此目录运行以下命令。同步脚本仅复制候选图和线网图。
+先在本地准备[同版的 P0 研究包](../../creativelog/2026-12-27-p0-verification.md)。同步脚本默认读取仓库的 `data/releases/beijing-p0-2026-12-27`，可用 `-BundleDirectory` 指定其他已核验目录。三个 JSON 文件全部通过哈希和相互引用检查后才开始更新，复制失败会还原原有文件。
 
 ```powershell
 .\tool\sync_assets.ps1
@@ -34,7 +34,7 @@ flutter build apk --release --no-pub
 
 当前项目使用 Flutter 3.50.2。工作站上的 Flutter 位于 `F:\flutter\bin`。Android 包从 `build/app/outputs/flutter-apk/app-release.apk` 获取，签名使用本机调试证书供测试安装。
 
-数据同步脚本读取仓库的全网候选图和官方示意图派生资产，复制后校验哈希。App 从本地 bundle 读数据，由纯 Dart `metro_routing` 计算路线。APK 包含运行所需的本地快照，Git 不跟踪 JSON 资产。iOS 工程骨架已生成，需在 macOS 上完成构建和真机验证。
+App 从本地 bundle 读数据，由纯 Dart `metro_routing` 计算路线。APK 包含运行所需的本地快照，Git 不跟踪 JSON 资产。SQLite 由独立的候选适配器验证读回，完整研究包保留来源与审计结果。iOS 工程骨架已生成，需在 macOS 上完成构建和真机验证。
 
 ## Android 验证
 

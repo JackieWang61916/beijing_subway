@@ -12,11 +12,23 @@
   &nbsp;·&nbsp; <a href="#项目结构">项目结构</a>
 </p>
 
+## 北京全线 P0 核验 · 2026-12-27
+
+开发版现可在 **440 个站点组之间任选两站**，按 4 种运行图试算。数据按项目口径分为 29 条线路、561 个可上下车站位，包括 22 号线和 14 号线红庙站。搜索“通州北关”也能找到运河商务区。
+
+| 跨线直通 | 末班仍可接续 | 下一分钟 | 站图差异提醒 |
+| :---: | :---: | :---: | :---: |
+| [![阎村东至国家图书馆，在郭公庄无需下车](docs/screenshots/p0-verified-through.png)](docs/screenshots/p0-verified-through.png) | [![红庙到平谷，22 点仍有全程车](docs/screenshots/p0-last-2200.png)](docs/screenshots/p0-last-2200.png) | [![22 点 01 分无全程车](docs/screenshots/p0-after-2201.png)](docs/screenshots/p0-after-2201.png) | [![郭公庄周六 05 点 56 分上车风险](docs/screenshots/p0-warning-0556.png)](docs/screenshots/p0-warning-0556.png) |
+
+本轮比对了 2,052 张运营方站图和 200 份官方路线结果。全网 193,160 个有向站对都检查了末班分钟及下一分钟。核验覆盖四种日期组和四种换乘条件。正反向算法使用同一候选表，结果一致只能验证计算逻辑。实际末班、假日和临时调整请以运营方公告为准。
+
+[核验结论与复现步骤](creativelog/2026-12-27-p0-verification.md) · [来源与许可](data/sources/p0_2026-12-27/README.md) · [代表路线的末班时刻](data/sources/last_train_reachability_matrix.md) · [复核队列](data/sources/network_timetable_review_queue.md)
+
 ## Android 内测版
 
-**[下载 MetroMind 0.2.0 雾蓝版 APK](https://github.com/JackieWang61916/beijing_subway/releases/download/v0.2.0/MetroMind-0.2.0-universal.apk)**　·　[SHA-256 校验文件](https://github.com/JackieWang61916/beijing_subway/releases/download/v0.2.0/MetroMind-0.2.0-universal.apk.sha256)　·　[版本说明](https://github.com/JackieWang61916/beijing_subway/releases/tag/v0.2.0)
+**[下载 MetroMind 0.3.3 内测 APK](https://github.com/JackieWang61916/beijing_subway/releases/download/v0.3.3/app-release.apk)**　·　[已发布版本说明](https://github.com/JackieWang61916/beijing_subway/releases/tag/v0.3.3)
 
-适用于 Android 7.0 及以上，通用包包含 ARM64、ARMv7 和 x86_64。这个内测包沿用旧版的 Android 调试证书签名，仅供测试。安装包自带 **28 条线路、439 个可选站点组** 的离线资料，搜索、地图与路线计算均在本机完成。
+已发布的 0.3.3 包含 28 条线路、439 个可选站点组，沿用 Android 调试证书。上方 P0 变更仍在本地验证，尚未随 GitHub Release 分发。搜索、地图与路线计算均在本机完成。
 
 | 线网首页 | 按线选站 | 车站首末班 |
 | :---: | :---: | :---: |
@@ -28,7 +40,7 @@
 
 以上图片来自 Android 17 模拟器中实际运行的 Flutter 应用。点开可看原图，也可以查看[分段乘车详情](docs/screenshots/android-itinerary.png)。
 
-### 从北京南站到国贸，怎么选？
+### 已发布版本的路线示例
 
 以周一至周四 07:45 到达北京南站站台、终点选择国贸的 1 号线站点组、换乘不额外预留为例，本地时刻表有两种候选方案。
 
@@ -45,7 +57,7 @@
 | 点「路线详情」 | 按时间轴查看候车、乘车和步行，点站数展开途经站与通过不停站。 |
 | 点右上角的时间 | 预览日期、时间、步行假设或换乘预留变化后的方案，点「应用设置」重新比较。 |
 | 点首页书签或站点详情书签 | 在本机保存常用站点，恢复为起点或终点。最近查询会自动保存在“收藏与历史”中。 |
-| 打开「数据包管理」 | 查看数据包版本、审计状态，校验内置资产 SHA-256，并查看回滚状态。 |
+| 打开「数据说明」 | 查看候选时刻来源、核验范围和许可声明。 |
 
 > **出行提示**　时间比较使用站点表列发车分钟和候选班次链，无法保证实际到站时间或一定能赶上换乘。缺少步行资料的方案会标注“含假设”，默认每次按 5 分钟试算，可修改。短交路、节假日及临时运营变动请以运营方公告为准。
 
@@ -62,7 +74,7 @@
 
 ## 本地运行
 
-**源码仓库提供代码、数据契约和开发样例。** 完整 APK 在 [GitHub Releases](https://github.com/JackieWang61916/beijing_subway/releases/tag/v0.2.0) 分发。Git 不跟踪全网 JSON、原始采集资料、研究数据库或含完整数据的预览组件。克隆仓库即可验证样例流水线，运行完整 App 需先准备下述本地数据。
+**源码仓库提供代码、数据契约、复核指纹和开发样例。** 已发布 APK 见 [GitHub Releases](https://github.com/JackieWang61916/beijing_subway/releases)。Git 不跟踪全网 JSON、原始采集资料、研究数据库或含完整数据的预览组件。克隆仓库即可验证样例流水线和已登记的站图指纹，运行完整 App 需先准备下述本地数据。
 
 ### 验证开发样例
 
@@ -72,6 +84,8 @@
 python -m pip install pytest "json5>=0.9,<1"
 python tools/data_pipeline/build_db.py
 python -m pytest -q tests/test_data_pipeline.py
+python -m tools.data_pipeline.p0_evidence --public-only
+python -m pytest -q tests/test_p0_evidence.py tests/test_p0_regression_artifacts.py tests/test_p0_matrix_report.py
 ```
 
 编译器读取 [dev_sample](data/beijing/network.json)，在 `data/releases/` 生成 `beijing.sqlite` 和含 SHA-256 的 `manifest.json`。样例中的时刻、站点关系和票价仅用于测试。更多不依赖本地资料的检查见 [CI 配置](.github/workflows/ci.yml)。
@@ -79,7 +93,7 @@ python -m pytest -q tests/test_data_pipeline.py
 <details>
 <summary><strong>运行 Flutter 内测版</strong></summary>
 
-从有权使用的本地快照恢复以下三个文件。也可以按[候选数据说明](data/normalized/README.md)和[全网时刻表记录](creativelog/2026-12-17-v11-network-timetable.md)复建。
+从有权使用的同一版本本地数据包恢复以下三个文件。核验、生成及同步步骤见 [P0 开发记录](creativelog/2026-12-27-p0-verification.md)。
 
 | 文件 | 用途 |
 | --- | --- |
@@ -128,6 +142,6 @@ node design/preview/check.mjs
 
 全网内测使用北京地铁、京港地铁和北京市交通委员会的公开资料，以及 [Beijing-Subway-Tools 固定快照](https://github.com/Mick235711/Beijing-Subway-Tools/tree/629ce448f5b749e6d7e318af3cb57ec705a4402e)。本次内测包随附[数据来源及第三方声明](apps/mobile/assets/credits.txt)，各原始资料的权利归相应权利人。参见[来源登记](data/sources/sources.yaml)、[许可台账](data/sources/licenses.yaml)和[字段映射](data/sources/field_mapping.md)。
 
-[全网可达性检查](creativelog/2026-12-17-v11-network-timetable.md)在四种运行图下分别以 07:45 为起点，覆盖 769,128 个有向站点组与日期组组合。这项检查验证了指定条件下的连通性，不能证明任意时刻的实际换乘可行性。实时到站、全网票价与无障碍通行仍待核验。
+[最新全网末班复算](data/sources/p0_2026-12-27/all_station_cutoffs.json)覆盖 772,640 个有向站对与日期组合。实际车次身份、秒级到发、四条有向换乘的步行耗时仍待核验。[早期可达性记录](creativelog/2026-12-17-v11-network-timetable.md)保留原版本的站点和统计口径。
 
 更多资料见[开发记录](creativelog/)、[P0 全网时刻与换乘审计](creativelog/2026-12-19-p0-network-accuracy-audit.md)、[站点与地图交互](creativelog/2026-12-17-v12-station-map.md)和[项目协作规则](AGENTS.md)。界面与交通应用参考项目包括 [beijing-subway-map](https://github.com/next-beijing-prism/beijing-subway-map) 和 [Trufi Core](https://github.com/trufi-association/trufi-core)。

@@ -3,6 +3,8 @@ __pycache__/
 *.py[cod]
 data/releases/*.sqlite
 data/releases/manifest.json
+/data/releases/beijing-p0-*/
+/data/releases/MetroMind-Beijing-P0-*.zip.sha256
 .dart_tool/
 .packages
 build/

@@ -27,6 +27,7 @@ class Departure:
     minute: int
     routes: tuple[str, ...]
     derivation: str = "explicit"
+    inherited_from_event_id: int | None = None
 
     def local_departure(self, service_date: date) -> datetime:
         """A civil timestamp for a supplied service date, never a calendar lookup."""
@@ -162,7 +163,8 @@ def load_service_day(index: sqlite3.Connection, line: str, payload: dict):
             raise ValueError(f"缺少有效交路定义: {event_id}")
         used.add((*key, minute))
         original_keys[*key, raw] = event_id
-        resolved[event_id] = Departure(event_id, line, station, direction, group, minute, routes, derivation)
+        resolved[event_id] = Departure(event_id, line, station, direction, group, minute, routes, derivation,
+                                       source_id)
         old_routes = tuple(sorted(set(json.loads(labels))))
         if raw != minute or routes != old_routes:
             changes.append({

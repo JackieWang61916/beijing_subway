@@ -14,16 +14,36 @@ def data():
     return compile_timetable()
 
 
+def test_only_provably_complete_ranks_survive_a_missing_derived_terminal(data):
+    """The replay has four missing *first* terminal rows, not 42 bad trips."""
+    gaps = [r for r in data["withheldDetails"] if r["lineId"] == "L1-BT"]
+    assert {tuple(r.get("heldEventIds", []))[-1:] for r in gaps} == {
+        (42072,), (42250,), (42251,), (42252,)
+    }
+    assert sum(r["recoveredCompleteRuns"] for r in gaps) == 38
+    rows = [r for p in data["patterns"]
+            if p["lineId"] == "L1-BT" and p["dateGroup"] == "工作日"
+            and p["routeNames"] in (["四惠出库车"], ["四惠东出库车"])
+            for r in p["runs"]]
+    assert len(rows) == 38
+    assert not {43316, 44342, 47123, 47337}.intersection(r[0] for r in rows)
+    assert {r[0]: r[-2:] for r in rows if r[0] in (43318, 44343)} == {
+        43318: [361, 366], 44343: [366, 371]
+    }
+    assert data["routingEligible"] is False
+
+
 def test_all_stations_and_directions(data):
     graph = json.loads(Path("apps/mobile/assets/beijing_route_candidate.json").read_bytes())
     ids = {n["id"] for n in graph["nodes"] if n["canBoardInCandidate"]}
-    assert data["auditStatus"] == "p0_scope_reviewed_2026-12-19"
+    assert data["auditStatus"] == "p0_crosschecked_2026-12-27"
     assert data["routingEligible"] is data["productionPromotionAllowed"] is False
-    assert len(data["walks"]) == 217
-    assert len(ids) == 540
+    assert len(data["walks"]) == 265
+    assert len(ids) == 561
     assert Counter(x["reason"] for x in data["withheldDetails"]) == Counter({
         "unequal_station_counts": 4,
         "non_increasing_time": 18,
+        "official_chart_conflict": 2,
     })
     assert all(p["lineId"] in {node.split(":", 1)[0] for node in ids}
                for p in data["patterns"])
@@ -48,8 +68,8 @@ def test_all_stations_and_directions(data):
 def test_matching_columns_and_no_invented_walk(data):
     assert sum(w["seconds"] is None for w in data["walks"]) == 4
     assert Counter(w["status"] for w in data["walks"]) == Counter({
-        "source_estimate": 157,
-        "reverse_estimate": 56,
+        "source_estimate": 182,
+        "reverse_estimate": 79,
         "unknown_assumption": 4,
     })
     unknown = [w for w in data["walks"] if w["status"] == "unknown_assumption"]

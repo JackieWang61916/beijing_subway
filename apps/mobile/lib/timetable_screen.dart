@@ -41,7 +41,7 @@ class _RouteResultsState extends State<_RouteResults> {
           widget.origin,
           widget.destination,
           prefs.day,
-          prefs.minute,
+          prefs.serviceMinute,
           bufferSeconds: prefs.margin,
           unknownWalkSeconds: prefs.unknownMinutes * 60,
         ) ??
@@ -76,17 +76,21 @@ class _RouteResultsState extends State<_RouteResults> {
     widget.onSettings(value);
   }
 
-  String _title(TimetableOption o) => o.via.isEmpty
-      ? '${widget.assets.lineName(o.steps.first.lineId)}直达'
-      : '经${o.via}';
+  String _title(TimetableOption o) {
+    if (o.via.isNotEmpty) return '经${o.via}';
+    final lines = o.steps.map((s) => widget.assets.lineName(s.lineId));
+    return o.steps.any((s) => s.through)
+        ? '${lines.join('接')} · 跨线直通'
+        : '${lines.first}直达';
+  }
 
   Widget _evidenceNote({required bool timed}) {
     final evidenceTime = timed
         ? widget.assets.preview?.asOf
         : widget.assets.network.asOf;
     return MistNote(
-      '数据可信度：候选研究数据，未证明真实物理车次\n'
-      '证据更新时间：${evidenceTime ?? '未知'} · 仅使用内置离线候选数据',
+      '数据可信度 · 候选时刻，逐车到发时间待核实\n'
+      '最近核验 ${evidenceTime ?? '未知'} · 请以站台信息为准',
     );
   }
 
@@ -238,7 +242,7 @@ class _RouteResultsState extends State<_RouteResults> {
                   const Icon(Icons.schedule_rounded, size: 16),
                   const SizedBox(width: 5),
                   Text(
-                    serviceClock(widget.settings.minute),
+                    serviceClock(widget.settings.serviceMinute),
                     style: const TextStyle(
                       fontWeight: FontWeight.w700,
                       fontSize: 14,
@@ -507,7 +511,7 @@ class _RouteResultsState extends State<_RouteResults> {
                     ),
                     const SizedBox(height: 10),
                     Text(
-                      serviceClock(widget.settings.minute),
+                      serviceClock(widget.settings.serviceMinute),
                       style: const TextStyle(
                         color: mistIce,
                         fontSize: 58,
@@ -829,7 +833,7 @@ class _TripCard extends StatelessWidget {
                                 const SizedBox(width: 3),
                               ],
                               Text(
-                                '${option.steps.last.isWalk ? '预计' : '表列'} ${serviceClock(option.endSeconds ~/ 60)} 到达',
+                                '试算 ${serviceClock(option.endSeconds ~/ 60)} 到达',
                                 style: minor,
                               ),
                             ],
@@ -850,6 +854,20 @@ class _TripCard extends StatelessWidget {
                       ],
                     ],
                   ),
+                  for (final warning in option.boardingWarnings)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: Text(
+                        warning,
+                        style: TextStyle(
+                          color: selected
+                              ? const Color(0xffffe5ae)
+                              : const Color(0xff805000),
+                          fontWeight: FontWeight.w600,
+                          height: 1.4,
+                        ),
+                      ),
+                    ),
                   Row(
                     children: [
                       Expanded(

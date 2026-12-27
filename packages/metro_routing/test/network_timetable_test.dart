@@ -11,12 +11,59 @@ void main() {
       network, read('apps/mobile/assets/network_timetable.json'));
   CandidateStationGroup group(String name) =>
       network.stationGroups.firstWhere((g) => g.name == name);
+  test('Guogongzhuang marked trains continue without waiting or transferring',
+      () {
+    for (final (a, b, start, end, first, next) in [
+      ('阎村东', '国家图书馆', 439, 507, 28882, 372485),
+      ('国家图书馆', '阎村东', 1021, 1090, 369906, 27301),
+      ('大葆台', '丰台科技园', 471, 477, 28882, 372485),
+    ]) {
+      for (final day in [1, 5]) {
+        final trip = planner
+            .compare(group(a), group(b), day, start, bufferSeconds: 600)
+            .first;
+        expect(trip.transfers, 0);
+        expect(trip.walkSeconds, 0);
+        expect(trip.steps.map((s) => s.firstEventId), [first, next]);
+        expect(trip.steps.last.waitSeconds + trip.steps.last.bufferSeconds, 0);
+        expect(trip.steps.first.endSeconds, trip.steps.last.startSeconds);
+        expect(trip.endSeconds, end * 60);
+      }
+      for (final day in [6, 7]) {
+        expect(planner.compare(group(a), group(b), day, start).first.transfers,
+            greaterThan(0));
+      }
+    }
+  });
+  test(
+      'unmatched through trains stay separate and do not block a later verified connection',
+      () {
+    final data = read('apps/mobile/assets/network_timetable.json')
+        as Map<String, dynamic>;
+    final held = (data['withheldThroughServices'] as List).cast<Map>();
+    expect(held.map((r) => r['firstEventId']),
+        unorderedEquals([369912, 369918, 369922]));
+    final next = planner
+        .compare(group('国家图书馆'), group('阎村东'), 1, 1044, bufferSeconds: 1800)
+        .first;
+    expect(next.transfers, 0);
+    expect(next.steps.first.firstEventId, 369915);
+    final links = data['throughServices'] as List;
+    links.first['nextEventId'] = 372488;
+    expect(
+        () => NetworkTimetable.fromJson(network, data), throwsFormatException);
+  });
   for (final c
       in read('contracts/golden_tests/network_timetable.json') as List) {
     test('${c["from"]} -> ${c["to"]}', () {
       final origin = group(c['from']), destination = group(c['to']);
-      final options = planner.compare(origin, destination, 1, 465);
+      final options = planner.compare(
+          origin, destination, c['day'] ?? 1, c['minute'] ?? 465);
       final first = options.first;
+      if (c['throughEvents'] != null) {
+        expect(first.transfers, c['transfers']);
+        expect(first.steps.map((s) => s.firstEventId), c['throughEvents']);
+      }
       expect(first.steps.first.from, origin.name);
       expect(first.steps.last.to, destination.name);
       expect(
@@ -78,6 +125,41 @@ void main() {
       }
     }
   }, timeout: const Timeout(Duration(minutes: 3)));
+  test('weekend last-train warning is attached only at the disputed boarding',
+      () {
+    for (final day in [1, 5, 6, 7]) {
+      final routes = planner.compare(group('阎村东'), group('紫草坞'), day, 1350);
+      expect(routes.first.boardingWarnings.isNotEmpty, day >= 6);
+      final strict = planner.compare(group('阎村东'), group('紫草坞'), day, 1350,
+          avoidDisputedBoardings: true);
+      expect(strict.isEmpty, day >= 6);
+      expect(
+          planner.compare(group('紫草坞'), group('阎村'), day, 1352,
+              avoidDisputedBoardings: true),
+          isNotEmpty);
+    }
+    expect(
+        planner
+            .compare(group('阎村东'), group('紫草坞'), 6, 1339,
+                avoidDisputedBoardings: true)
+            .first
+            .boardingWarnings,
+        isEmpty);
+  });
+  test(
+      'a full poster match with an independent source warns only for a missing departure',
+      () {
+    final a = group('郭公庄'), b = group('丰台科技园');
+    final flagged = planner.compare(a, b, 6, 356).first;
+    expect(flagged.steps.first.firstEventId, 372296);
+    expect(flagged.boardingWarnings.single, contains('郭公庄'));
+    expect(planner.compare(a, b, 6, 348).first.boardingWarnings, isEmpty);
+    expect(planner.compare(a, b, 5, 356).first.boardingWarnings, isEmpty);
+    final conservative =
+        planner.compare(a, b, 6, 356, avoidDisputedBoardings: true).first;
+    expect(conservative.boardingWarnings, isEmpty);
+    expect(conservative.steps.first.startSeconds, greaterThan(356 * 60));
+  });
   test('day groups, margins, missed last train and invalid queries', () {
     final a = group('沙河'), b = group('九龙山');
     expect(planner.compare(a, b, 1, 1437), isEmpty);
@@ -97,6 +179,24 @@ void main() {
           reason: 'day $day should not invent a late-night connection');
       expect(planner.compare(group('北京南站'), group('国贸'), day, 1420), isEmpty,
           reason: 'day $day should respect last-train cutoff');
+    }
+  });
+
+  test('after service a virtual interchange alone cannot count as a train', () {
+    for (final day in [1, 5, 6, 7]) {
+      for (final (from, to) in [('复兴门', '太平桥'), ('广安门内', '牛街')]) {
+        expect(planner.compare(group(from), group(to), day, 1560), isEmpty,
+            reason: '$day $from');
+        expect(planner.reachable(group(from), day, 1560), isEmpty);
+      }
+    }
+  });
+
+  test('the next-day 00:06 departure is still on the previous L1 schedule', () {
+    for (final day in [1, 5, 6, 7]) {
+      final trip = planner.compare(group('梨园'), group('临河里'), day, 1446);
+      expect(trip.first.steps.first.startSeconds, 1446 * 60);
+      expect(planner.compare(group('梨园'), group('临河里'), day, 1447), isEmpty);
     }
   });
   test('K-shortest comparison can return more than the default UI slice', () {

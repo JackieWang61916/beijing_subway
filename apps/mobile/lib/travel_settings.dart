@@ -9,6 +9,7 @@ class _TravelSettings {
   });
 
   final int day, minute, margin, unknownMinutes;
+  int get serviceMinute => NetworkTimetable.serviceMinuteOf(minute);
   String get bufferLabel => margin == 0 ? '换乘不预留' : '换乘 +${margin ~/ 60} 分钟';
 }
 
@@ -114,7 +115,11 @@ class _TravelSettingsPanelState extends State<_TravelSettingsPanel> {
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
                     child: Text(
-                      serviceClock((minute + _offset) % 1440),
+                      serviceClock(
+                        NetworkTimetable.serviceMinuteOf(
+                          (minute + _offset) % 1440,
+                        ),
+                      ),
                       style: const TextStyle(
                         fontSize: 54,
                         fontWeight: FontWeight.w700,
@@ -169,8 +174,11 @@ class _TravelSettingsPanelState extends State<_TravelSettingsPanel> {
                       max: 30,
                       divisions: 60,
                       value: _offset.toDouble(),
-                      semanticFormatterCallback: (value) =>
-                          serviceClock((minute + value.round()) % 1440),
+                      semanticFormatterCallback: (value) => serviceClock(
+                        NetworkTimetable.serviceMinuteOf(
+                          (minute + value.round()) % 1440,
+                        ),
+                      ),
                       onChanged: (x) => setState(() => _offset = x.round()),
                       onChangeEnd: (x) =>
                           _change(() => minute = (minute + x.round()) % 1440),
@@ -185,9 +193,17 @@ class _TravelSettingsPanelState extends State<_TravelSettingsPanel> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(serviceClock((minute - 30) % 1440)),
+                Text(
+                  serviceClock(
+                    NetworkTimetable.serviceMinuteOf((minute - 30) % 1440),
+                  ),
+                ),
                 const Text('点击时间编辑'),
-                Text(serviceClock((minute + 30) % 1440)),
+                Text(
+                  serviceClock(
+                    NetworkTimetable.serviceMinuteOf((minute + 30) % 1440),
+                  ),
+                ),
               ],
             ),
           ),
@@ -269,7 +285,7 @@ class _TravelSettingsPanelState extends State<_TravelSettingsPanel> {
                 ),
                 const SizedBox(width: 6),
                 Text(
-                  next.steps.last.isWalk ? '预计到达' : '表列到达',
+                  '试算到达',
                   style: const TextStyle(color: transitMuted, fontSize: 12),
                 ),
                 const SizedBox(width: 10),
@@ -285,6 +301,12 @@ class _TravelSettingsPanelState extends State<_TravelSettingsPanel> {
                 ),
               ],
             ),
+          if (next != null)
+            for (final warning in next.boardingWarnings)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: MistNote(warning),
+              ),
         ],
       ),
     );
@@ -368,7 +390,7 @@ class _TravelSettingsPanelState extends State<_TravelSettingsPanel> {
                           const SizedBox(height: 23),
                           _preview(),
                           const SizedBox(height: 14),
-                          const MistNote('按离线时刻表比较，节假日请核对运营公告。'),
+                          const MistNote('日期按运营日选择，凌晨 3 点前按次日末班查询。节假日请核对运营公告。'),
                         ],
                       ),
                     ),

@@ -15,7 +15,9 @@ jobs:
       - name: Install test runner
         run: python -m pip install pytest 'json5>=0.9,<1'
       - name: Validate and compile sample data
-        run: python tools/data_pipeline/build_db.py
+        run: |
+          python tools/data_pipeline/build_db.py
+          python -m tools.data_pipeline.p0_evidence --public-only
       - name: Build provenance and reconciliation candidates
         if: ${{ hashFiles('data/raw/beijing_open_data/*.xlsx') != '' }}
         run: |
@@ -55,7 +57,7 @@ jobs:
                 dart format --output=none --set-exit-if-changed lib test
                 dart analyze
                 if [[ "$package" == packages/metro_routing && ! -f ../../apps/mobile/assets/network_timetable.json ]]; then
-                  dart test test/routing_engine_test.dart test/candidate_metro_network_test.dart test/time_dependent_routing_engine_test.dart
+                  dart test test/routing_engine_test.dart test/candidate_metro_network_test.dart test/time_dependent_routing_engine_test.dart test/service_window_test.dart
                 else
                   dart test
                 fi

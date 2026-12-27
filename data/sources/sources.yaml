@@ -152,6 +152,58 @@ sources:
     retrieval_status: "metadata_verified_download_pending_license_review"
     notes: "9812 为中国范围站点/机场记录总量，12456 为出入口/终端总量，327 为线路总量；不是北京单城数据。2026-12-04 JSON 下载：https://zouzou.app/data/transit/v2026-12-04/transit-registry-v2026-12-04.json.gz；GeoJSON 下载：https://zouzou.app/data/transit/v2026-12-04/transit-registry-v2026-12-04.geojson.gz。仅作空间/站序辅助源。"
 
+  - id: beijing_p0_operator_20261227
+    name: "北京地铁出行服务、站点详情、首末班与路线查询"
+    source_url: "https://map.bjsubway.com/"
+    provider: "北京市地铁运营有限公司"
+    collected_at: "2026-12-27"
+    evidence_level: "A"
+    fields: ["站序", "站图", "首末班", "规划方案", "换乘关系"]
+    retrieval_status: "local_snapshot_hashed"
+    license_status: "公开可查，原始数据再发布许可待确认"
+    notes: "p0_2026-12-27/receipts.jsonl 和 additional_queries.jsonl 记录请求及原文指纹。累计秒数差不能作为步行实测。"
+
+  - id: beijing_p0_mtr_20261227
+    name: "京港地铁车站图与红庙站"
+    source_url: "https://www.mtr.bj.cn/service/line/station/6b2e908493f3ea559525d4a0.html"
+    provider: "北京京港地铁有限公司"
+    collected_at: "2026-12-27"
+    evidence_level: "A"
+    fields: ["逐站图", "车站名称", "交路标记"]
+    retrieval_status: "local_snapshot_hashed"
+    license_status: "公开可查，原图再发布许可待确认"
+
+  - id: beijing_p0_moa_20261227
+    name: "燕房线、大兴机场线、19号线和22号线"
+    source_url: "https://www.bjmoa.cn/stationList_346.html?sline=31"
+    provider: "北京市轨道交通运营管理有限公司"
+    collected_at: "2026-12-27"
+    evidence_level: "A"
+    fields: ["逐站图", "换乘通道时段", "进站提示", "周日延时说明"]
+    retrieval_status: "local_snapshot_hashed"
+    license_status: "公开可查，原图再发布许可待确认"
+
+  - id: beijing_subway_tools_2094b51
+    name: "Beijing-Subway-Tools 2026-12-26 快照"
+    source_url: "https://github.com/Mick235711/Beijing-Subway-Tools/tree/2094b51c96880e24ba1ceaca97dad3a79d23bb65"
+    provider: "Mick235711"
+    collected_at: "2026-12-27"
+    evidence_level: "C"
+    fields: ["候选时刻", "红庙站", "22号线", "换乘估值"]
+    retrieval_status: "pinned_commit_snapshot_archived"
+    license_status: "MIT，所引用第三方资料单独核验"
+    notes: "逐线文件日期和 SHA-256 见 p0_2026-12-27/peer_versions.jsonl。"
+
+  - id: beijing_muning_974a979
+    name: "北京地铁 2026 年 10 月历史站图索引"
+    source_url: "https://github.com/MuNingWang/beijing-subway-timetables/tree/974a979d8a522cb657be9c8c17796030d075fd3b"
+    provider: "MuNingWang"
+    collected_at: "2026-12-27"
+    evidence_level: "C"
+    fields: ["站图来源链接", "历史图片 SHA-256"]
+    retrieval_status: "pinned_hash_comparison_only"
+    license_status: "未确认许可，仅供比对"
+
 references:
   - id: trufi_core
     url: "https://github.com/trufi-association/trufi-core"

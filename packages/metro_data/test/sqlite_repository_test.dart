@@ -59,6 +59,15 @@ void main() {
     database.dispose();
   });
 
+  test('research SQLite cannot be mistaken for the production schema',
+      () async {
+    database
+        .execute("INSERT INTO meta VALUES ('payloadFormat','candidate_v11')");
+    await expectLater(repository.getLines(), throwsFormatException);
+    await expectLater(repository.getTransfers(), throwsFormatException);
+    await expectLater(repository.getStations(), throwsFormatException);
+  });
+
   test('reads network metadata and nullable accessibility as unknown',
       () async {
     final metadata = await repository.getMetadata();

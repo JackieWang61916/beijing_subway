@@ -13,6 +13,7 @@ class CandidateStation {
     required this.id,
     required this.lineId,
     required this.name,
+    required this.aliases,
     required this.canBoard,
   });
 
@@ -20,6 +21,7 @@ class CandidateStation {
   final String lineId;
   final String name;
   final bool canBoard;
+  final List<String> aliases;
 }
 
 class CandidateRouteStep {
@@ -118,6 +120,11 @@ class CandidateMetroNetwork {
   final Map<String, List<CandidateRouteStep>> _adjacency;
   final Map<String, List<_RideObservation>> _observations;
 
+  /// Only a declared forward edge can be assigned a timetable walk.
+  bool allowsTransfer(String from, String to, String kind) =>
+      (_adjacency[from] ?? const <CandidateRouteStep>[]).any((step) =>
+          !step.isRide && step.toId == to && step.transferType == kind);
+
   factory CandidateMetroNetwork.fromJson(Map<String, dynamic> data) {
     if (data['schema'] != 'metromind.beijing_route_candidate.v1') {
       throw const FormatException('北京候选路网版本不受支持');
@@ -132,6 +139,8 @@ class CandidateMetroNetwork {
             id: node['id'] as String,
             lineId: node['lineId'] as String,
             name: node['name'] as String,
+            aliases:
+                List<String>.unmodifiable(node['aliases'] as List? ?? const []),
             canBoard: node['canBoardInCandidate'] as bool,
           ),
         )

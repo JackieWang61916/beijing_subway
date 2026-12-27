@@ -1,0 +1,127 @@
+{
+  "images": 2052,
+  "lines": 27,
+  "providerCounts": {
+    "bjsubway": 1440,
+    "mtr": 460,
+    "bjmoa": 152
+  },
+  "reviewCounts": {
+    "operator_conflict": 93,
+    "review_required": 3,
+    "sequence_aligned": 1949,
+    "supplemental_panel": 7
+  },
+  "octoberComparison": {
+    "changed_image": 181,
+    "same_image": 1254,
+    "no_previous_url": 5
+  },
+  "perLine": {
+    "CAE": {
+      "operator_conflict": 4,
+      "sequence_aligned": 10
+    },
+    "CP": {
+      "operator_conflict": 6,
+      "sequence_aligned": 70
+    },
+    "DAE": {
+      "operator_conflict": 2,
+      "sequence_aligned": 6
+    },
+    "FS": {
+      "sequence_aligned": 60
+    },
+    "L1-BT": {
+      "operator_conflict": 2,
+      "sequence_aligned": 134
+    },
+    "L10": {
+      "operator_conflict": 7,
+      "sequence_aligned": 173
+    },
+    "L11": {
+      "sequence_aligned": 12
+    },
+    "L12": {
+      "sequence_aligned": 76
+    },
+    "L13": {
+      "operator_conflict": 2,
+      "sequence_aligned": 62
+    },
+    "L14": {
+      "operator_conflict": 1,
+      "sequence_aligned": 131
+    },
+    "L15": {
+      "operator_conflict": 5,
+      "sequence_aligned": 71
+    },
+    "L16": {
+      "operator_conflict": 1,
+      "sequence_aligned": 115
+    },
+    "L17": {
+      "sequence_aligned": 76
+    },
+    "L18": {
+      "sequence_aligned": 20
+    },
+    "L19": {
+      "sequence_aligned": 36
+    },
+    "L2": {
+      "operator_conflict": 5,
+      "sequence_aligned": 67
+    },
+    "L22": {
+      "operator_conflict": 8,
+      "sequence_aligned": 68
+    },
+    "L3": {
+      "sequence_aligned": 36
+    },
+    "L4-DX": {
+      "operator_conflict": 7,
+      "sequence_aligned": 129
+    },
+    "L5": {
+      "sequence_aligned": 88
+    },
+    "L6": {
+      "operator_conflict": 3,
+      "review_required": 3,
+      "sequence_aligned": 134,
+      "supplemental_panel": 3
+    },
+    "L7": {
+      "operator_conflict": 6,
+      "sequence_aligned": 112,
+      "supplemental_panel": 2
+    },
+    "L8": {
+      "operator_conflict": 5,
+      "sequence_aligned": 132
+    },
+    "L9": {
+      "operator_conflict": 27,
+      "sequence_aligned": 21,
+      "supplemental_panel": 1
+    },
+    "S1": {
+      "sequence_aligned": 28
+    },
+    "YF": {
+      "operator_conflict": 1,
+      "sequence_aligned": 31
+    },
+    "YZ": {
+      "operator_conflict": 1,
+      "sequence_aligned": 51,
+      "supplemental_panel": 1
+    }
+  },
+  "productionPromotionAllowed": false
+}

@@ -56,10 +56,26 @@ class _LocalUserData {
   final Set<String> favoriteStationKeys;
   final List<_LocalRouteHistory> recentRoutes;
 
-  static Future<_LocalUserData> load() async {
+  static Future<_LocalUserData> load(CandidateMetroNetwork network) async {
     final prefs = await SharedPreferences.getInstance();
-    final favorites = (prefs.getStringList(_favoriteKey) ?? const <String>[])
-        .toSet();
+    // Groups can grow when an interchange opens. Resolve only by stable
+    // member IDs; never merge unrelated stations by their display names.
+    final byId = {
+      for (final g in network.stationGroups)
+        for (final id in g.stationIds) id: g,
+    };
+    CandidateStationGroup? resolve(List<String> ids) {
+      final group = ids.isEmpty ? null : byId[ids.first];
+      return group != null && ids.every((id) => byId[id] == group)
+          ? group
+          : null;
+    }
+
+    final favorites = <String>{};
+    for (final key in prefs.getStringList(_favoriteKey) ?? const <String>[]) {
+      final group = resolve(key.split('|'));
+      favorites.add(group == null ? key : stationKey(group));
+    }
     final rawHistory = prefs.getStringList(_historyKey) ?? const <String>[];
     final history = <_LocalRouteHistory>[];
     for (final raw in rawHistory) {
@@ -68,7 +84,16 @@ class _LocalUserData {
         if (item != null &&
             item.originIds.isNotEmpty &&
             item.destinationIds.isNotEmpty) {
-          history.add(item);
+          final a = resolve(item.originIds), b = resolve(item.destinationIds);
+          history.add(
+            _LocalRouteHistory(
+              originIds: a?.stationIds ?? item.originIds,
+              originName: a?.name ?? item.originName,
+              destinationIds: b?.stationIds ?? item.destinationIds,
+              destinationName: b?.name ?? item.destinationName,
+              savedAt: item.savedAt,
+            ),
+          );
         }
       } catch (_) {
         // Ignore one corrupt local row and keep the remaining history usable.

@@ -81,12 +81,95 @@ Future<void> _tapMapStation(WidgetTester tester, String name) async {
 
 void main() {
   testWidgets(
+    'a through train never tells the passenger to change at Guogongzhuang',
+    (tester) async {
+      await _openApp(tester);
+      await _tapMapStation(tester, '阎村东');
+      await tester.tap(find.text('设为起点'));
+      await tester.pumpAndSettle();
+      await _tapMapStation(tester, '国家图书馆');
+      await tester.tap(find.text('设为终点'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('travel-settings')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('07:45').last);
+      await tester.pumpAndSettle();
+      Navigator.of(tester.element(find.text('到达起点站台的时间')))
+          .pop(const TimeOfDay(hour: 7, minute: 19));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('应用设置'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('房山线接9号线'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('option-0')));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('郭公庄 换乘'), findsNothing);
+      expect(find.text('郭公庄'), findsOneWidget);
+      expect(find.text('07:54'), findsOneWidget);
+      expect(find.textContaining('跨线直通'), findsWidgets);
+      expect(find.textContaining('无需下车'), findsWidgets);
+    },
+  );
+  testWidgets('the old Tongzhou Beiguan name finds its renamed interchange', (
+    tester,
+  ) async {
+    await _openApp(tester);
+    await tester.tap(find.byKey(const Key('origin-selector')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('station-search')), '通州北关');
+    await tester.pumpAndSettle();
+    expect(find.text('运河商务区'), findsOneWidget);
+    expect(find.text('22号线'), findsWidgets);
+  });
+
+  testWidgets('the station sheet separates full and short last trains', (
+    tester,
+  ) async {
+    await _openApp(tester);
+    await _tapMapStation(tester, '红庙');
+    expect(find.textContaining('平谷 22:00'), findsOneWidget);
+    expect(find.textContaining('潞源东 23:00'), findsOneWidget);
+    expect(find.textContaining('末班车离站前 10 分钟入闸'), findsOneWidget);
+  });
+  testWidgets('a disputed weekend Yanfang departure carries a warning', (
+    tester,
+  ) async {
+    await _openApp(tester);
+    await _tapMapStation(tester, '阎村东');
+    expect(find.textContaining('双休日站图列至 22:19'), findsNothing);
+    await tester.tap(find.text('周六'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('双休日站图列至 22:19'), findsOneWidget);
+    await tester.tap(find.text('设为起点'));
+    await tester.pumpAndSettle();
+    await _tapMapStation(tester, '紫草坞');
+    await tester.tap(find.text('设为终点'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('travel-settings')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('周六'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('07:45').last);
+    await tester.pumpAndSettle();
+    Navigator.of(tester.element(find.text('到达起点站台的时间')))
+        .pop(const TimeOfDay(hour: 22, minute: 25));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('双休日站图列至 22:19'), findsOneWidget);
+    await tester.tap(find.text('应用设置'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('汇总表列至 22:30'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('option-0')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('建议提前一班'), findsOneWidget);
+  });
+  testWidgets(
     'Offline data sheet includes source credits and a user-accessible notice',
     (tester) async {
       await _openApp(tester);
       await tester.tap(find.byTooltip('数据说明'));
       await tester.pumpAndSettle();
       expect(find.textContaining('Beijing-Subway-Tools'), findsWidgets);
+      expect(find.textContaining('时刻底表 2026-12-08'), findsOneWidget);
+      expect(find.textContaining('最近核验 2026-12-27'), findsOneWidget);
       expect(find.textContaining('非实时到站'), findsOneWidget);
       await tester.tap(find.text('数据来源与许可'));
       await tester.pumpAndSettle();
@@ -182,7 +265,14 @@ void main() {
       await tester.enterText(find.byKey(const Key('station-search')), '国贸');
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('station:L1-BT:code:122')), findsOneWidget);
-      expect(find.byKey(const Key('station:L10:code:1039')), findsOneWidget);
+      expect(find.byKey(const Key('station:L10:code:1039')), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('station:L1-BT:code:122')),
+          matching: find.text('10号线'),
+        ),
+        findsOneWidget,
+      );
       await tester.tap(find.byKey(const Key('station:L1-BT:code:122')));
       await tester.pumpAndSettle();
       expect(find.text('选择到达站'), findsOneWidget);
@@ -204,19 +294,21 @@ void main() {
         expect(tester.getBottomLeft(card).dy, lessThan(820));
       }
       expect(find.textContaining('08:14'), findsWidgets);
-      expect(find.textContaining('08:16'), findsWidgets);
+      expect(find.textContaining('08:13'), findsWidgets);
+      expect(find.textContaining('试算 08:13 到达'), findsWidgets);
+      expect(find.textContaining('表列 08:13 到达'), findsNothing);
       await tester.tap(find.byKey(const Key('option-0')));
       await tester.pumpAndSettle();
       expect(find.text('乘车详情'), findsOneWidget);
-      expect(find.text('宣武门'), findsWidgets);
-      expect(find.text('建国门'), findsWidgets);
+      expect(find.text('试算到达'), findsOneWidget);
+      expect(find.text('十里河'), findsWidgets);
       await tester.pageBack();
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('travel-settings')));
       await tester.pumpAndSettle();
       final result = find.byKey(const Key('settings-preview'));
       expect(
-        find.descendant(of: result, matching: find.textContaining('08:14')),
+        find.descendant(of: result, matching: find.textContaining('08:13')),
         findsOneWidget,
       );
       await tester.tap(find.byTooltip('推后 5 分钟'));
@@ -226,12 +318,12 @@ void main() {
       await tester.tap(find.text('+2 分钟'));
       await tester.pumpAndSettle();
       expect(
-        find.descendant(of: result, matching: find.textContaining('08:25')),
+        find.descendant(of: result, matching: find.textContaining('08:21')),
         findsOneWidget,
       );
       await tester.tap(find.text('应用设置'));
       await tester.pumpAndSettle();
-      expect(find.textContaining('08:25'), findsWidgets);
+      expect(find.textContaining('08:21'), findsWidgets);
       expect(find.textContaining('周六'), findsOneWidget);
     },
   );
@@ -260,6 +352,23 @@ void main() {
     expect(find.text('最快'), findsNothing);
   });
 
+  testWidgets('midnight uses the tail of the chosen schedule', (tester) async {
+    phone(tester);
+    await _openApp(tester);
+    await southToGuomao(tester);
+    await tester.tap(find.byKey(const Key('travel-settings')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('07:45').last);
+    await tester.pumpAndSettle();
+    Navigator.of(tester.element(find.text('到达起点站台的时间')))
+        .pop(const TimeOfDay(hour: 0, minute: 6));
+    await tester.pumpAndSettle();
+    expect(find.text('次日 00:06'), findsWidgets);
+    await tester.tap(find.text('应用设置'));
+    await tester.pumpAndSettle();
+    expect(find.text('暂无可接续的班次'), findsOneWidget);
+  });
+
   testWidgets('Switching modes keeps the previously highlighted time option', (
     tester,
   ) async {
@@ -271,7 +380,8 @@ void main() {
     final selection = tester
         .widget<MetroSchematicMap>(find.byKey(const Key('preview-map')))
         .highlightedLegs;
-    expect(selection.any((e) => e.fromStation == '西单'), isTrue);
+    expect(selection.any((e) => e.fromStation == '宣武门'), isTrue);
+    expect(selection.any((e) => e.fromStation == '建国门'), isTrue);
     await tester.tap(find.text('少换乘'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('路线详情'));
@@ -502,6 +612,23 @@ void main() {
     expect(find.text('收藏与历史'), findsOneWidget);
     expect(find.text('六道口'), findsOneWidget);
     expect(find.byTooltip('设为起点'), findsOneWidget);
+  });
+  testWidgets('older favorites resolve after interchange groups merge', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({
+      'metromind.favorite_station_keys': <String>[
+        'L10:code:1039',
+        'L1-BT:code:122',
+        'L6:code:665',
+      ],
+    });
+    addTearDown(() => SharedPreferences.setMockInitialValues({}));
+    await _openApp(tester);
+    await tester.tap(find.byTooltip('收藏与历史'));
+    await tester.pumpAndSettle();
+    expect(find.text('国贸'), findsOneWidget);
+    expect(find.text('运河商务区'), findsOneWidget);
   });
   testWidgets('closed map station cannot become an endpoint', (tester) async {
     await _openApp(tester);
@@ -743,7 +870,7 @@ void main() {
     expect(
       find.descendant(
         of: find.byKey(const Key('settings-preview')),
-        matching: find.textContaining('表列到达'),
+        matching: find.textContaining('试算到达'),
       ),
       findsOneWidget,
     );

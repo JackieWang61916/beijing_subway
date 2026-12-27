@@ -74,7 +74,7 @@ def _loop_links(chains, order, rules):
     return links
 
 
-def _patterns(payload, line_id, events, node, rides, audit, audit_details):
+def _patterns(payload, line_id, events, node, rides, audit, audit_details, missing_terminals=()):
     grouped = defaultdict(list)
     for event in events.values():
         grouped[event.direction, event.date_group].append(event)
@@ -91,7 +91,7 @@ def _patterns(payload, line_id, events, node, rides, audit, audit_details):
             order[cut:] = reversed(order[cut:])
             source = dict(payload, stations=[{"name": n} for n in order],
                           train_routes={direction: dict(rules, reversed=False, end_circle=False)})
-        chains, issues = reconstruct_chains(source, rows)
+        chains, issues = reconstruct_chains(source, rows, missing_terminals=missing_terminals)
         audit.update(i["reason"] for i in issues)
         audit_details.extend({"lineId": line_id, "direction": direction,
                               "dateGroup": day, **issue} for issue in issues)
@@ -137,7 +137,7 @@ def _passenger_edges(graph):
                 pending.update(outgoing[end] - visited)
 
 
-def compile_timetable():
+def compile_base():
     summary = json.loads((V9 / "quality_summary.json").read_bytes())
     for path in (DB, V6_INDEX):
         if _sha256(path) != summary["inputSha256"][path.as_posix()]:
@@ -156,9 +156,9 @@ def compile_timetable():
             node = {source: names[line, official]
                     for official, source in _station_keys(payload, overrides.get(line, {})).items()
                     if (line, official) in names}
-            events, _ = load_service_day(index, line, payload)
+            events, changes = load_service_day(index, line, payload)
             patterns.extend(_patterns(payload, line, events, node, rides, audit,
-                                      audit_details))
+                                      audit_details, changes))
     return dict(schema="metromind.network_timetable.v11", auditStatus="p0_scope_reviewed_2026-12-19",
                 routingEligible=False,
                 productionPromotionAllowed=False, physicalTripIdentity="not_proven",
@@ -168,6 +168,12 @@ def compile_timetable():
                 withheldDetails=audit_details,
                 inputSha256={p.name: _sha256(p) for p in (GRAPH, DB, V6_INDEX)},
                 patterns=patterns, walks=list(_walks(graph)))
+
+
+def compile_timetable():
+    """The active bundle must include the reviewed December supplement."""
+    from .p0_refresh import refresh
+    return refresh()[1]
 
 
 if __name__ == "__main__":

@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MetroMind candidate last train regression cases",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "generatedFrom", "timetableSha256", "cases", "cutoffs", "intervals", "sensitivity"],
+  "properties": {
+    "schema": {"const": "metromind.last_train_matrix.v2"},
+    "generatedFrom": {"const": "metromind.network_timetable.v11"},
+    "timetableSha256": {"type":"string","pattern":"^[0-9a-f]{64}$"},
+    "cases": {
+      "type":"array","minItems":1,"items":{
+        "$ref":"#/$defs/od",
+        "required":["reachable","optionCount","firstEndSeconds"],
+        "properties":{
+          "reachable":{"type":"boolean"},
+          "optionCount":{"type":"integer","minimum":0},
+          "firstEndSeconds":{"type":["integer","null"],"minimum":0}
+        },
+        "if":{"properties":{"reachable":{"const":true}}},
+        "then":{"properties":{"optionCount":{"minimum":1},"firstEndSeconds":{"type":"integer"}}},
+        "else":{"properties":{"optionCount":{"const":0},"firstEndSeconds":{"type":"null"}}},
+        "unevaluatedProperties":false
+      }
+    },
+    "cutoffs":{"type":"array","minItems":1,"items":{"$ref":"#/$defs/od","unevaluatedProperties":false}},
+    "intervals":{
+      "type":"array","minItems":1,"items":{
+        "type":"object","additionalProperties":false,
+        "required":["day","minute","comparisons","reachable","mismatches"],
+        "properties":{
+          "day":{"$ref":"#/$defs/day"},
+          "minute":{"$ref":"#/$defs/minute"},
+          "comparisons":{"type":"integer","minimum":1},
+          "reachable":{"type":"integer","minimum":0},
+          "mismatches":{"type":"integer","minimum":0}
+        }
+      }
+    },
+    "sensitivity":{
+      "type":"array","minItems":1,"items":{
+        "$ref":"#/$defs/od","unevaluatedProperties":false,
+        "required":["baselineMinute","unknown","buffer","avoidDisputed"],
+        "properties":{
+          "baselineMinute":{"$ref":"#/$defs/minute"},
+          "unknown":{"type":"integer","minimum":1},
+          "buffer":{"type":"integer","minimum":0},
+          "avoidDisputed":{"type":"boolean"}
+        }
+      }
+    }
+  },
+  "$defs":{
+    "minute":{"type":"integer","minimum":0,"maximum":2879},
+    "day":{"enum":[1,5,6,7]},
+    "od":{
+      "type":"object","required":["from","to","day","minute"],
+      "properties":{
+        "from":{"type":"string","minLength":1},
+        "to":{"type":"string","minLength":1},
+        "day":{"$ref":"#/$defs/day"},
+        "minute":{"$ref":"#/$defs/minute"}
+      }
+    }
+  }
+}

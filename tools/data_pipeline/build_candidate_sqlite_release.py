@@ -1,67 +1,110 @@
-"""Build an importable SQLite release from the checked-in local candidate assets."""
+"""Build an offline research release. Unknown times and distances stay NULL."""
 from __future__ import annotations
 
 import argparse
 import hashlib
 import json
 import sqlite3
+from datetime import datetime, timezone
 from pathlib import Path
 
 
-def build(network_path: Path, timetable_path: Path, output: Path, version: str) -> None:
+def build(network_path: Path, timetable_path: Path, output: Path, version: str, *, schematic_path=None) -> None:
     network = json.loads(network_path.read_text(encoding="utf8"))
     timetable = json.loads(timetable_path.read_text(encoding="utf8"))
+    if timetable.get("productionPromotionAllowed") or timetable.get("routingEligible"):
+        raise ValueError("本编译器只接受研究时刻包")
+    inputs=timetable.get("inputSha256", {})
+    pinned_graph = inputs.get("beijing_route_candidate.json",inputs.get(network_path.name))
+    if pinned_graph and pinned_graph != hashlib.sha256(network_path.read_bytes()).hexdigest():
+        raise ValueError("时刻表和线路图版本不一致")
+    sources=[network_path,timetable_path]
+    coordinates,colors={},{}
+    if schematic_path:
+        if __package__:
+            from .official_crosscheck import LINES
+        else:
+            from official_crosscheck import LINES
+        schematic=json.loads(schematic_path.read_bytes())
+        expected=network["inputs"]["plannerObservations"]["mapSha256"]
+        if schematic["source"]["sha256"]!=expected:
+            raise ValueError("示意图和线网版本不一致")
+        for item in schematic["lines"]:
+            line_id=LINES[item["lineCode"]][0]
+            colors[line_id]=item["sourceAttributes"]["lc"].replace("0x","#")
+            for s in item["stations"]:
+                coordinates[line_id,s["stationName"]]=(s["schematicX"],s["schematicY"])
+        sources.append(schematic_path)
+    # The drawing also marks L11 as a loop. Only a timetable continuation
+    # can establish whether a train may cross the end of the displayed line.
+    operated={p["lineId"] for p in timetable.get("patterns",[])}
+    loops={p["lineId"] for p in timetable.get("patterns",[]) if any(r[1] for r in p["runs"])}
+    generated = datetime.now(timezone.utc).isoformat(timespec="seconds")
     output.mkdir(parents=True, exist_ok=True)
     database = output / "beijing.sqlite"
-    if database.exists(): database.unlink()
+    if database.exists() or (output / "manifest.json").exists():
+        raise FileExistsError("请指定新目录，保留已有数据包")
     db = sqlite3.connect(database)
     try:
         db.executescript("""
         CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
-        CREATE TABLE lines (id TEXT PRIMARY KEY, name TEXT NOT NULL, color TEXT NOT NULL,
-          avg_wait_sec INTEGER NOT NULL, is_loop INTEGER NOT NULL, fare_type TEXT NOT NULL,
-          independent_price_yuan INTEGER NOT NULL);
+        CREATE TABLE lines (id TEXT PRIMARY KEY, name TEXT NOT NULL, color TEXT,
+          avg_wait_sec INTEGER, is_loop INTEGER, fare_type TEXT,
+          independent_price_yuan INTEGER);
         CREATE TABLE stations (id TEXT PRIMARY KEY, name TEXT NOT NULL, aliases_json TEXT NOT NULL,
-          schematic_x REAL NOT NULL, schematic_y REAL NOT NULL, toilet TEXT, exits_json TEXT NOT NULL);
+          schematic_x REAL, schematic_y REAL, toilet TEXT, exits_json TEXT, can_board INTEGER);
         CREATE TABLE segments (id TEXT PRIMARY KEY, line_id TEXT NOT NULL, from_station TEXT NOT NULL,
-          to_station TEXT NOT NULL, duration_sec INTEGER NOT NULL, distance_meters INTEGER NOT NULL,
+          to_station TEXT NOT NULL, duration_sec INTEGER, distance_meters INTEGER,
           bidirectional INTEGER NOT NULL, accessible INTEGER, path_points_json TEXT NOT NULL,
           evidence_level TEXT NOT NULL, source_id TEXT NOT NULL);
         CREATE TABLE transfers (station_id TEXT NOT NULL, from_line TEXT NOT NULL, to_line TEXT NOT NULL,
-          transfer_type TEXT NOT NULL, walk_sec INTEGER NOT NULL, continuous_billing INTEGER NOT NULL,
-          accessible INTEGER NOT NULL, tip TEXT, evidence_level TEXT NOT NULL,
+          transfer_type TEXT NOT NULL, walk_sec INTEGER, continuous_billing INTEGER,
+          accessible INTEGER, tip TEXT, evidence_level TEXT NOT NULL,
           from_node_id TEXT, to_node_id TEXT,
           PRIMARY KEY (station_id, from_line, to_line));
         CREATE TABLE timetable_package (id INTEGER PRIMARY KEY CHECK (id = 1), payload_json TEXT NOT NULL);
+        CREATE TABLE candidate_graph (id INTEGER PRIMARY KEY CHECK (id = 1), payload_json TEXT NOT NULL);
         """)
         nodes = {item["id"]: item for item in network["nodes"]}
         line_names = {item["id"]: item["name"] for item in network["lines"]}
         for line_id, name in line_names.items():
             db.execute("INSERT INTO lines VALUES (?, ?, ?, ?, ?, ?, ?)",
-                       (line_id, name, "#5576AA", 300, 0, "standard", 0))
+                       (line_id, name, colors.get(line_id), None,
+                        int(line_id in loops) if line_id in operated else None, None, None))
         for item in nodes.values():
-            db.execute("INSERT INTO stations VALUES (?, ?, ?, ?, ?, ?, ?)",
-                       (item["id"], item["name"], "[]", 0, 0, None, "[]"))
+            loc=coordinates.get((item["lineId"],item["name"]),(None,None))
+            db.execute("INSERT INTO stations VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                       (item["id"], item["name"], json.dumps(item.get("aliases", [])),
+                        *loc, None, None, item.get("canBoardInCandidate")))
         for index, edge in enumerate(network["rideEdges"]):
             source = nodes[edge["from"]]
             target = nodes[edge["to"]]
             db.execute("INSERT INTO segments VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                        (f"ride-{index}", source["lineId"], source["id"], target["id"],
-                        60, 1, 0, None, "[]", "C", "candidate_graph"))
+                        None, edge.get("distanceM"), 0, None, "[]", "C", "candidate_graph"))
+        walks = {(w["fromNode"], w["toNode"]): w for w in timetable.get("walks", [])}
         for edge in network["transferEdges"]:
+            if not edge.get("availableForTopologyQuery"):
+                continue
             source = nodes[edge["from"]]
             target = nodes[edge["to"]]
-            db.execute("INSERT OR IGNORE INTO transfers VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            walk = walks.get((source["id"], target["id"]), {})
+            db.execute("INSERT INTO transfers VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                        (source["name"], source["lineId"], target["lineId"],
-                        edge.get("transferType", "in_station"), 0, 1, 0,
-                        "候选包仅提供拓扑，步行时间见 timetable_package", "C",
+                        edge.get("transferType", "in_station"), walk.get("seconds"), None, None,
+                        "候选估值，分方向和通道开放限制见 timetable_package", "C",
                         source["id"], target["id"]))
+        db.execute("INSERT INTO candidate_graph VALUES (1, ?)",
+                   (json.dumps(network, ensure_ascii=False, separators=(",", ":")),))
         db.execute("INSERT INTO timetable_package VALUES (1, ?)",
                    (json.dumps(timetable, ensure_ascii=False, separators=(",", ":")),))
         db.execute("INSERT INTO meta VALUES (?, ?)", ("cityId", "beijing"))
         db.execute("INSERT INTO meta VALUES (?, ?)", ("version", version))
         db.execute("INSERT INTO meta VALUES (?, ?)", ("schemaVersion", "1.1"))
-        db.execute("INSERT INTO meta VALUES (?, ?)", ("generatedAt", "2026-12-19T00:00:00+08:00"))
+        db.execute("INSERT INTO meta VALUES (?, ?)", ("generatedAt", generated))
+        db.execute("INSERT INTO meta VALUES ('routingEligible','false')")
+        db.execute("INSERT INTO meta VALUES ('productionPromotionAllowed','false')")
+        db.execute("INSERT INTO meta VALUES ('payloadFormat','candidate_v11')")
         db.commit()
     finally:
         db.close()
@@ -69,7 +112,11 @@ def build(network_path: Path, timetable_path: Path, output: Path, version: str) 
         "city": "beijing",
         "version": version,
         "schemaVersion": "1.1",
-        "generatedAt": "2026-12-19T00:00:00+08:00",
+        "generatedAt": generated,
+        "routingEligible": False,
+        "productionPromotionAllowed": False,
+        "payloadFormat":"candidate_v11",
+        "inputs": {f.name: hashlib.sha256(f.read_bytes()).hexdigest() for f in sources},
         "database": {
             "filename": database.name,
             "sizeBytes": database.stat().st_size,
@@ -86,9 +133,10 @@ def main() -> int:
     parser.add_argument("--network", type=Path, required=True)
     parser.add_argument("--timetable", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--version", default="beijing-candidate-2026-12-19")
+    parser.add_argument("--schematic",type=Path)
+    parser.add_argument("--version", default="beijing-candidate-2026-12-27")
     args = parser.parse_args()
-    build(args.network, args.timetable, args.output, args.version)
+    build(args.network, args.timetable, args.output, args.version,schematic_path=args.schematic)
     return 0
 
 

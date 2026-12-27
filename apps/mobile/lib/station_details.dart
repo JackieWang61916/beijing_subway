@@ -271,6 +271,12 @@ class _LineServices extends StatelessWidget {
     final rows =
         assets.preview?.stationServices(station.id, day) ??
         const <StationService>[];
+    final refs =
+        assets.preview?.stationBoundaries(station.id, day) ??
+        const <StationBoundary>[];
+    final warnings =
+        assets.preview?.stationWarnings(station.id, day) ?? const <String>[];
+    final lead = assets.preview?.entryLeadMinutes(station.lineId);
     Widget row(Widget name, String first, String last, {bool header = false}) {
       final style = TextStyle(
         fontSize: header ? 12 : 14,
@@ -344,6 +350,29 @@ class _LineServices extends StatelessWidget {
                 serviceClock(entry.firstMinute),
                 serviceClock(entry.lastMinute),
               ),
+            ),
+          for (final ref in refs)
+            Padding(
+              padding: const EdgeInsets.only(top: 9),
+              child: MistNote(
+                [
+                  '官网${ref.direction}首班 ${serviceClock(ref.first)}',
+                  '末班至${ref.fullTo} ${serviceClock(ref.fullLast)}',
+                  for (final (stop, time) in ref.short)
+                    '区间至$stop ${serviceClock(time)}',
+                  if (ref.differs) '与候选表有出入，请以车站公告为准',
+                ].join(' · '),
+              ),
+            ),
+          for (final warning in warnings)
+            Padding(
+              padding: const EdgeInsets.only(top: 9),
+              child: MistNote(warning),
+            ),
+          if (lead != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 9),
+              child: MistNote('运营方提示，请在末班车离站前 $lead 分钟入闸。'),
             ),
         ],
       ),

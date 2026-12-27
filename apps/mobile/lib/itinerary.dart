@@ -233,11 +233,7 @@ class _JourneyDetail extends StatelessWidget {
                 ),
               ),
               end(
-                trip == null
-                    ? '到达站'
-                    : trip.steps.last.isWalk
-                    ? '预计到达'
-                    : '表列到达',
+                trip == null ? '到达站' : '试算到达',
                 trip == null
                     ? destination
                     : serviceClock(trip.endSeconds ~/ 60),
@@ -310,6 +306,12 @@ class _JourneyDetail extends StatelessWidget {
                       child: Column(
                         children: [
                           if (trip != null)
+                            for (final warning in trip.boardingWarnings)
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: 12),
+                                child: MistNote(warning),
+                              ),
+                          if (trip != null)
                             for (final (i, s) in trip.steps.indexed)
                               if (s.isWalk)
                                 _TransferRow(
@@ -335,6 +337,9 @@ class _JourneyDetail extends StatelessWidget {
                                       assets.network.stationById[id]!,
                                   ],
                                   continuing: i < trip.steps.length - 1,
+                                  throughNext:
+                                      i + 1 < trip.steps.length &&
+                                      trip.steps[i + 1].through,
                                 )
                           else
                             _RouteItinerary(
@@ -423,6 +428,7 @@ class _TransferRow extends StatelessWidget {
                     ),
                     if (s != null)
                       Text(
+                        '${s.waitSeconds > 0 ? '等通道开放 ${_duration(s.waitSeconds)} · ' : ''}'
                         '$basis ${_duration(s.durationSeconds)}${s.bufferSeconds > 0 ? ' · 预留 ${_duration(s.bufferSeconds)}' : ''}',
                       ),
                   ],
@@ -446,6 +452,7 @@ class _RideRow extends StatefulWidget {
     required this.assets,
     required this.via,
     required this.continuing,
+    this.throughNext = false,
     this.step,
   });
   final int index, stops;
@@ -453,7 +460,7 @@ class _RideRow extends StatefulWidget {
   final _NetworkAssets assets;
   final TimetableStep? step;
   final List<CandidateStation> via;
-  final bool continuing;
+  final bool continuing, throughNext;
   @override
   State<_RideRow> createState() => _RideRowState();
 }
@@ -497,13 +504,13 @@ class _RideRowState extends State<_RideRow> {
     return Stack(
       children: [
         Positioned(
-          top: 12,
-          bottom: 12,
+          top: s?.through == true ? 0 : 12,
+          bottom: widget.throughNext ? 0 : 12,
           left: 7,
           width: 5,
           child: ColoredBox(color: color),
         ),
-        for (final top in [true, false])
+        for (final top in [true, if (!widget.throughNext) false])
           Positioned(
             top: top ? 4 : null,
             bottom: top ? null : 4,
@@ -550,7 +557,7 @@ class _RideRowState extends State<_RideRow> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        '候车 ${_duration(s.waitSeconds)}',
+                        s.through ? '无需下车' : '候车 ${_duration(s.waitSeconds)}',
                         textAlign: TextAlign.right,
                         style: const TextStyle(
                           color: transitMuted,
@@ -563,6 +570,11 @@ class _RideRowState extends State<_RideRow> {
               ],
               if (s?.reboard == true)
                 Text('同线换车 · 预留 ${_duration(s!.bufferSeconds)}'),
+              if (s?.through == true)
+                const Text(
+                  '跨线直通 · 请核对列车终点',
+                  style: TextStyle(color: transitMuted, fontSize: 12),
+                ),
               if (s?.loopContinuationId != null)
                 const Text(
                   '含环线首尾推定接续',
@@ -619,7 +631,8 @@ class _RideRowState extends State<_RideRow> {
                       style: const TextStyle(color: transitMuted, fontSize: 14),
                     ),
                   ),
-              station(widget.to, s?.endSeconds, transfer: widget.continuing),
+              if (!widget.throughNext)
+                station(widget.to, s?.endSeconds, transfer: widget.continuing),
             ],
           ),
         ),

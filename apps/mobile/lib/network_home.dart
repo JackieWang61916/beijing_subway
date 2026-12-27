@@ -28,7 +28,7 @@ class _NetworkHomeState extends State<_NetworkHome> {
   }
 
   Future<void> _loadUserData() async {
-    final data = await _LocalUserData.load();
+    final data = await _LocalUserData.load(widget.assets.network);
     if (mounted) setState(() => _userData = data);
   }
 
@@ -164,6 +164,7 @@ class _NetworkHomeState extends State<_NetworkHome> {
 
   void _showDataInfo() {
     final asOf = widget.assets.network.asOf;
+    final baseline = widget.assets.preview?.baseAsOf;
     showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
@@ -171,9 +172,10 @@ class _NetworkHomeState extends State<_NetworkHome> {
         scrollable: true,
         content: Text(
           '线网和候选时刻表随应用保存在本机。'
-          '${asOf == null ? "" : "\n数据基准日期 $asOf。"}'
+          '${baseline == null ? "" : "\n时刻底表 $baseline"}'
+          '${asOf == null ? "" : "\n最近核验 $asOf"}'
           '\n\n按时间比较包含候车和换乘步行估值，非实时到站。少换乘优先比较换乘次数。节假日和短交路请核对车站公告。票价和无障碍信息待核验。'
-          '\n\n资料来自北京地铁、京港地铁、北京市交通委员会及 Beijing-Subway-Tools。',
+          '\n\n资料来自北京地铁、京港地铁、北京轨道运营、北京市交通委员会及 Beijing-Subway-Tools。',
         ),
         actions: [
           TextButton(

@@ -15,10 +15,16 @@ class SqliteMetroNetworkRepository implements MetroNetworkRepository {
     };
   }
 
-  List<Map<String, dynamic>> _rows(String table) => _database
-      .select('SELECT * FROM $table')
-      .map((row) => Map<String, dynamic>.from(row))
-      .toList(growable: false);
+  List<Map<String, dynamic>> _rows(String table) {
+    if (_metadata()['payloadFormat'] == 'candidate_v11') {
+      throw const FormatException(
+          '研究包需通过 SqliteCandidateNetworkAdapter 读取，缺失运营字段不能作为正式值。');
+    }
+    return _database
+        .select('SELECT * FROM $table')
+        .map((row) => Map<String, dynamic>.from(row))
+        .toList(growable: false);
+  }
 
   List<dynamic> _decodeList(Object? value, String field) {
     if (value is! String) {

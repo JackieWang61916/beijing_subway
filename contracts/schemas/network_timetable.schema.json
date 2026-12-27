@@ -24,7 +24,7 @@
       "const": "metromind.network_timetable.v11"
     },
     "auditStatus": {
-      "const": "p0_scope_reviewed_2026-12-19"
+      "enum": ["p0_scope_reviewed_2026-12-19", "p0_crosschecked_2026-12-27"]
     },
     "routingEligible": {
       "const": false
@@ -42,7 +42,7 @@
       "const": "local_research_pending_review"
     },
     "sourceId": {
-      "const": "beijing_v6_service_day_replay"
+      "enum": ["beijing_v6_service_day_replay", "beijing_p0_replay_20261227"]
     },
     "evidenceLevel": {
       "const": "candidate"
@@ -50,6 +50,83 @@
     "asOf": {
       "type": "string",
       "format": "date"
+    },
+    "baseAsOf": {"type": "string", "format": "date"},
+    "boardingGaps": {
+      "type":"array","items":{
+        "type":"object","additionalProperties":false,
+        "required":["sourceKey","node","lineId","direction","dateGroup","firstEventIds","eventMinutesSha256","status","retimed"],
+        "properties":{
+          "sourceKey":{"type":"string","minLength":1},
+          "lineId":{"type":"string","minLength":1},
+          "node":{"type":"string","minLength":1},
+          "direction":{"type":"string","minLength":1},
+          "dateGroup":{"type":"string","minLength":1},
+          "firstEventIds":{"type":"array","minItems":1,"uniqueItems":true,"items":{"type":"integer","minimum":1}},
+          "eventMinutesSha256":{"type":"string","pattern":"^[a-f0-9]{64}$"},
+          "status":{"const":"missing_from_matched_poster"},
+          "retimed":{"const":false}
+        }
+      }
+    },
+    "entryAdvice": {
+      "type":"array","items":{
+        "type":"object","additionalProperties":false,
+        "required":["lineId","leadMinutes","sourceKey","enforced"],
+        "properties":{
+          "lineId":{"type":"string","minLength":1},
+          "leadMinutes":{"type":"integer","minimum":1},
+          "sourceKey":{"type":"string","minLength":1},
+          "enforced":{"const":false}
+        }
+      }
+    },
+    "throughServices": {
+      "type": "array", "items": {"$ref":"#/$defs/through",
+      "properties":{"status":{"const":"poster_matched_candidate"},"conflicts":false}}
+    },
+    "withheldThroughServices": {
+      "type":"array", "items":{"$ref":"#/$defs/through",
+      "required":["conflicts"], "properties":{"status":{"const":"withheld_station_minute_conflict"}}}
+    },
+    "boardingDisputes": {
+      "type":"array", "items":{
+        "type":"object","additionalProperties":false,
+        "required":["node","firstEventId","dateGroup","direction","publishedLast","chartLast","sourceKeys","message","checkedOn","status"],
+        "properties":{
+          "node":{"type":"string","minLength":1},
+          "firstEventId":{"type":"integer","minimum":1},
+          "dateGroup":{"type":"string","minLength":1},
+          "direction":{"type":"string","minLength":1},
+          "publishedLast":{"$ref":"#/$defs/minute"},
+          "chartLast":{"$ref":"#/$defs/minute"},
+          "sourceKeys":{"type":"array","minItems":2,"items":{"type":"string","minLength":1}},
+          "message":{"type":"string","minLength":1},
+          "checkedOn":{"type":"string","format":"date"},
+          "status":{"const":"conflicting_official_publications"}
+        }
+      }
+    },
+    "boundaryReferences": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["node", "direction", "weekdays", "first", "fullLast", "fullTo", "short", "sourceKey", "status"],
+        "properties": {
+          "node": {"type": "string", "minLength": 1},
+          "direction": {"type": "string", "minLength": 1},
+          "weekdays": {"$ref": "#/$defs/pattern/properties/weekdays"},
+          "first": {"$ref": "#/$defs/minute"},
+          "fullLast": {"$ref": "#/$defs/minute"},
+          "fullTo": {"type": "string"},
+          "short": {"type": "array", "items": {
+            "type": "array", "minItems": 2, "maxItems": 2,
+            "prefixItems": [{"type": "string"}, {"$ref": "#/$defs/minute"}]
+          }},
+          "sourceKey": {"type": "string", "minLength": 1},
+          "status": {"type": "string", "minLength": 1}
+        }
+      }
     },
     "inputSha256": {
       "type": "object",
@@ -100,6 +177,31 @@
     }
   },
   "$defs": {
+    "through": {
+      "type": "object", "additionalProperties": false,
+      "required": ["firstEventId", "nextEventId", "fromNode", "toNode", "seamMinute", "routeName", "dateGroup", "sourceKeys", "status"],
+      "properties": {
+        "firstEventId": {"type":"integer", "minimum":1},
+        "nextEventId": {"type":"integer", "minimum":1},
+        "fromNode": {"type":"string", "minLength":1},
+        "toNode": {"type":"string", "minLength":1},
+        "seamMinute": {"$ref":"#/$defs/minute"},
+        "routeName": {"type":"string", "minLength":1},
+        "dateGroup": {"type":"string", "minLength":1},
+        "sourceKeys": {"type":"array", "minItems":4, "uniqueItems":true, "items":{"type":"string","minLength":1}},
+        "status": {"type":"string"},
+        "conflicts": {"type":"array","minItems":1,"items":{
+          "type":"object","additionalProperties":false,
+          "required":["eventId","node","station","sourceKey","ordinal","candidateMinute","chartMinute"],
+          "properties":{
+            "eventId":{"type":"integer","minimum":1}, "ordinal":{"type":"integer","minimum":1},
+            "node":{"type":"string"},"station":{"type":"string"},"sourceKey":{"type":"string"},
+            "candidateMinute":{"$ref":"#/$defs/minute"}, "chartMinute":{"$ref":"#/$defs/minute"}
+          }
+        }}
+      }
+    },
+    "minute": {"type": "integer", "minimum": 0, "maximum": 2879},
     "run": {
       "description": "First event ID, inferred loop continuation first event ID (0 if none), one increasing service minute per node. Not a physical trip.",
       "type": "array",
@@ -240,6 +342,34 @@
           "items": {"type": "integer", "minimum": 1}
         },
         "conditionalEvidenceCount": {"type": "integer", "minimum": 0},
+        "entryWindows": {
+          "type": "array", "minItems": 1,
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["sourceKey", "basis", "startMinute", "endMinute"],
+            "properties": {
+              "sourceKey": {"type": "string", "minLength": 1},
+              "basis": {"enum": ["published", "conservative_overlap"]},
+              "startMinute": {"$ref": "#/$defs/minute"},
+              "endMinute": {"type": "integer", "minimum": 1, "maximum": 2880},
+              "toDirection": {"type": "string", "minLength": 1}
+            }
+          }
+        },
+        "directionEstimates": {
+          "type": "array", "minItems": 1,
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["seconds", "sourceRowId"],
+            "anyOf": [{"required": ["fromDirection"]}, {"required": ["toDirection"]}],
+            "properties": {
+              "seconds": {"type": "integer", "minimum": 1},
+              "sourceRowId": {"type": "integer", "minimum": 1},
+              "fromDirection": {"type": "string", "minLength": 1},
+              "toDirection": {"type": "string", "minLength": 1}
+            }
+          }
+        },
         "seconds": {
           "type": [
             "integer",

@@ -24,3 +24,14 @@ def test_network_data_diff_reports_pattern_walk_and_promotion_changes():
     assert result["patterns"]["added"] == ["L2|外环|周末"]
     assert result["walks"]["changed"] == ["a|b"]
     assert result["promotionChanged"] is False
+
+
+def test_diff_detects_changes_to_earlier_patterns_in_the_same_direction():
+    base = {"lineId": "L", "direction": "东行", "dateGroup": "工作日", "runs": [[1]]}
+    other = {**base, "runs": [[2]]}
+    before = {"patterns": [base, other]}
+    assert diff_documents(before, {"patterns": [other, base]})["patterns"]["changed"] == []
+    changed = {"patterns": [{**base, "runs": [[3]]}, other]}
+    diff = diff_documents(before, changed)["patterns"]
+    assert diff["changed"] == ["L|东行|工作日"]
+    assert diff["before"] == 2

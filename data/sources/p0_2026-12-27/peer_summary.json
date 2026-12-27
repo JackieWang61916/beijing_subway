@@ -1,0 +1,27 @@
+{
+  "baseline": 2032,
+  "peer": 2108,
+  "aligned": 1965,
+  "changed": 63,
+  "peerOnly": 80,
+  "baselineOnly": 4,
+  "byLine": {
+    "CAE": 4,
+    "CP": 11,
+    "L1-BT": 2,
+    "L10": 1,
+    "L13": 2,
+    "L15": 1,
+    "L16": 1,
+    "L2": 5,
+    "L4-DX": 3,
+    "L6": 1,
+    "L8": 3,
+    "L9": 28,
+    "YZ": 1
+  },
+  "commit": "2094b51c96880e24ba1ceaca97dad3a79d23bb65",
+  "productionPromotionAllowed": false,
+  "warningGroups": 53,
+  "warnedBoardings": 1853
+}

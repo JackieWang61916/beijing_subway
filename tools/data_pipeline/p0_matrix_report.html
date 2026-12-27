@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>MetroMind · 北京地铁末班核验</title>
+<style>
+*{box-sizing:border-box}
+:root{font:16px/1.55 system-ui,"Microsoft YaHei",sans-serif;color:#182c42;background:#f2f6fa;font-variant-numeric:tabular-nums}
+main{max-width:920px;margin:auto;padding:25px 24px 38px}
+header,.row,nav,.result,footer{display:flex;align-items:center;justify-content:space-between;gap:14px}
+header{margin-bottom:24px}
+.brand{font:bold 21px system-ui;display:flex;align-items:center;gap:9px;letter-spacing:-.5px}
+.mark{width:32px;height:32px;background:#087c70;border-radius:10px;color:white;display:grid;place-items:center}
+small,.muted,footer{color:#526579;font-size:13px}
+h1,h2,p{margin:0}
+h1{font-size:25px;letter-spacing:.02em}
+h2{font-size:18px}
+.sheet{border-radius:24px;background:white;box-shadow:0 4px 25px #2e48680c;border:1px solid #e0e7ee;padding:24px}
+form{margin:20px 0 16px}
+label{flex:1;min-width:0;font-size:13px;color:#526579}
+input,button{font:inherit;color:inherit}
+input{width:100%;font-size:19px;font-weight:650;color:#172f48;display:block;margin:5px 0;padding:12px;border:1px solid #d2dde7;border-radius:13px;background:#f6f9fb}
+button{cursor:pointer;border:0;border-radius:12px;background:#edf2f6;font-size:15px;font-weight:600;min-height:44px}
+button:focus-visible,input:focus{outline:3px solid #4ca496;outline-offset:2px}
+#swap{align-self:flex-end;flex:none;border-radius:50%;width:46px;margin-bottom:9px;color:#0e7169;background:#e2f4ef;font-size:26px}
+nav{margin:8px 0 20px;gap:6px}
+nav button{flex:1;padding:5px 8px}
+nav button[aria-pressed="true"]{color:#fff;background:#08776b}
+.result{background:#173553;color:white;border-radius:18px;padding:22px 26px;flex-wrap:wrap}
+#time{font-size:48px;line-height:1.2;letter-spacing:-.035em}
+.result small{display:block;color:#c5dbea;font-size:14px}
+#route{margin-bottom:11px;font-weight:650;font-size:20px;overflow-wrap:anywhere}
+.track{height:4px;background:linear-gradient(to right,#44b99d,#86d8c3);position:relative;border-radius:8px;margin:16px 5px;width:86%}
+.track::before,.track::after{content:"";width:10px;height:10px;border:3px solid #8defce;background:#173553;border-radius:50%;position:absolute;top:-6px}
+.track::before{left:-4px}.track::after{right:-4px}
+#daylabel{color:#91e6cf;font-size:14px;font-weight:600}
+#alert{color:#92490c;background:#fff4e5;border-radius:12px;padding:12px;margin:16px 0}
+#compare{margin:25px 0 12px}
+.case{display:grid;grid-template-columns:1fr auto minmax(116px,auto);align-items:center;gap:24px;padding:14px 0;border-top:1px solid #e6ebf1}
+.case b{font-size:20px}
+.case strong{color:#9c4600;font-size:14px;text-align:right}
+.case .same{color:#526579}
+.case p{font-weight:650}
+.case small{display:block}
+.notes{margin-top:8px;font-size:14px;color:#526579;background:#f4f7fa;border-radius:12px;padding:14px;line-height:1.75}
+footer{margin:18px 4px;flex-wrap:wrap}
+@media(max-width:590px){
+ main{padding:16px 10px}header{margin:0 5px 16px}.sheet{padding:16px 14px;border-radius:18px}
+ .brand{font-size:18px}.mark{width:28px;height:28px}header small{font-size:12px}
+ h1{font-size:21px}form{margin:14px 0}input{font-size:16px;padding:11px 8px}
+ .row{gap:7px}#swap{width:39px;min-height:39px;margin-bottom:10px;font-size:21px}
+ nav{gap:4px;margin-bottom:14px}nav button{font-size:13px;padding:4px}nav button:first-child{flex:1.5}
+ .result{padding:17px;gap:8px}#time{font-size:39px}#route{font-size:17px;margin-bottom:4px}
+ .track{display:none}.result small{font-size:12px}.result>div{width:100%}
+ .case{gap:3px 10px;grid-template-columns:1fr auto}.case div{grid-row:span 2}
+ .case small{font-size:12px}.case p{font-size:15px}.case b,.case strong{text-align:right}
+ .case b{font-size:19px}.case strong{font-size:12px}.notes{font-size:13px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="brand"><span class="mark"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="5" y="3" width="14" height="15" rx="4"/><path d="M6 11h12M12 3v8M9 18l-3 4m9-4 3 4M8 14.5h2m4 0h2"/></svg></span>MetroMind</div>
+  <small>北京地铁 · 核验于 <span id="snapshot"></span></small>
+</header>
+<section class="sheet">
+<h1>末班车最晚出发时间</h1>
+<p class="muted">选择两站，比较不同换乘条件下的末班接续。</p>
+<form id="stations" class="row" autocomplete="off">
+  <label>出发站<input id="from" list="catalog" value="苏庄" required></label>
+  <button type="button" id="swap" aria-label="交换起终点" title="交换起终点">⇄</button>
+  <label>到达站<input id="to" list="catalog" value="紫草坞" required></label>
+  <datalist id="catalog"></datalist>
+</form>
+<nav id="days" aria-label="选择服务日"></nav>
+<div id="alert" hidden role="alert"></div>
+<div id="answer" aria-live="polite">
+  <div class="result">
+    <div><div id="route"></div><div class="track"></div><span id="daylabel"></span></div>
+    <div><small>最晚到达起点站台 · 默认试算</small><b id="time"></b></div>
+  </div>
+  <div id="compare"><h2>换一种条件，需要提前多久？</h2>
+  <p class="muted">默认不额外预留，未知步行按 5 分钟。以下每次只改一个条件。</p></div>
+  <div class="case"><div><p>避开有争议的上车时刻</p><small>仅排除已标记的上车站与班次组合</small></div><b></b><strong></strong></div>
+  <div class="case"><div><p>每次换乘多留 2 分钟</p><small>包含错过一班后产生的候车影响</small></div><b></b><strong></strong></div>
+  <div class="case"><div><p>未知步行按 15 分钟</p><small>仅影响阎村东、荣昌东街的四条待核方向</small></div><b></b><strong></strong></div>
+</div>
+<div class="notes"><b>出行前请留出进站时间。</b> 本表以已到站台为起点，不含安检、进站和到站台的步行。标为“次日”的车次仍属于所选服务日。节假日和临时运行图可能变化。这里展示离线候选时刻，请以车站公告和现场显示为准。</div>
+</section>
+<footer><span id="count"></span><span>离线核验 · 查询不会上传</span></footer>
+</main>
+<script id="data" type="application/json">__PAYLOAD__</script>
+<script>
+const $=id=>document.getElementById(id)
+const data=JSON.parse($('data').textContent)
+const lookup=new Map(data.stations.map((name,i)=>[name,i]))
+const fields=[$('from'),$('to')]
+function findStation(value) {
+  const name=value.trim().replace(/^通州北关(站)?$/,'运河商务区')
+  return lookup.get(name)??lookup.get(name.replace(/站$/,''))
+}
+function clock(value){
+  const two=n=>String(n).padStart(2,'0')
+  return (value>=1440?'次日 ':'')+two(Math.floor(value/60)%24)+':'+two(value%60)
+}
+let day=2
+function show(){
+  const [a,b]=fields.map(f=>findStation(f.value))
+  const missing=a===undefined||b===undefined
+  $('answer').hidden=missing||a===b
+  $('alert').hidden=!$('answer').hidden
+  $('alert').textContent=missing?'请在列表中选择完整站名。':a===b?'起终点相同，请换一座车站。':''
+  for(const [i,button] of Array.from($('days').children).entries()){
+    button.setAttribute('aria-pressed',String(i===day))
+  }
+  if($('answer').hidden)return
+  const row=data.profiles[data.index[a*data.stations.length+b]]
+  $('route').textContent=data.stations[a]+' → '+data.stations[b]
+  $('daylabel').textContent=data.days[day]+' · 按站台时间'
+  $('time').textContent=clock(row[day])
+  document.querySelectorAll('.case').forEach((section,i)=>{
+    const value=row[day+4*(i+1)]
+    section.querySelector('b').textContent=clock(value)
+    const delta=row[day]-value, info=section.querySelector('strong')
+    info.classList.toggle('same',delta===0)
+    info.textContent=delta?'提前 '+delta+' 分钟':'时间不变'
+  })
+}
+$('snapshot').textContent=data.date
+$('count').textContent=data.stations.length+' 个站点组 · '+(data.index.length-data.stations.length).toLocaleString('zh-CN')+' 个有向站对'
+for(const name of data.stations.slice().sort((a,b)=>a.localeCompare(b,'zh-CN'))){
+  $('catalog').append(new Option(name,name))
+}
+for(const [i,name] of data.days.entries()){
+  const b=document.createElement('button')
+  b.textContent=name
+  b.onclick=()=>{day=i;show()}
+  $('days').append(b)
+}
+for(const field of fields){field.addEventListener('focus',()=>field.select());field.addEventListener('input',show)}
+$('stations').onsubmit=event=>{event.preventDefault();show()}
+$('swap').onclick=()=>{const old=fields[0].value;fields[0].value=fields[1].value;fields[1].value=old;show()}
+show()
+</script>
+</body>
+</html>

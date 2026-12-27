@@ -17,11 +17,30 @@ https://data.beijing.gov.cn/
 时刻表与换乘步行参考
 Beijing-Subway-Tools
 https://github.com/Mick235711/Beijing-Subway-Tools/tree/629ce448f5b749e6d7e318af3cb57ec705a4402e
+补充与对照版本（2026 年 12 月 26 日）
+https://github.com/Mick235711/Beijing-Subway-Tools/tree/2094b51c96880e24ba1ceaca97dad3a79d23bb65
+北京地铁官方首末车与路线查询
+https://www.bjsubway.com/station/smcsj/
+https://map.bjsubway.com/
+北京市轨道交通运营管理有限公司线路首末班、换乘通道开放时段及站图
+https://www.bjmoa.cn/stationList_346.html?sline=16
+https://www.bjmoa.cn/stationList_346.html?sline=24
+https://www.bjmoa.cn/stationList_346.html?sline=26
+https://www.bjmoa.cn/stationList_346.html?sline=31
+https://www.bjmoa.cn/trainTimeList_363.html?sline=31
+北京市政府发布的 22 号线、站名调整及跨线运行资料
+https://www.beijing.gov.cn/fuwu/bmfw/sy/jrts/202612/t20261225_5016693.html
+https://www.beijing.gov.cn/fuwu/bmfw/sy/jrts/202612/t20261227_5021049.html
+https://www.beijing.gov.cn/fuwu/bmfw/sy/jrts/202301/t20230118_2903203.html
+京港地铁红庙站
+https://www.mtr.bj.cn/service/line/station/6b2e908493f3ea559525d4a0.html
+历史图片指纹对照，未采用其 OCR 分钟值
+https://github.com/MuNingWang/beijing-subway-timetables/tree/974a979d8a522cb657be9c8c17796030d075fd3b
 
 本轮 P0 复核引用的公开页面
 1号线复兴门站首末车页面
 https://www.bjsubway.com/station/xltcx/line1/2013-08-19/14.html
-京港地铁 1 号线时刻表入口
+京港地铁线路资料（站间距）
 https://www.mtr.bj.cn/service/line/timetable/line-1.html
 北京市交通委员会：燕房线、S1线、西郊线开通试运营
 https://jtw.beijing.gov.cn/xxgk/xwfbh/201912/t20191209_1007565.html
@@ -31,17 +50,11 @@ https://jtw.beijing.gov.cn/xxgk/dtxx/202005/t20200508_1892343.html
 https://zdb.beijing.gov.cn/zdxmjs/gdjtjs/202503/t20250328_4048602.html
 
 当前来源登记、页面日期和复核结论见仓库中的
-data/sources/beijing_route_reconciliation_2026-12-08.json
+data/sources/p0_2026-12-27/README.md
 data/sources/network_timetable_review_queue.jsonl
-creativelog/2026-12-19-p0-network-accuracy-audit.md
+creativelog/2026-12-27-p0-verification.md
 
-实时运营来源登记
-data/sources/official_realtime_sources.md
-北京地铁官方动态状态接口：https://map.bjsubway.com/getrealdatas
-北京地铁运营信息主页：https://www.bjsubway.com/
-京港地铁延误告知：https://www.mtr.bj.cn/service/operation/
-
-实时到站说明：目前未取得公开逐站倒计时接口授权，不会用静态时刻表冒充实时到站。应用会显示在线、过期、缓存回退和未连接状态。
+此版本只使用内置离线资料。入闸提示、站台发车、换乘步行与试算到达时间分别处理。站台图或汇总表有差异时，请核对现场信息。
 
 以下为该项目随附的许可声明。第三方原始资料的权利归各自权利人所有。
 
