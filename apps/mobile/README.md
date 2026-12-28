@@ -22,7 +22,7 @@
 
 ## 在 Windows 构建 Android 内测包
 
-先在本地准备[同版的 P0 研究包](../../creativelog/2026-12-27-p0-verification.md)。同步脚本默认读取仓库的 `data/releases/beijing-p0-2026-12-27`，可用 `-BundleDirectory` 指定其他已核验目录。三个 JSON 文件全部通过哈希和相互引用检查后才开始更新，复制失败会还原原有文件。
+先在本地准备[含 9 号线双休日站图的研究包](../../data/sources/line9_weekends_2026-12-27/README.md)。同步脚本默认读取仓库的 `data/releases/beijing-p0-2026-12-27-line9`，可用 `-BundleDirectory` 指定其他已核验目录。四个 JSON 文件全部通过哈希和相互引用检查后才开始更新，复制失败会还原原有文件。站图补充表与冻结版本绑定，运行时校验失败会回退到底表并提示。
 
 ```powershell
 .\tool\sync_assets.ps1

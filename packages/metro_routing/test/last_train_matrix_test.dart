@@ -12,7 +12,12 @@ void main() {
   );
   final planner = NetworkTimetable.fromJson(
     network,
-    read('apps/mobile/assets/network_timetable.json'),
+    {
+      ...read('apps/mobile/assets/network_timetable.json')
+          as Map<String, dynamic>,
+      'stationReference':
+          read('apps/mobile/assets/line9_weekend_reference.json')
+    },
   );
   final matrix =
       read('contracts/golden_tests/last_train_reachability_matrix.json')

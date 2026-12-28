@@ -854,6 +854,16 @@ class _TripCard extends StatelessWidget {
                       ],
                     ],
                   ),
+                  if (option.usesPostedMinutes)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: Text(
+                        option.noSlackAt.isEmpty
+                            ? '9号线按双休日站图分钟试算'
+                            : '9号线按双休日站图试算 · ${option.noSlackAt.join('、')}换乘无余量，建议提前出发',
+                        style: minor,
+                      ),
+                    ),
                   for (final warning in option.boardingWarnings)
                     Padding(
                       padding: const EdgeInsets.only(top: 8),

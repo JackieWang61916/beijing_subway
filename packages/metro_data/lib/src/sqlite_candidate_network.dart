@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:crypto/crypto.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 import 'release_manifest.dart';
@@ -140,6 +141,28 @@ class SqliteCandidateNetworkAdapter {
       final payload = jsonDecode(rows.first['payload_json'] as String);
       if (payload is! Map<String, dynamic>) {
         throw const FormatException('SQLite timetable_package 不是 JSON 对象');
+      }
+      final hasReference = db
+          .select(
+              "SELECT 1 FROM sqlite_master WHERE type='table' AND name='station_reference'")
+          .isNotEmpty;
+      final manifestJson =
+          jsonDecode(await manifest.readAsString()) as Map<String, dynamic>;
+      final referencePin =
+          (manifestJson['inputs'] as Map?)?['line9_weekend_reference.json'];
+      if (hasReference != (referencePin != null) ||
+          payload.containsKey('stationReference')) {
+        throw const FormatException('站图补充表与数据包清单不一致');
+      }
+      if (hasReference) {
+        final ref =
+            db.select('SELECT payload_json FROM station_reference WHERE id=1');
+        if (ref.length != 1) throw const FormatException('站图补充表缺失');
+        final raw = ref.single['payload_json'] as String;
+        if (sha256.convert(utf8.encode('$raw\n')).toString() != referencePin) {
+          throw const FormatException('站图补充表摘要不匹配');
+        }
+        payload['stationReference'] = jsonDecode(raw);
       }
       return payload;
     } finally {

@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>9 号线双休日发车表 · MetroMind</title>
+<style>
+:root{font:15px/1.55 system-ui,"Microsoft YaHei",sans-serif;color:#19334a;background:#f1f5f8;font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}
+main{max-width:1000px;padding:24px;margin:auto}
+header,.row,.title,.options,.stationhead,.links{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{margin-bottom:23px}
+.brand{font-weight:800;font-size:21px;letter-spacing:-.6px}
+.badge{background:#55740e;color:white;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;width:33px;height:33px;margin-right:8px}
+small,.hint{font-size:13px;color:#52697b}
+h1,h2,p{margin:0}
+h1{font-size:26px;letter-spacing:.01em}
+h2{font-size:23px}
+.sheet{background:#fff;padding:24px 28px;border-radius:22px;border:1px solid #dae4ed;box-shadow:0 5px 20px #17345307}
+.options{margin:18px 0 12px}
+button,select,input{font:inherit;color:inherit}
+button,select{min-height:46px;padding:9px 18px;border-radius:12px;border:0;cursor:pointer}
+button{background:#e8eff4;font-weight:700;flex:1}
+button[aria-pressed=true]{color:white;background:#183954}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #729e18;outline-offset:2px}
+.chooser{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px}
+.chooser select{font-size:17px;background:#fff;border:1px solid #c9d8e2;font-weight:650;min-width:215px}
+.chooser button{min-width:62px;background:#f1f5f7;font-size:14px;font-weight:500}
+button:disabled{opacity:.38;cursor:default}
+.stationhead{margin-top:25px;border-top:4px solid #99bd38;padding:20px 0 14px}
+.times{display:flex;gap:20px}
+.times span{display:block;color:#557084;font-size:12px}
+.times b{font-size:20px}
+.toolbar{display:flex;justify-content:space-between;align-items:center;padding:12px 15px;border-radius:12px;background:#f0f4f8;gap:8px}
+label{white-space:nowrap;font-size:14px;cursor:pointer}
+input{accent-color:#187565;vertical-align:middle;width:16px;height:16px}
+.good{color:#076a58}
+.hour{padding:11px 0;display:grid;grid-template-columns:50px 1fr;align-items:start;border-bottom:1px solid #e6edf2}
+.hour h3{font-size:16px;text-align:center;margin:3px 0;font-weight:650;color:#587083}
+.slots{display:flex;gap:6px 8px;flex-wrap:wrap}
+.slot{background:#f5f8fa;min-width:44px;min-height:33px;padding:5px 8px;text-align:center;border-radius:9px;font-size:15px}
+.slot.diff{background:#e7f5ed;color:#116853}
+.slot b{font-weight:650}
+.slot del{color:#63798a;font-size:12px;margin-right:6px}
+.links{justify-content:flex-start;flex-wrap:wrap;margin:18px 0}
+a{color:#006559;text-decoration:underline;text-underline-offset:4px;font-weight:600}
+details{border:1px solid #dae4ed;border-radius:12px;padding:10px 12px;color:#506578;font-size:13px;overflow-wrap:anywhere}
+summary{cursor:pointer}
+.notice{margin:15px 2px 8px;font-size:14px;line-height:1.75;color:#516575}
+@media(max-width:580px){
+ main{padding:14px 10px}header{margin:0 6px 14px}.brand{font-size:18px}.badge{height:28px;width:28px}
+ .sheet{padding:17px 14px;border-radius:18px}
+ h1{font-size:21px}.options{gap:6px}.options button{font-size:14px;padding:8px 2px}
+ .chooser{gap:6px;grid-template-columns:65px minmax(0,1fr) 65px}.chooser select{min-width:0;width:100%;padding:8px;font-size:15px}
+ .chooser button{padding:5px}.times{gap:12px}.times b{font-size:17px}h2{font-size:20px}
+ .stationhead{margin-top:17px;gap:6px;flex-wrap:wrap}.toolbar{font-size:13px;flex-wrap:wrap}
+ .hour{grid-template-columns:33px 1fr;padding:9px 0}.hour h3{font-size:14px}
+ .slots{gap:5px}.slot{min-width:34px;font-size:14px;padding:4px 6px}
+ .links{gap:8px 15px;font-size:14px}.hint,header small{font-size:12px}
+}
+</style>
+</head>
+<body>
+<main>
+<header><div class="brand"><span class="badge">9</span>MetroMind</div><small>站图核验 · 2026-12-27</small></header>
+<section class="sheet">
+<h1>9 号线双休日发车表</h1>
+<p class="hint">24 个站位 · 3,624 个发车分钟 · 1,414 处与原表不同</p>
+<div class="options" aria-label="选择方向">
+  <button id="north">北行 · 往国家图书馆</button>
+  <button id="south">南行 · 往郭公庄</button>
+</div>
+<div class="chooser">
+ <button id="prev">上一站</button>
+ <select id="station" aria-label="车站"></select>
+ <button id="next">下一站</button>
+</div>
+<div class="stationhead" aria-live="polite">
+  <div><h2 id="name"></h2><p class="hint" id="sub"></p></div>
+  <div class="times"><div><span>首班</span><b id="first"></b></div><div><span>末班</span><b id="last"></b></div></div>
+</div>
+<div class="toolbar">
+ <div><strong id="diff" class="good"></strong> · <del>旧表</del> <b class="good">站图</b></div>
+ <label><input type="checkbox" id="only">只看差异</label>
+</div>
+<p class="hint" style="margin:10px 0 3px">左侧为小时，粗体为发车分钟。跨小时的旧值显示完整时间。</p>
+<div id="hours"></div>
+<div class="links">
+<a id="official" target="_blank" rel="noopener noreferrer">查看官方站图 ↗</a>
+<a id="github" target="_blank" rel="noopener noreferrer">历史原图 ↗</a>
+<a href="last_train.html">查全网末班</a>
+</div>
+<details><summary>原图校验信息</summary><p id="hash"></p></details>
+</section>
+<p class="notice">发车分钟取自核验当日官网的双休日单向站图，按顺序与冻结底表比较。终点只下车，不列为可继续发车的站位。表中没有运营车号或秒级到达时间。节假日与临时调整请以车站公告为准。</p>
+</main>
+<script id="records" type="application/json">__LINE9_DATA__</script>
+<script>
+const $=s=>document.getElementById(s)
+const rows=JSON.parse($('records').textContent)
+const pad=n=>String(n).padStart(2,'0')
+const hh=m=>Math.floor(m/60)
+const show=m=>pad(hh(m))+':'+pad(m%60)
+let direction='北行'
+function choose(next){
+ const original=$('station').value
+ direction=next
+ const matching=rows.filter(row=>row.direction===next)
+ $('station').replaceChildren(...matching.map(row=>new Option(row.station,row.station)))
+ if(matching.some(row=>row.station===original))$('station').value=original
+ $('north').setAttribute('aria-pressed',String(next==='北行'))
+ $('south').setAttribute('aria-pressed',String(next==='南行'))
+ refresh()
+}
+function refresh(){
+ const list=$('station'),i=list.selectedIndex
+ const row=rows.find(r=>r.direction===direction&&r.station===list.value)
+ $('name').textContent=row.station
+ $('sub').textContent='往'+row.terminal+' · '+row.entries.length+' 班'
+ $('prev').disabled=i===0
+ $('next').disabled=i===list.options.length-1
+ $('first').textContent=show(row.entries[0][1])
+ $('last').textContent=show(row.entries[row.entries.length-1][1])
+ $('diff').textContent=row.entries.filter(([a,b])=>a!==b).length+' 处变化'
+ $('official').href=row.official
+ $('github').href=row.archive
+ $('hash').textContent=row.sourceKey+' · SHA-256 '+row.hash
+ const result=$('hours')
+ result.replaceChildren()
+ let hour=-1,slots
+ for(const [old,value,before,after] of row.entries){
+  if($('only').checked && old===value)continue
+  if(hour!==hh(value)){
+   hour=hh(value)
+   const line=document.createElement('div')
+   line.className='hour'
+   const label=document.createElement('h3')
+   label.textContent=pad(hour)
+   slots=document.createElement('div')
+   slots.className='slots'
+   line.append(label,slots)
+   result.append(line)
+  }
+  const block=document.createElement('div')
+  block.className='slot'
+  block.title='冻结首事件 '+before+' · 站图候选 '+after
+  if(value!==old){
+   block.classList.add('diff')
+   const original=document.createElement('del')
+   original.textContent=hh(old)===hour?pad(old%60):show(old)
+   block.append(original)
+  }
+  const fresh=document.createElement('b')
+  fresh.textContent=pad(value%60)
+  block.append(fresh)
+  slots.append(block)
+ }
+}
+$('station').onchange=refresh
+$('only').onchange=refresh
+$('north').onclick=()=>choose('北行')
+$('south').onclick=()=>choose('南行')
+$('prev').onclick=()=>{$('station').selectedIndex--;refresh()}
+$('next').onclick=()=>{$('station').selectedIndex++;refresh()}
+choose(direction)
+</script>
+</body>
+</html>

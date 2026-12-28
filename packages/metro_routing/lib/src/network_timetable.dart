@@ -1,4 +1,5 @@
 import 'candidate_metro_network.dart';
+import 'line9_weekend_reference.dart';
 import 'priority_queue.dart';
 
 /// An offline comparison of candidate station clocks. Not a RouteResult or an
@@ -10,6 +11,7 @@ class TimetableStep {
   final String? walkBasis, transferType, topologyStatus;
   final int? sourceRowId, firstEventId, loopContinuationId;
   final bool reboard, through;
+  final String? posterSource;
   final List<String> passing;
   int get durationSeconds => endSeconds - startSeconds;
   bool get isWalk => walkBasis != null;
@@ -32,6 +34,7 @@ class TimetableStep {
       this.loopContinuationId,
       this.reboard,
       this.through,
+      this.posterSource,
       this.passing);
 }
 
@@ -47,11 +50,25 @@ class TimetableOption {
   int get rideStops => steps.fold(0, (sum, s) => sum + s.rideStops);
   int get transfers => steps.where((s) => s.isWalk || s.reboard).length;
   bool get hasAssumption => steps.any((s) => s.walkBasis == 'unknown');
+  bool get usesPostedMinutes => steps.any((s) => s.posterSource != null);
+
+  /// Interchanges immediately before/after a poster-based leg for which
+  /// the walk consumes the whole connection. Boarding is not guaranteed.
+  List<String> get noSlackAt => [
+        for (var i = 1; i + 1 < steps.length; i++)
+          if (steps[i].isWalk &&
+              steps[i].bufferSeconds == 0 &&
+              steps[i + 1].startSeconds == steps[i].endSeconds &&
+              (steps[i - 1].posterSource != null ||
+                  steps[i + 1].posterSource != null))
+            steps[i].to,
+      ];
   String get via =>
       steps.where((s) => s.isWalk || s.reboard).map((s) => s.from).join(' · ');
 }
 
 class _Pattern {
+  final List<String>? posterKeys;
   final String direction;
   final List<String> nodes;
   final List<List<int>> rows;
@@ -59,7 +76,8 @@ class _Pattern {
   final int boardLimit;
   final connections = <int, ({_Pattern pattern, List<int> run})>{};
   _Pattern(Map<String, dynamic> p)
-      : direction = p['direction'] as String,
+      : posterKeys = (p['posterKeys'] as List?)?.cast<String>(),
+        direction = p['direction'] as String,
         nodes = List<String>.from(p['nodes'] as List),
         passing = Set<int>.from(p['passing'] as List),
         boardLimit = p['boardLimit'] as int,
@@ -172,6 +190,7 @@ class NetworkTimetable {
   final CandidateMetroNetwork network;
   final String asOf;
   final String? baseAsOf;
+  final bool hasWeekendReference;
   final _boarding = List.generate(7, (_) => <String, List<_Board>>{});
   final _walking = <String, List<_Walk>>{};
   final _approachSensitive = <String>{};
@@ -193,6 +212,7 @@ class NetworkTimetable {
 
   NetworkTimetable.fromJson(this.network, Map<String, dynamic> data)
       : asOf = data['asOf'] as String,
+        hasWeekendReference = data.containsKey('stationReference'),
         baseAsOf = data['baseAsOf'] as String? {
     if (data['schema'] != 'metromind.network_timetable.v11' ||
         data['routingEligible'] != false ||
@@ -202,6 +222,9 @@ class NetworkTimetable {
       throw const FormatException('不支持的试算数据');
     }
     final nodes = network.stationById;
+    if (hasWeekendReference) {
+      data = line9WeekendView(data, network);
+    }
     for (final row in (data['entryAdvice'] as List? ?? const []).cast<Map>()) {
       final line = row['lineId'] as String;
       final minutes = row['leadMinutes'] as int;
@@ -621,7 +644,8 @@ class NetworkTimetable {
           ride?.run.first,
           p != null && ride!.end >= p.boardLimit ? ride.run[1] : null,
           reboard,
-          x.through, [
+          x.through,
+          p?.posterKeys?[at!], [
         if (p != null)
           for (final i in p.passing)
             if (i > at! && i < ride!.end) names[p.nodes[i]]!.name

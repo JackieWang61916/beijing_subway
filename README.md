@@ -12,11 +12,23 @@
   &nbsp;·&nbsp; <a href="#项目结构">项目结构</a>
 </p>
 
-## 北京全线 P0 核验 · 2026-12-27
+## 9 号线双休日发车分钟复核
+
+开发版现按 2026 年 12 月 27 日核验的官方双休日站图试算。北行、南行各 12 个发车站位，每处 151 班。与冻结底表相比，3,624 个发车分钟中有 1,414 处变化。工作日和房山线跨线规则不变。
+
+| 郭公庄周六 05:56 | 候车及乘车 | 周日 22:50 仍可接续 | 周日 22:51 无法接续 |
+| :---: | :---: | :---: | :---: |
+| [![下一班 06:02 上车](docs/screenshots/line9-weekend-card.png)](docs/screenshots/line9-weekend-card.png) | [![候车 6 分钟，试算 06:05 到达](docs/screenshots/line9-weekend-detail.png)](docs/screenshots/line9-weekend-detail.png) | [![国家图书馆到阎村东的无余量提示](docs/screenshots/line9-last-2250.png)](docs/screenshots/line9-last-2250.png) | [![错过末班接续](docs/screenshots/line9-after-2251.png)](docs/screenshots/line9-after-2251.png) |
+
+默认换乘条件下，周六和周日各有 1,223 个有向站对的最晚出发分钟改变，其中 264 个需提前，959 个可推迟。按分钟衔接不保证实际赶得上。站图没有提供逐车秒级到发和明确生效月份，原始事件索引、时刻底表及生产资格均未改变。
+
+[按方向逐站核对](data/sources/line9_weekends_2026-12-27/README.md) · [末班变化](data/sources/line9_weekends_2026-12-27/impact.json) · [全站对复算](data/sources/line9_weekends_2026-12-27/all_station_cutoffs.json) · [最新队列](data/sources/network_timetable_review_queue.md)
+
+## 北京全线 P0 基线 · 2026-12-27
 
 开发版现可在 **440 个站点组之间任选两站**，按 4 种运行图试算。数据按项目口径分为 29 条线路、561 个可上下车站位，包括 22 号线和 14 号线红庙站。搜索“通州北关”也能找到运河商务区。
 
-| 跨线直通 | 末班仍可接续 | 下一分钟 | 站图差异提醒 |
+| 跨线直通 | 末班仍可接续 | 下一分钟 | 9 号线修订前的提示 |
 | :---: | :---: | :---: | :---: |
 | [![阎村东至国家图书馆，在郭公庄无需下车](docs/screenshots/p0-verified-through.png)](docs/screenshots/p0-verified-through.png) | [![红庙到平谷，22 点仍有全程车](docs/screenshots/p0-last-2200.png)](docs/screenshots/p0-last-2200.png) | [![22 点 01 分无全程车](docs/screenshots/p0-after-2201.png)](docs/screenshots/p0-after-2201.png) | [![郭公庄周六 05 点 56 分上车风险](docs/screenshots/p0-warning-0556.png)](docs/screenshots/p0-warning-0556.png) |
 
@@ -93,13 +105,14 @@ python -m pytest -q tests/test_p0_evidence.py tests/test_p0_regression_artifacts
 <details>
 <summary><strong>运行 Flutter 内测版</strong></summary>
 
-从有权使用的同一版本本地数据包恢复以下三个文件。核验、生成及同步步骤见 [P0 开发记录](creativelog/2026-12-27-p0-verification.md)。
+从有权使用的同一版本本地数据包恢复以下四个文件。核验和同步步骤见 [P0 开发记录](creativelog/2026-12-27-p0-verification.md)与[双休日站图补充说明](data/sources/line9_weekends_2026-12-27/README.md)。
 
 | 文件 | 用途 |
 | --- | --- |
 | `apps/mobile/assets/beijing_route_candidate.json` | 站点、线路、有向区间与换乘关系 |
 | `apps/mobile/assets/official_operator_map.json` | 线网示意图、线路颜色与站点坐标 |
 | `apps/mobile/assets/network_timetable.json` | 日期组、停站模式、候选发车链与换乘估值 |
+| `apps/mobile/assets/line9_weekend_reference.json` | 独立的 9 号线双休日逐站发车分钟和终点估算依据 |
 
 在 Android 设备或模拟器就绪后运行以下命令。项目已在 Flutter 3.50.2、Dart 3.14.2 环境验证，iOS 尚未完成真机验证。
 
@@ -142,6 +155,6 @@ node design/preview/check.mjs
 
 全网内测使用北京地铁、京港地铁和北京市交通委员会的公开资料，以及 [Beijing-Subway-Tools 固定快照](https://github.com/Mick235711/Beijing-Subway-Tools/tree/629ce448f5b749e6d7e318af3cb57ec705a4402e)。本次内测包随附[数据来源及第三方声明](apps/mobile/assets/credits.txt)，各原始资料的权利归相应权利人。参见[来源登记](data/sources/sources.yaml)、[许可台账](data/sources/licenses.yaml)和[字段映射](data/sources/field_mapping.md)。
 
-[最新全网末班复算](data/sources/p0_2026-12-27/all_station_cutoffs.json)覆盖 772,640 个有向站对与日期组合。实际车次身份、秒级到发、四条有向换乘的步行耗时仍待核验。[早期可达性记录](creativelog/2026-12-17-v11-network-timetable.md)保留原版本的站点和统计口径。
+[最新全网末班复算](data/sources/line9_weekends_2026-12-27/all_station_cutoffs.json)覆盖 772,640 个有向站对与日期组合。实际车次身份、秒级到发、四条有向换乘的步行耗时仍待核验。[早期可达性记录](creativelog/2026-12-17-v11-network-timetable.md)保留原版本的站点和统计口径。
 
 更多资料见[开发记录](creativelog/)、[P0 全网时刻与换乘审计](creativelog/2026-12-19-p0-network-accuracy-audit.md)、[站点与地图交互](creativelog/2026-12-17-v12-station-map.md)和[项目协作规则](AGENTS.md)。界面与交通应用参考项目包括 [beijing-subway-map](https://github.com/next-beijing-prism/beijing-subway-map) 和 [Trufi Core](https://github.com/trufi-association/trufi-core)。

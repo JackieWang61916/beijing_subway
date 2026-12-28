@@ -12,6 +12,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
 from .last_train_reference import reverse_reachability
+from .line9_weekend import ASSET, read_view
 from .official_crosscheck import (
     DAYS,
     LINES,
@@ -366,10 +367,9 @@ def run(directory, assets, work, out):
         ):
             raise ValueError(f"附加路线原文指纹错误 {r['key']}")
         receipts[r["key"]] = r
-    graph, table = [
-        json.loads((assets / name).read_bytes())
-        for name in ("beijing_route_candidate.json", "network_timetable.json")
-    ]
+    graph = json.loads((assets / "beijing_route_candidate.json").read_bytes())
+    table = read_view(assets)
+    reference_sha = digest(assets / ASSET) if (assets / ASSET).is_file() else None
     official = json.loads((directory / "getTimeinfos").read_bytes())["data"]
     checks = list(compare_boundaries(graph, table, official))
     checks_detail = _check_detail(directory, official)
@@ -424,6 +424,8 @@ def run(directory, assets, work, out):
         intervals=intervals,
         sensitivity=sensitivity,
     )
+    if reference_sha:
+        matrix["stationReferenceSha256"] = reference_sha
     (out / "last_train_reachability_matrix.json").write_text(
         json.dumps(matrix, ensure_ascii=False, indent=2) + "\n", encoding="utf8", newline="\n"
     )
@@ -492,6 +494,10 @@ def run(directory, assets, work, out):
         sensitivityChanged=sum(c["minute"] != c["baselineMinute"] for c in sensitivity),
         **checks_detail,
     )
+    if reference_sha:
+        if digest(assets / ASSET) != reference_sha:
+            raise ValueError("核验期间站图参考发生变化")
+        summary["stationReferenceSha256"] = reference_sha
     (out / "summary.json").write_text(
         json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf8", newline="\n"
     )

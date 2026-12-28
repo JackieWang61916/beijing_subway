@@ -7,8 +7,12 @@ dynamic read(String path) => jsonDecode(File('../../$path').readAsStringSync());
 void main() {
   final network = CandidateMetroNetwork.fromJson(
       read('apps/mobile/assets/beijing_route_candidate.json'));
-  final planner = NetworkTimetable.fromJson(
-      network, read('apps/mobile/assets/network_timetable.json'));
+  final baseline =
+      read('apps/mobile/assets/network_timetable.json') as Map<String, dynamic>;
+  final planner = NetworkTimetable.fromJson(network, {
+    ...baseline,
+    'stationReference': read('apps/mobile/assets/line9_weekend_reference.json')
+  });
   CandidateStationGroup group(String name) =>
       network.stationGroups.firstWhere((g) => g.name == name);
   test('Guogongzhuang marked trains continue without waiting or transferring',
@@ -147,8 +151,9 @@ void main() {
         isEmpty);
   });
   test(
-      'a full poster match with an independent source warns only for a missing departure',
+      'the frozen profile still has its original warning if the weekend file is missing',
       () {
+    final planner = NetworkTimetable.fromJson(network, baseline);
     final a = group('郭公庄'), b = group('丰台科技园');
     final flagged = planner.compare(a, b, 6, 356).first;
     expect(flagged.steps.first.firstEventId, 372296);

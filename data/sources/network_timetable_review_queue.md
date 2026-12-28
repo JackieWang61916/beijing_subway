@@ -1,5 +1,7 @@
 # P0 全网时刻与换乘复核队列
 
+9 号线双休日已复核 24 个站位，按独立的站图发车分钟试算。事件列保留历史编号，工作日跨线暂扣项不变。[逐站结果](line9_weekends_2026-12-27/README.md)
+
 共 201 个复核项。日期编号 1、5、6、7 对应周一至周四、周五、周六、周日。
 保留原始事件与来源指纹。站点边界汇总没有单一车次 ID，具体差值见同名 JSONL。规划累计秒差不作为步行秒数。
 8 号线 18 组原图均可见同一分钟。服务分钟 1401 对应 23:21。1 号线 38 条完整链恢复，缺派生终点的 4 条仍暂扣。
@@ -121,20 +123,20 @@
 | p0-poster-1158 | L7 | 东行 | 双休日 | 湾子 → 湾子 | poster_sequence_difference | — | withheld_clock_update |
 | p0-poster-1165 | L10 | 内环 | 工作日 | 火器营 → 火器营 | poster_sequence_difference | — | withheld_clock_update |
 | p0-poster-1206 | L2 | 内环 | 双休日 | 北京站 → 北京站 | poster_sequence_difference | 212878 | warning_candidate_only |
-| p0-poster-1270 | L9 | 南行 | 双休日 | 白堆子 → 白堆子 | poster_sequence_difference | 369617 … 369749（8 项） | warning_candidate_only |
-| p0-poster-1271 | L9 | 南行 | 双休日 | 白石桥南 → 白石桥南 | poster_sequence_difference | 369613 … 369754（11 项） | warning_candidate_only |
-| p0-poster-1272 | L9 | 南行 | 双休日 | 北京西站 → 北京西站 | poster_sequence_difference | 369613 … 369752（7 项） | warning_candidate_only |
-| p0-poster-1273 | L9 | 南行 | 双休日 | 丰台东大街 → 丰台东大街 | poster_sequence_difference | 369609 … 369756（16 项） | warning_candidate_only |
-| p0-poster-1274 | L9 | 南行 | 双休日 | 丰台科技园 → 丰台科技园 | poster_sequence_difference | 369609 … 369756（16 项） | warning_candidate_only |
-| p0-poster-1275 | L9 | 南行 | 双休日 | 丰台南路 → 丰台南路 | poster_sequence_difference | 369608 … 369754（134 项） | warning_candidate_only |
-| p0-poster-1276 | L9 | 北行 | 双休日 | 丰台南路 → 丰台南路 | poster_sequence_difference | 372295 … 372426（8 项） | warning_candidate_only |
-| p0-poster-1277 | L9 | 南行 | 双休日 | 国家图书馆 → 国家图书馆 | poster_sequence_difference | 369613 … 369754（5 项） | warning_candidate_only |
-| p0-poster-1278 | L9 | 南行 | 双休日 | 军事博物馆 → 军事博物馆 | poster_sequence_difference | 369613 … 369754（11 项） | warning_candidate_only |
-| p0-poster-1279 | L9 | 北行 | 双休日 | 军事博物馆 → 军事博物馆 | poster_sequence_difference | 372289 … 372437（148 项） | warning_candidate_only |
-| p0-poster-1280 | L9 | 南行 | 双休日 | 科怡路 → 科怡路 | poster_sequence_difference | 369608 … 369756（138 项） | warning_candidate_only |
-| p0-poster-1281 | L9 | 南行 | 双休日 | 六里桥东 → 六里桥东 | poster_sequence_difference | 369608 … 369756（115 项） | warning_candidate_only |
-| p0-poster-1282 | L9 | 南行 | 双休日 | 六里桥 → 六里桥 | poster_sequence_difference | 369608 … 369754（134 项） | warning_candidate_only |
-| p0-poster-1283 | L9 | 南行 | 双休日 | 七里庄 → 七里庄 | poster_sequence_difference | 369608 … 369754（135 项） | warning_candidate_only |
+| p0-poster-1270 | L9 | 南行 | 双休日 | 白堆子 → 白堆子 | poster_sequence_difference | 369617 … 369749（8 项） | verified_weekend_station_minutes |
+| p0-poster-1271 | L9 | 南行 | 双休日 | 白石桥南 → 白石桥南 | poster_sequence_difference | 369613 … 369754（11 项） | verified_weekend_station_minutes |
+| p0-poster-1272 | L9 | 南行 | 双休日 | 北京西站 → 北京西站 | poster_sequence_difference | 369613 … 369752（7 项） | verified_weekend_station_minutes |
+| p0-poster-1273 | L9 | 南行 | 双休日 | 丰台东大街 → 丰台东大街 | poster_sequence_difference | 369609 … 369756（16 项） | verified_weekend_station_minutes |
+| p0-poster-1274 | L9 | 南行 | 双休日 | 丰台科技园 → 丰台科技园 | poster_sequence_difference | 369609 … 369756（16 项） | verified_weekend_station_minutes |
+| p0-poster-1275 | L9 | 南行 | 双休日 | 丰台南路 → 丰台南路 | poster_sequence_difference | 369608 … 369754（134 项） | verified_weekend_station_minutes |
+| p0-poster-1276 | L9 | 北行 | 双休日 | 丰台南路 → 丰台南路 | poster_sequence_difference | 372295 … 372426（8 项） | verified_weekend_station_minutes |
+| p0-poster-1277 | L9 | 南行 | 双休日 | 国家图书馆 → 国家图书馆 | poster_sequence_difference | 369613 … 369754（5 项） | verified_weekend_station_minutes |
+| p0-poster-1278 | L9 | 南行 | 双休日 | 军事博物馆 → 军事博物馆 | poster_sequence_difference | 369613 … 369754（11 项） | verified_weekend_station_minutes |
+| p0-poster-1279 | L9 | 北行 | 双休日 | 军事博物馆 → 军事博物馆 | poster_sequence_difference | 372289 … 372437（148 项） | verified_weekend_station_minutes |
+| p0-poster-1280 | L9 | 南行 | 双休日 | 科怡路 → 科怡路 | poster_sequence_difference | 369608 … 369756（138 项） | verified_weekend_station_minutes |
+| p0-poster-1281 | L9 | 南行 | 双休日 | 六里桥东 → 六里桥东 | poster_sequence_difference | 369608 … 369756（115 项） | verified_weekend_station_minutes |
+| p0-poster-1282 | L9 | 南行 | 双休日 | 六里桥 → 六里桥 | poster_sequence_difference | 369608 … 369754（134 项） | verified_weekend_station_minutes |
+| p0-poster-1283 | L9 | 南行 | 双休日 | 七里庄 → 七里庄 | poster_sequence_difference | 369608 … 369754（135 项） | verified_weekend_station_minutes |
 | p0-poster-1364 | CP | 出城 | 工作日 | 朱辛庄 → 朱辛庄 | poster_sequence_difference | 14833 | warning_candidate_only |
 | p0-poster-1389 | L10 | 内环 | 工作日 | 双井 → 双井 | poster_sequence_difference | — | withheld_clock_update |
 | p0-poster-1399 | L8 | 南行 | 双休日 | 朱辛庄 → 朱辛庄 | poster_sequence_difference | — | withheld_clock_update |
@@ -163,29 +165,29 @@
 | p0-poster-2182 | L1-BT | 西行 | 双休日 | 管庄 → 管庄 | poster_sequence_difference | 53581 | warning_candidate_only |
 | p0-poster-2212 | L1-BT | 西行 | 双休日 | 通州北苑 → 通州北苑 | poster_sequence_difference | 53617 | warning_candidate_only |
 | p0-poster-2222 | L6 | 东行 | 工作日 | 通运门 → 通运门 | dwell_supplement_scope | — | withheld_clock_update |
-| p0-poster-288 | L9 | 北行 | 双休日 | 郭公庄 → 郭公庄 | poster_sequence_difference | 372296 … 372431（21 项） | warning_candidate_only |
-| p0-poster-321 | L9 | 北行 | 双休日 | 科怡路 → 科怡路 | poster_sequence_difference | 372295 … 372435（9 项） | warning_candidate_only |
+| p0-poster-288 | L9 | 北行 | 双休日 | 郭公庄 → 郭公庄 | poster_sequence_difference | 372296 … 372431（21 项） | verified_weekend_station_minutes |
+| p0-poster-321 | L9 | 北行 | 双休日 | 科怡路 → 科怡路 | poster_sequence_difference | 372295 … 372435（9 项） | verified_weekend_station_minutes |
 | p0-poster-339 | L10 | 外环 | 工作日 | 长春桥 → 长春桥 | poster_sequence_difference | — | withheld_clock_update |
 | p0-poster-343 | L15 | 东行 | 工作日 | 崔各庄 → 崔各庄 | poster_sequence_difference | 168090 | warning_candidate_only |
-| p0-poster-436 | L9 | 北行 | 双休日 | 白堆子 → 白堆子 | poster_sequence_difference | 372289 … 372437（146 项） | warning_candidate_only |
-| p0-poster-477 | L9 | 北行 | 双休日 | 白石桥南 → 白石桥南 | poster_sequence_difference | 372289 … 372437（148 项） | warning_candidate_only |
+| p0-poster-436 | L9 | 北行 | 双休日 | 白堆子 → 白堆子 | poster_sequence_difference | 372289 … 372437（146 项） | verified_weekend_station_minutes |
+| p0-poster-477 | L9 | 北行 | 双休日 | 白石桥南 → 白石桥南 | poster_sequence_difference | 372289 … 372437（148 项） | verified_weekend_station_minutes |
 | p0-poster-481 | YZ | 出城 | 工作日 | 宋家庄 → 宋家庄 | poster_sequence_difference | 388403 | warning_candidate_only |
 | p0-poster-486 | L15 | 东行 | 双休日 | 奥林匹克公园 → 奥林匹克公园 | poster_sequence_difference | — | withheld_clock_update |
-| p0-poster-490 | L9 | 北行 | 双休日 | 六里桥 → 六里桥 | poster_sequence_difference | 372295 … 372431（18 项） | warning_candidate_only |
+| p0-poster-490 | L9 | 北行 | 双休日 | 六里桥 → 六里桥 | poster_sequence_difference | 372295 … 372431（18 项） | verified_weekend_station_minutes |
 | p0-poster-494 | L10 | 外环 | 工作日 | 团结湖 → 团结湖 | poster_sequence_difference | — | withheld_clock_update |
 | p0-poster-497 | L2 | 外环 | 双休日 | 北京站 → 北京站 | poster_sequence_difference | 213229 | warning_candidate_only |
 | p0-poster-514 | L13 | 东行 | 工作日 | 西直门 → 西直门 | poster_sequence_difference | 131323 … 131536（144 项） | warning_candidate_only |
 | p0-poster-535 | L15 | 东行 | 双休日 | 望京西 → 望京西 | poster_sequence_difference | — | withheld_clock_update |
 | p0-poster-545 | L2 | 外环 | 双休日 | 崇文门 → 崇文门 | poster_sequence_difference | 219617, 219618 | warning_candidate_only |
 | p0-poster-580 | L7 | 西行 | 双休日 | 菜市口 → 菜市口 | poster_sequence_difference | — | withheld_clock_update |
-| p0-poster-586 | L9 | 北行 | 双休日 | 六里桥东 → 六里桥东 | poster_sequence_difference | 372295 … 372435（10 项） | warning_candidate_only |
-| p0-poster-587 | L9 | 北行 | 双休日 | 丰台科技园 → 丰台科技园 | poster_sequence_difference | 372295 … 372435（19 项） | warning_candidate_only |
+| p0-poster-586 | L9 | 北行 | 双休日 | 六里桥东 → 六里桥东 | poster_sequence_difference | 372295 … 372435（10 项） | verified_weekend_station_minutes |
+| p0-poster-587 | L9 | 北行 | 双休日 | 丰台科技园 → 丰台科技园 | poster_sequence_difference | 372295 … 372435（19 项） | verified_weekend_station_minutes |
 | p0-poster-59 | L7 | 西行 | 双休日 | 万盛东 → 万盛东 | poster_sequence_difference | — | withheld_clock_update |
 | p0-poster-595 | L7 | 西行 | 双休日 | 南楼梓庄 → 南楼梓庄 | poster_sequence_difference | — | withheld_clock_update |
 | p0-poster-620 | L10 | 内环 | 工作日 | 惠新西街南口 → 惠新西街南口 | poster_sequence_difference | — | withheld_clock_update |
-| p0-poster-659 | L9 | 北行 | 双休日 | 七里庄 → 七里庄 | poster_sequence_difference | 372296 … 372431（17 项） | warning_candidate_only |
-| p0-poster-675 | L9 | 北行 | 双休日 | 丰台东大街 → 丰台东大街 | poster_sequence_difference | 372295 … 372435（19 项） | warning_candidate_only |
-| p0-poster-732 | L9 | 北行 | 双休日 | 北京西站 → 北京西站 | poster_sequence_difference | 372289 … 372436（121 项） | warning_candidate_only |
+| p0-poster-659 | L9 | 北行 | 双休日 | 七里庄 → 七里庄 | poster_sequence_difference | 372296 … 372431（17 项） | verified_weekend_station_minutes |
+| p0-poster-675 | L9 | 北行 | 双休日 | 丰台东大街 → 丰台东大街 | poster_sequence_difference | 372295 … 372435（19 项） | verified_weekend_station_minutes |
+| p0-poster-732 | L9 | 北行 | 双休日 | 北京西站 → 北京西站 | poster_sequence_difference | 372289 … 372436（121 项） | verified_weekend_station_minutes |
 | p0-poster-80 | L13 | 东行 | 双休日 | 西直门 → 西直门 | poster_sequence_difference | 131186 … 131322（131 项） | warning_candidate_only |
 | p0-poster-800 | L9 | 南行 | 工作日 | 白堆子 → 白堆子 | poster_sequence_difference | 369918 | warning_candidate_only |
 | p0-poster-836 | L9 | 南行 | 工作日 | 丰台东大街 → 丰台东大街 | poster_sequence_difference | 369912 | warning_candidate_only |

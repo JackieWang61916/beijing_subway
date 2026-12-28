@@ -1,0 +1,10 @@
+[
+  {"from":"郭公庄","to":"丰台科技园","direction":"北行","query":354,"departure":354,"end":357},
+  {"from":"郭公庄","to":"丰台科技园","direction":"北行","query":356,"departure":362,"end":365},
+  {"from":"北京西站","to":"军事博物馆","direction":"北行","query":327,"departure":328,"end":332},
+  {"from":"白石桥南","to":"国家图书馆","direction":"北行","query":336,"departure":338,"end":340},
+  {"from":"国家图书馆","to":"白石桥南","direction":"南行","query":379,"departure":379,"end":381},
+  {"from":"国家图书馆","to":"白石桥南","direction":"南行","query":380,"departure":387,"end":389},
+  {"from":"郭公庄","to":"国家图书馆","direction":"北行","query":1359,"departure":1359,"end":1391},
+  {"from":"国家图书馆","to":"郭公庄","direction":"南行","query":1398,"departure":1398,"end":1431}
+]

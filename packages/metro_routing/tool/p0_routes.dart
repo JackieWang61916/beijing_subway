@@ -12,8 +12,11 @@ void main(List<String> args) {
   dynamic read(String file) => jsonDecode(File(file).readAsStringSync());
   final network = CandidateMetroNetwork.fromJson(
       read('${args[0]}/beijing_route_candidate.json'));
-  final timetable = NetworkTimetable.fromJson(
-      network, read('${args[0]}/network_timetable.json'));
+  final payload =
+      read('${args[0]}/network_timetable.json') as Map<String, dynamic>;
+  final refFile = File('${args[0]}/line9_weekend_reference.json');
+  if (refFile.existsSync()) payload['stationReference'] = read(refFile.path);
+  final timetable = NetworkTimetable.fromJson(network, payload);
   final groups = network.stationGroups;
   final indices = {for (final (i, g) in groups.indexed) g: i};
   final query = read(args[1]);
@@ -56,6 +59,7 @@ void main(List<String> args) {
                   'firstEvent': s.firstEventId,
                   'loopEvent': s.loopContinuationId,
                   'through': s.through,
+                  if (s.posterSource != null) 'posterSource': s.posterSource,
                 }
             ]
           }

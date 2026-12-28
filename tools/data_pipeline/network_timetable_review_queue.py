@@ -67,7 +67,7 @@ def _source_candidate(path,digest,record=None):
             "uncertainRows":record.get("uncertain_rows")})
     return result
 
-def build_queue(timetable,departures=(),first_last=(),transfer_reviews=None):
+def build_queue(timetable,departures=(),first_last=(),transfer_reviews=None,*,station_reference=None):
     queue=[]
     for detail in timetable.get("withheldDetails",[]):
         line=detail.get("lineId");reason=detail["reason"]
@@ -129,7 +129,42 @@ def build_queue(timetable,departures=(),first_last=(),transfer_reviews=None):
     queue.extend(transfer_reviews)
     if timetable.get("auditStatus") == "p0_crosschecked_2026-12-27":
         _current_checks(queue, timetable)
+    if station_reference is not None:
+        _apply_line9_review(queue,timetable,station_reference)
     return queue
+
+
+def _apply_line9_review(queue,timetable,reference):
+    from .line9_weekend import CHECKS,reference_view
+    reference_view(timetable,reference)
+    checks={s["sourceKey"]:s for s in _load_jsonl(CHECKS/"station_checks.jsonl")}
+    sources={r["key"]:r for r in _load_jsonl(CHECKS/"receipts.jsonl")}
+    active={s["sourceKey"]:s for dr in reference["directions"]for s in dr["stations"]}
+    if len(active)!=24 or active.keys()!=checks.keys():
+        raise ValueError("9号线逐站记录不齐")
+    for item in queue:
+        if item["lineId"]!="L9" or item["dateGroup"]!="双休日" or item["issueType"]!="poster_sequence_difference":
+            continue
+        key=item["sourceCandidates"][0]["key"]
+        review=checks[key]
+        new=active.pop(key)
+        if (review["manualSha256"]!=new["minutesSha256"] or review["imageSha256"]!=new["imageSha256"]
+                or review["differentMinutes"]!=len(item["eventIds"]) or item["station"]!=new["station"]
+                or item["direction"]!=review["direction"]):
+            raise ValueError(f"9号线复核与已安装站图不符 {key}")
+        item["sourceCandidates"]=[sources[k] for k in (
+            key,review["detailKey"],"getTimeinfos.json","github/october/"+Path(key).name,
+            "github/c043ddcd-line9.json5","github/4a2dcec6-line9.json5")]
+        item["reviewStatus"]="verified_weekend_station_minutes"
+        item["conclusion"]="use_published_departures_in_weekend_trial_only"
+        item["currentCandidate"].update(warningAtBoarding=False,retimed=False,minuteReference=True,
+            referenceNode=new["node"],activeCount=len(new["minutes"]),confirmedDifferences=review["differentMinutes"])
+        item["eventIdBasis"]="historical_first_event_id_before_station_reference"
+        item["manualReview"].update(checkedOn=review["collectedAt"][:10],serviceMonthProven=False,
+            completeImageRead=True,firstLastMatch=True,terminalArrivalConfirmed=False,
+            note="原图发车分钟已与本月官网及开源修订逐项核对。保留冻结事件编号用于追溯。")
+    if active:
+        raise ValueError("9号线有记录未关联原始差异")
 
 
 def _current_checks(queue, timetable):
@@ -270,6 +305,9 @@ def markdown(queue):
         "站图项按图片计数，可与同站的首末班、直通或暂扣项重叠。事件列给出受影响候选链的首事件编号。原始证据见[逐图指纹](p0_2026-12-27/poster_inventory.jsonl)。","",
         "| ID | 线路 | 方向 | 日期组 | 车站 | 问题 | 事件 | 状态 |",
         "| --- | --- | --- | --- | --- | --- | --- | --- |"]
+    reviewed=sum(r["reviewStatus"]=="verified_weekend_station_minutes"for r in queue)
+    if reviewed:
+        lines[2:2]=[f"9 号线双休日已复核 {reviewed} 个站位，按独立的站图发车分钟试算。事件列保留历史编号，工作日跨线暂扣项不变。[逐站结果](line9_weekends_2026-12-27/README.md)",""]
     for item in queue:
         ids = item.get("eventIds", [])
         events = (f"{ids[0]} … {ids[-1]}（{len(ids)} 项）" if len(ids) > 2
@@ -288,8 +326,11 @@ def main(argv=None):
     parser.add_argument("--timetable",type=Path,default=root/"apps/mobile/assets/network_timetable.json")
     parser.add_argument("--departures",type=Path);parser.add_argument("--first-last",type=Path)
     parser.add_argument("--jsonl",type=Path,required=True);parser.add_argument("--markdown",type=Path,required=True)
-    args=parser.parse_args(argv);queue=build_queue(json.loads(args.timetable.read_text(encoding="utf8")),
-        _load_jsonl(args.departures),_load_jsonl(args.first_last))
+    args=parser.parse_args(argv)
+    ref=args.timetable.with_name("line9_weekend_reference.json")
+    queue=build_queue(json.loads(args.timetable.read_text(encoding="utf8")),
+        _load_jsonl(args.departures),_load_jsonl(args.first_last),
+        station_reference=json.loads(ref.read_bytes()) if ref.is_file() else None)
     args.jsonl.write_text("".join(json.dumps(x,ensure_ascii=False)+chr(10) for x in queue),encoding="utf8",newline=chr(10))
     args.markdown.write_text(markdown(queue),encoding="utf8",newline=chr(10));print(len(queue));return 0
 if __name__=="__main__":raise SystemExit(main())

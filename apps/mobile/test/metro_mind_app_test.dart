@@ -21,6 +21,7 @@ class _LocalFixtureBundle extends CachingAssetBundle {
       'assets/beijing_route_candidate.json',
       'assets/official_operator_map.json',
       'assets/network_timetable.json',
+      'assets/line9_weekend_reference.json',
     ])
       key: File(key).readAsStringSync(),
   };
@@ -80,6 +81,55 @@ Future<void> _tapMapStation(WidgetTester tester, String name) async {
 }
 
 void main() {
+  testWidgets(
+    'Line 9 Saturday uses the posted clock and explains the estimate',
+    (tester) async {
+      await _openApp(tester);
+      await _tapMapStation(tester, '郭公庄');
+      expect(find.textContaining('双休日站图'), findsNothing);
+      await tester.tap(find.text('周六'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('双休日站图'), findsOneWidget);
+      await tester.tap(find.text('设为起点'));
+      await tester.pumpAndSettle();
+      await _tapMapStation(tester, '丰台科技园');
+      await tester.tap(find.text('设为终点'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('travel-settings')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('周六'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('07:45').last);
+      await tester.pumpAndSettle();
+      Navigator.of(tester.element(find.text('到达起点站台的时间')))
+          .pop(const TimeOfDay(hour: 5, minute: 56));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('应用设置'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('06:02 上车'), findsOneWidget);
+      expect(find.textContaining('05:56 上车'), findsNothing);
+      expect(find.textContaining('与公开站图有出入'), findsNothing);
+      expect(find.textContaining('双休日站图'), findsWidgets);
+      await tester.tap(find.byKey(const Key('option-0')));
+      await tester.pumpAndSettle();
+      expect(find.text('06:02'), findsOneWidget);
+      expect(find.textContaining('终点到达时间为估算'), findsOneWidget);
+    },
+  );
+  testWidgets(
+    'an invalid weekend reference retains the baseline with an explicit notice',
+    (tester) async {
+      final bundle = _LocalFixtureBundle()
+        ..files['assets/line9_weekend_reference.json'] = '{}';
+      await tester.pumpWidget(MetroMindApp(assetBundle: bundle));
+      await tester.pumpAndSettle();
+      await _tapMapStation(tester, '郭公庄');
+      await tester.tap(find.text('周日'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('站图未通过校验'), findsOneWidget);
+      expect(find.text('04:59'), findsWidgets);
+    },
+  );
   testWidgets(
     'a through train never tells the passenger to change at Guogongzhuang',
     (tester) async {

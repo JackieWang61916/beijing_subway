@@ -18,9 +18,17 @@ void main() {
           await SqliteCandidateNetworkAdapter.loadDirectory(directory);
       final payload =
           await SqliteCandidateNetworkAdapter.loadTimetableDirectory(directory);
+      final manifest = jsonDecode(
+          await File('${directory.path}/manifest.json').readAsString());
+      final hasCharts = manifest['inputs']
+          .containsKey('line9_weekend_reference.json') as bool;
+      final frozen = Map<String, dynamic>.of(payload!);
+      final charts = frozen.remove('stationReference');
+      expect(charts != null, hasCharts);
       for (final (name, document) in [
         ('beijing_route_candidate', graph),
-        ('network_timetable', payload!)
+        ('network_timetable', frozen),
+        if (hasCharts) ('line9_weekend_reference', charts!)
       ]) {
         final asset = File('../../apps/mobile/assets/$name.json');
         expect(
@@ -40,12 +48,12 @@ void main() {
           planner.compare(group('阎村东'), group('国家图书馆'), 1, 439).first;
       expect(direct.transfers, 0);
       expect(direct.steps.last.through, isTrue);
+      final trial = planner.compare(group('郭公庄'), group('丰台科技园'), 6, 356).first;
+      expect(trial.boardingWarnings.isEmpty, hasCharts);
+      expect(trial.steps.single.startSeconds, (hasCharts ? 362 : 356) * 60);
+      expect(trial.usesPostedMinutes, hasCharts);
       expect(
-          planner
-              .compare(group('郭公庄'), group('丰台科技园'), 6, 356)
-              .first
-              .boardingWarnings,
-          isNotEmpty);
+          trial.steps.single.posterSource, hasCharts ? 'images/288.jpg' : null);
       final db = sqlite3.open('${directory.path}/beijing.sqlite',
           mode: OpenMode.readOnly);
       try {

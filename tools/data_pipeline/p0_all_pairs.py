@@ -13,6 +13,7 @@ import json
 from pathlib import Path
 
 from .last_train_reference import reverse_reachability
+from .line9_weekend import ASSET, read_view
 from .p0_refresh import ARCHIVE, DATE, digest, encode
 from .p0_report import DAYS, _format, _run_engine
 
@@ -87,16 +88,21 @@ def verify_day(assets, work, scenario, day, groups, table, base):
     return matrix, item
 
 
+def load_schedules(assets):
+    files = ["network_timetable.json", "beijing_route_candidate.json"]
+    if (assets / ASSET).is_file():
+        files.append(ASSET)
+    signatures = {name: digest(assets / name) for name in files}
+    return read_view(assets), signatures
+
+
 def run(assets, work):
     work.mkdir(parents=True, exist_ok=True)
     groups = _run_engine(assets, work, [], [], "groups")["groups"]
     names = [g["name"] for g in groups]
     if len(set(names)) != len(groups):
         raise ValueError("存在同名站组，需补充站点编号")
-    clocks = assets / "network_timetable.json"
-    graph = assets / "beijing_route_candidate.json"
-    signatures = {p.name: digest(p) for p in (clocks, graph)}
-    table = json.loads(clocks.read_bytes())
+    table, signatures = load_schedules(assets)
     reports = []
     matrices = {}
     for scenario in SCENARIOS:
@@ -105,7 +111,9 @@ def run(assets, work):
             matrix, info = verify_day(assets, work, scenario, day, groups, table, base)
             matrices[scenario, day] = matrix
             reports.append(info)
-    if any(digest(assets / name) != value for name, value in signatures.items()):
+    if (assets / ASSET).exists() != (ASSET in signatures) or any(
+        digest(assets / name) != value for name, value in signatures.items()
+    ):
         raise ValueError("核验过程中时刻版本发生改变，取消输出")
     out = work / "latest_departures.csv"
     with out.open("w", encoding="utf-8-sig", newline="") as stream:

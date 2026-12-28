@@ -8,6 +8,7 @@
     "schema": {"const": "metromind.last_train_matrix.v2"},
     "generatedFrom": {"const": "metromind.network_timetable.v11"},
     "timetableSha256": {"type":"string","pattern":"^[0-9a-f]{64}$"},
+    "stationReferenceSha256":{"type":"string","pattern":"^[0-9a-f]{64}$"},
     "cases": {
       "type":"array","minItems":1,"items":{
         "$ref":"#/$defs/od",

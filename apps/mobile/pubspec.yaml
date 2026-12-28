@@ -27,5 +27,6 @@ flutter:
     - assets/beijing_route_candidate.json
     - assets/official_operator_map.json
     - assets/network_timetable.json
+    - assets/line9_weekend_reference.json
     - assets/credits.txt
 

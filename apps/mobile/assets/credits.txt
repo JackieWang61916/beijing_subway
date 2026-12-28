@@ -19,6 +19,12 @@ Beijing-Subway-Tools
 https://github.com/Mick235711/Beijing-Subway-Tools/tree/629ce448f5b749e6d7e318af3cb57ec705a4402e
 补充与对照版本（2026 年 12 月 26 日）
 https://github.com/Mick235711/Beijing-Subway-Tools/tree/2094b51c96880e24ba1ceaca97dad3a79d23bb65
+9 号线双休日单独按 2026 年 12 月 27 日在北京地铁官网查到的 24 张单向站图试算。图片标注发车分钟，没有逐车秒级到发或完整生效日期。国家图书馆、郭公庄的终点到达均为估算。冻结时刻底表保持原样。
+开源修订与核对版本
+https://github.com/Mick235711/Beijing-Subway-Tools/pull/31
+https://github.com/Mick235711/Beijing-Subway-Tools/blob/4a2dcec6f3a7f74e781a26691f22a65d3e1ede1f/data/beijing/line9.json5
+逐站原图来源和核验记录
+https://github.com/JackieWang61916/beijing_subway/tree/main/data/sources/line9_weekends_2026-12-27
 北京地铁官方首末车与路线查询
 https://www.bjsubway.com/station/smcsj/
 https://map.bjsubway.com/

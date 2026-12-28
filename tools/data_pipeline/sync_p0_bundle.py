@@ -7,6 +7,7 @@ import tempfile
 from pathlib import Path
 
 ASSET_NAMES = ("beijing_route_candidate.json", "official_operator_map.json", "network_timetable.json")
+REFERENCE = "line9_weekend_reference.json"
 
 
 def sha(blob):
@@ -16,7 +17,10 @@ def sha(blob):
 def sync(bundle: Path, assets: Path):
     manifest = json.loads((bundle / "bundle.json").read_bytes())
     blobs = {}
-    for name in ASSET_NAMES:
+    use_reference = ("assets/" + REFERENCE) in manifest["files"]
+    if not use_reference and ((assets / REFERENCE).exists() or (bundle / "assets" / REFERENCE).exists()):
+        raise ValueError("站图补充表缺少同版清单，不能混用")
+    for name in (*ASSET_NAMES, REFERENCE) if use_reference else ASSET_NAMES:
         key = "assets/" + name
         record = manifest["files"][key]
         content = (bundle / key).read_bytes()
@@ -36,6 +40,10 @@ def sync(bundle: Path, assets: Path):
     map_pin = graph.get("inputs", {}).get("plannerObservations", {}).get("mapSha256")
     if map_pin and schematic.get("source", {}).get("sha256") != map_pin:
         raise ValueError("运营商示意图版本不匹配")
+    if use_reference:
+        from .line9_weekend import reference_view
+
+        reference_view(table, json.loads(blobs[REFERENCE]))
 
     assets.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=assets.parent, prefix=".metro-incoming-") as tmp:
@@ -77,4 +85,4 @@ if __name__ == "__main__":
     parser.add_argument("bundle", type=Path)
     parser.add_argument("--assets", type=Path, default=Path("apps/mobile/assets"))
     options = parser.parse_args()
-    print(f"已校验三份内置资产，更新 {sync(options.bundle,options.assets)} 份。")
+    print(f"已校验内置资产，更新 {sync(options.bundle,options.assets)} 份。")

@@ -305,6 +305,14 @@ class _JourneyDetail extends StatelessWidget {
                       padding: const EdgeInsets.fromLTRB(20, 19, 20, 12),
                       child: Column(
                         children: [
+                          if (trip?.usesPostedMinutes == true)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 12),
+                              child: MistNote(
+                                '9号线按双休日站图发车分钟试算，终点到达时间为估算。'
+                                '${trip!.noSlackAt.isEmpty ? "" : "\n${trip.noSlackAt.join('、')}换乘无余量，建议提前出发。"}',
+                              ),
+                            ),
                           if (trip != null)
                             for (final warning in trip.boardingWarnings)
                               Padding(

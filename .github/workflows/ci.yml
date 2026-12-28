@@ -57,7 +57,7 @@ jobs:
                 dart format --output=none --set-exit-if-changed lib test
                 dart analyze
                 if [[ "$package" == packages/metro_routing && ! -f ../../apps/mobile/assets/network_timetable.json ]]; then
-                  dart test test/routing_engine_test.dart test/candidate_metro_network_test.dart test/time_dependent_routing_engine_test.dart test/service_window_test.dart
+                  dart test test/routing_engine_test.dart test/candidate_metro_network_test.dart test/time_dependent_routing_engine_test.dart test/service_window_test.dart test/line9_reference_contract_test.dart
                 else
                   dart test
                 fi

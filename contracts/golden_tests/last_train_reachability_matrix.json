@@ -1269,7 +1269,7 @@
       "from": "国家图书馆",
       "to": "阎村东",
       "day": 6,
-      "minute": 1369
+      "minute": 1370
     },
     {
       "from": "张自忠路",
@@ -1509,7 +1509,7 @@
       "from": "国家图书馆",
       "to": "阎村东",
       "day": 7,
-      "minute": 1369
+      "minute": 1370
     },
     {
       "from": "张自忠路",
@@ -1645,14 +1645,14 @@
       "day": 6,
       "minute": 1320,
       "comparisons": 193160,
-      "reachable": 167347,
+      "reachable": 167342,
       "mismatches": 0
     },
     {
       "day": 6,
       "minute": 1350,
       "comparisons": 193160,
-      "reachable": 130921,
+      "reachable": 130932,
       "mismatches": 0
     },
     {
@@ -1694,14 +1694,14 @@
       "day": 7,
       "minute": 1320,
       "comparisons": 193160,
-      "reachable": 167347,
+      "reachable": 167342,
       "mismatches": 0
     },
     {
       "day": 7,
       "minute": 1350,
       "comparisons": 193160,
-      "reachable": 130921,
+      "reachable": 130932,
       "mismatches": 0
     },
     {
@@ -6885,8 +6885,8 @@
       "from": "国家图书馆",
       "to": "阎村东",
       "day": 6,
-      "minute": 1369,
-      "baselineMinute": 1369,
+      "minute": 1370,
+      "baselineMinute": 1370,
       "unknown": 60,
       "buffer": 0,
       "avoidDisputed": false
@@ -7285,8 +7285,8 @@
       "from": "国家图书馆",
       "to": "阎村东",
       "day": 6,
-      "minute": 1369,
-      "baselineMinute": 1369,
+      "minute": 1370,
+      "baselineMinute": 1370,
       "unknown": 180,
       "buffer": 0,
       "avoidDisputed": false
@@ -7685,8 +7685,8 @@
       "from": "国家图书馆",
       "to": "阎村东",
       "day": 6,
-      "minute": 1369,
-      "baselineMinute": 1369,
+      "minute": 1370,
+      "baselineMinute": 1370,
       "unknown": 480,
       "buffer": 0,
       "avoidDisputed": false
@@ -8085,8 +8085,8 @@
       "from": "国家图书馆",
       "to": "阎村东",
       "day": 6,
-      "minute": 1369,
-      "baselineMinute": 1369,
+      "minute": 1370,
+      "baselineMinute": 1370,
       "unknown": 900,
       "buffer": 0,
       "avoidDisputed": false
@@ -8486,7 +8486,7 @@
       "to": "阎村东",
       "day": 6,
       "minute": 1367,
-      "baselineMinute": 1369,
+      "baselineMinute": 1370,
       "unknown": 300,
       "buffer": 120,
       "avoidDisputed": false
@@ -8885,8 +8885,8 @@
       "from": "国家图书馆",
       "to": "阎村东",
       "day": 6,
-      "minute": 1367,
-      "baselineMinute": 1369,
+      "minute": 1370,
+      "baselineMinute": 1370,
       "unknown": 300,
       "buffer": 0,
       "avoidDisputed": true
@@ -9285,8 +9285,8 @@
       "from": "国家图书馆",
       "to": "阎村东",
       "day": 7,
-      "minute": 1369,
-      "baselineMinute": 1369,
+      "minute": 1370,
+      "baselineMinute": 1370,
       "unknown": 60,
       "buffer": 0,
       "avoidDisputed": false
@@ -9685,8 +9685,8 @@
       "from": "国家图书馆",
       "to": "阎村东",
       "day": 7,
-      "minute": 1369,
-      "baselineMinute": 1369,
+      "minute": 1370,
+      "baselineMinute": 1370,
       "unknown": 180,
       "buffer": 0,
       "avoidDisputed": false
@@ -10085,8 +10085,8 @@
       "from": "国家图书馆",
       "to": "阎村东",
       "day": 7,
-      "minute": 1369,
-      "baselineMinute": 1369,
+      "minute": 1370,
+      "baselineMinute": 1370,
       "unknown": 480,
       "buffer": 0,
       "avoidDisputed": false
@@ -10485,8 +10485,8 @@
       "from": "国家图书馆",
       "to": "阎村东",
       "day": 7,
-      "minute": 1369,
-      "baselineMinute": 1369,
+      "minute": 1370,
+      "baselineMinute": 1370,
       "unknown": 900,
       "buffer": 0,
       "avoidDisputed": false
@@ -10886,7 +10886,7 @@
       "to": "阎村东",
       "day": 7,
       "minute": 1367,
-      "baselineMinute": 1369,
+      "baselineMinute": 1370,
       "unknown": 300,
       "buffer": 120,
       "avoidDisputed": false
@@ -11285,8 +11285,8 @@
       "from": "国家图书馆",
       "to": "阎村东",
       "day": 7,
-      "minute": 1367,
-      "baselineMinute": 1369,
+      "minute": 1370,
+      "baselineMinute": 1370,
       "unknown": 300,
       "buffer": 0,
       "avoidDisputed": true
@@ -11341,5 +11341,6 @@
       "buffer": 0,
       "avoidDisputed": true
     }
-  ]
+  ],
+  "stationReferenceSha256": "2285ec6c7af6f9476cb7ba51543a0851de797cf02e629d785b76872654663702"
 }

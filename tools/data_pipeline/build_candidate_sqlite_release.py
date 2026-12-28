@@ -9,7 +9,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 
-def build(network_path: Path, timetable_path: Path, output: Path, version: str, *, schematic_path=None) -> None:
+def build(network_path: Path, timetable_path: Path, output: Path, version: str, *,
+          schematic_path=None, station_reference_path=None) -> None:
     network = json.loads(network_path.read_text(encoding="utf8"))
     timetable = json.loads(timetable_path.read_text(encoding="utf8"))
     if timetable.get("productionPromotionAllowed") or timetable.get("routingEligible"):
@@ -19,6 +20,14 @@ def build(network_path: Path, timetable_path: Path, output: Path, version: str, 
     if pinned_graph and pinned_graph != hashlib.sha256(network_path.read_bytes()).hexdigest():
         raise ValueError("时刻表和线路图版本不一致")
     sources=[network_path,timetable_path]
+    reference=None
+    if station_reference_path is not None:
+        if not __package__:
+            raise ValueError("带站图补充表时请使用 python -m tools.data_pipeline.build_candidate_sqlite_release")
+        from .line9_weekend import reference_view
+        reference=json.loads(station_reference_path.read_bytes())
+        reference_view(timetable,reference)
+        sources.append(station_reference_path)
     coordinates,colors={},{}
     if schematic_path:
         if __package__:
@@ -98,6 +107,12 @@ def build(network_path: Path, timetable_path: Path, output: Path, version: str, 
                    (json.dumps(network, ensure_ascii=False, separators=(",", ":")),))
         db.execute("INSERT INTO timetable_package VALUES (1, ?)",
                    (json.dumps(timetable, ensure_ascii=False, separators=(",", ":")),))
+        if reference is not None:
+            db.execute("CREATE TABLE station_reference (id INTEGER PRIMARY KEY CHECK (id=1), payload_json TEXT NOT NULL)")
+            db.execute("INSERT INTO station_reference VALUES (1,?)",
+                       (json.dumps(reference,ensure_ascii=False,separators=(",",":")),))
+            db.execute("INSERT INTO meta VALUES ('stationReferenceSha256',?)",
+                       (hashlib.sha256(station_reference_path.read_bytes()).hexdigest(),))
         db.execute("INSERT INTO meta VALUES (?, ?)", ("cityId", "beijing"))
         db.execute("INSERT INTO meta VALUES (?, ?)", ("version", version))
         db.execute("INSERT INTO meta VALUES (?, ?)", ("schemaVersion", "1.1"))
@@ -134,9 +149,11 @@ def main() -> int:
     parser.add_argument("--timetable", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--schematic",type=Path)
+    parser.add_argument("--station-reference",type=Path)
     parser.add_argument("--version", default="beijing-candidate-2026-12-27")
     args = parser.parse_args()
-    build(args.network, args.timetable, args.output, args.version,schematic_path=args.schematic)
+    build(args.network, args.timetable, args.output, args.version,schematic_path=args.schematic,
+          station_reference_path=args.station_reference)
     return 0
 
 

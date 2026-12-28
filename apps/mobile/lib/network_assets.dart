@@ -54,7 +54,18 @@ class _NetworkAssets {
       final fixture = jsonDecode(
         await bundle.loadString('assets/network_timetable.json'),
       ) as Map<String, dynamic>;
-      preview = NetworkTimetable.fromJson(network, fixture);
+      try {
+        final reference = jsonDecode(
+          await bundle.loadString('assets/line9_weekend_reference.json'),
+        ) as Map<String, dynamic>;
+        preview = NetworkTimetable.fromJson(network, {
+          ...fixture,
+          'stationReference': reference,
+        });
+      } catch (error) {
+        debugPrint('9号线双休日站图暂不可用，使用冻结底表 $error');
+        preview = NetworkTimetable.fromJson(network, fixture);
+      }
     } catch (error) {
       debugPrint('时刻表对比暂不可用 $error');
     }

@@ -1,0 +1,53 @@
+{
+  "checkedOn": "2026-12-27",
+  "originalImages": 25,
+  "originalImageMatches": 25,
+  "excludedPanels": 2,
+  "productionPromotionAllowed": false,
+  "serviceMonthProven": false,
+  "secondsEvidence": false,
+  "directions": {
+    "北行": {
+      "boardingPositions": 12,
+      "count": 1812,
+      "changed": 684,
+      "deltaCounts": {
+        "-2": 2,
+        "-1": 47,
+        "0": 1128,
+        "1": 382,
+        "2": 253
+      }
+    },
+    "南行": {
+      "boardingPositions": 12,
+      "count": 1812,
+      "changed": 730,
+      "deltaCounts": {
+        "-1": 20,
+        "0": 1082,
+        "1": 699,
+        "2": 11
+      }
+    }
+  },
+  "changedTerminals": 164,
+  "changedBoardings": 1414,
+  "unchangedFirstLast": 24,
+  "excluded": [
+    {
+      "sourceKey": "images/153.jpg",
+      "direction": "北行",
+      "minutesSha256": "ba02ee262b411ea227e680d44aec92ca21a6a1472675fe6dff8476ea5b3564d4",
+      "count": 181,
+      "reason": "old_combined_chart_incompatible_with_151_posted_departures"
+    },
+    {
+      "sourceKey": "images/153.jpg",
+      "direction": "南行",
+      "minutesSha256": "6b577f1dc634ae2cc2aad04a1f548039d7e908548f2dacfb111cd259bcbc2a61",
+      "count": 181,
+      "reason": "old_combined_chart_incompatible_with_151_posted_departures"
+    }
+  ]
+}

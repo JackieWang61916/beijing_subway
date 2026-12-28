@@ -369,6 +369,15 @@ class _LineServices extends StatelessWidget {
               padding: const EdgeInsets.only(top: 9),
               child: MistNote(warning),
             ),
+          if (station.lineId == 'L9' && day >= 6 && assets.preview != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 9),
+              child: MistNote(
+                assets.preview!.hasWeekendReference
+                    ? '双休日站图 · 12 月核验，仅含发车分钟。'
+                    : '双休日站图未通过校验，暂按原底表试算。',
+              ),
+            ),
           if (lead != null)
             Padding(
               padding: const EdgeInsets.only(top: 9),
