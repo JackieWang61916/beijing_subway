@@ -10,6 +10,7 @@ ASSET_NAMES = ("beijing_route_candidate.json", "official_operator_map.json", "ne
 REFERENCE = "line9_weekend_reference.json"
 LOOP_REFERENCE = "line10_loop_reference.json"
 TRANSFER_REFERENCE = "network_transfer_reference.json"
+DEPARTURE_REFERENCE = "line13_airport_reference.json"
 
 
 def sha(blob):
@@ -20,7 +21,7 @@ def sync(bundle: Path, assets: Path):
     manifest = json.loads((bundle / "bundle.json").read_bytes())
     blobs = {}
     extras = []
-    for name in (REFERENCE, LOOP_REFERENCE, TRANSFER_REFERENCE):
+    for name in (REFERENCE, LOOP_REFERENCE, TRANSFER_REFERENCE, DEPARTURE_REFERENCE):
         if ("assets/" + name) in manifest["files"]:
             if not (bundle / "assets" / name).is_file():
                 raise ValueError(f"站图补充表缺失 {name}")
@@ -48,15 +49,20 @@ def sync(bundle: Path, assets: Path):
     if map_pin and schematic.get("source", {}).get("sha256") != map_pin:
         raise ValueError("运营商示意图版本不匹配")
     weekend = json.loads(blobs[REFERENCE]) if REFERENCE in blobs else None
+    active = table
     if LOOP_REFERENCE in blobs:
         from .line10_loop import line10_view
 
-        line10_view(table, json.loads(blobs[LOOP_REFERENCE]), station_reference=weekend)
+        active = line10_view(table, json.loads(blobs[LOOP_REFERENCE]), station_reference=weekend)
     elif weekend is not None:
         from .line9_weekend import reference_view
 
-        reference_view(table, weekend)
+        active = reference_view(table, weekend)
 
+    if DEPARTURE_REFERENCE in blobs:
+        from .departure_review import apply_reference
+
+        apply_reference(table, json.loads(blobs[DEPARTURE_REFERENCE]), active)
     if TRANSFER_REFERENCE in blobs:
         from .transfer_profile import validate_reference
 

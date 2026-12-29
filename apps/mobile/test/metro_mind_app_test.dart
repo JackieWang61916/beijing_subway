@@ -24,6 +24,7 @@ class _LocalFixtureBundle extends CachingAssetBundle {
       'assets/line9_weekend_reference.json',
       'assets/line10_loop_reference.json',
       'assets/network_transfer_reference.json',
+      'assets/line13_airport_reference.json',
     ])
       key: File(key).readAsStringSync(),
   };
@@ -83,6 +84,101 @@ Future<void> _tapMapStation(WidgetTester tester, String name) async {
 }
 
 void main() {
+  testWidgets(
+    'Xizhimen shows both clocks and protects only the three boundary boardings',
+    (tester) async {
+      await _openApp(tester);
+      await _tapMapStation(tester, '西直门');
+      expect(find.textContaining('05:34 / 05:35'), findsOneWidget);
+      expect(find.textContaining('22:41 / 22:42'), findsOneWidget);
+      expect(find.textContaining('23:54 / 23:55'), findsOneWidget);
+      expect(find.byKey(const Key('station-boundary-review')), findsOneWidget);
+      expect(find.textContaining('官网东行首班 05:34'), findsNothing);
+      await tester.tap(find.text('设为起点'));
+      await tester.pumpAndSettle();
+      await _tapMapStation(tester, '大钟寺');
+      await tester.tap(find.text('设为终点'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('travel-settings')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('07:45').last);
+      await tester.pumpAndSettle();
+      Navigator.of(tester.element(find.text('到达起点站台的时间')))
+          .pop(const TimeOfDay(hour: 5, minute: 41));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('应用设置'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('05:42 上车'), findsOneWidget);
+      expect(find.textContaining('13号线西直门按核验站图'), findsWidgets);
+      expect(find.textContaining('发车时间与公开站图有出入'), findsNothing);
+    },
+  );
+  testWidgets(
+    'Xizhimen 23:55 explains the two clocks but cannot promise a train',
+    (tester) async {
+      await _openApp(tester);
+      await _tapMapStation(tester, '西直门');
+      await tester.tap(find.text('设为起点'));
+      await tester.pumpAndSettle();
+      await _tapMapStation(tester, '大钟寺');
+      await tester.tap(find.text('设为终点'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('travel-settings')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('07:45').last);
+      await tester.pumpAndSettle();
+      Navigator.of(tester.element(find.text('到达起点站台的时间')))
+          .pop(const TimeOfDay(hour: 23, minute: 55));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('应用设置'));
+      await tester.pumpAndSettle();
+      expect(find.text('暂无可接续的班次'), findsOneWidget);
+      expect(find.textContaining('官网汇总 23:54，站图 23:55'), findsOneWidget);
+      expect(find.textContaining('23:55 上车'), findsNothing);
+    },
+  );
+  testWidgets(
+    'Capital Airport charts distinguish Fridays and show the reviewed inbound ride',
+    (tester) async {
+      await _openApp(tester);
+      await _tapMapStation(tester, '2号航站楼');
+      await tester.tap(find.text('周五'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('进城按周五站图'), findsOneWidget);
+      await tester.tap(find.text('周日'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('进城按周一至周四及周末站图'), findsOneWidget);
+      await tester.tap(find.text('设为起点'));
+      await tester.pumpAndSettle();
+      await _tapMapStation(tester, '三元桥');
+      await tester.tap(find.text('设为终点'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('07:45 上车'), findsWidgets);
+      expect(find.textContaining('08:03 到达'), findsWidgets);
+      expect(find.textContaining('首都机场线进城按核验站图'), findsWidgets);
+      expect(find.textContaining('9号线按双休日站图'), findsNothing);
+      await tester.tap(find.byKey(const Key('option-0')));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('首都机场线进城按核验站图'), findsWidgets);
+    },
+  );
+  testWidgets(
+    'a corrupted departure supplement keeps valid station clocks on other lines',
+    (tester) async {
+      final bundle = _LocalFixtureBundle()
+        ..files['assets/line13_airport_reference.json'] = '{}';
+      await tester.pumpWidget(MetroMindApp(assetBundle: bundle));
+      await tester.pumpAndSettle();
+      await _tapMapStation(tester, '西直门');
+      expect(find.textContaining('发车补充表未通过校验'), findsOneWidget);
+      await tester.tap(find.text('设为起点'));
+      await tester.pumpAndSettle();
+      await _tapMapStation(tester, '十里河');
+      await tester.tap(find.text('周六'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('内环 06:11'), findsOneWidget);
+    },
+  );
   testWidgets(
     'a later direct train appears under fewer changes with a timed handoff',
     (tester) async {

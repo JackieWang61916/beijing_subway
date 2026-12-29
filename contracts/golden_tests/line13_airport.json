@@ -1,0 +1,22 @@
+[
+  {"from":"西直门","to":"大钟寺","day":1,"minute":341,"board":342,"end":345,"first":131324,"source":"images/514.jpg"},
+  {"from":"西直门","to":"大钟寺","day":6,"minute":341,"board":343,"end":346,"first":131187,"source":"images/80.jpg"},
+  {"from":"西直门","to":"大钟寺","day":5,"minute":334,"board":334,"end":338,"first":131323,"warning":true},
+  {"from":"西直门","to":"大钟寺","day":6,"minute":1361,"board":1361,"end":1365,"first":131314,"warning":true},
+  {"from":"西直门","to":"霍营","day":1,"minute":1434,"board":1434,"end":1465,"first":131536,"terminal":"霍营","warning":true},
+  {"from":"西直门","to":"大钟寺","day":1,"minute":1435,"reachable":false},
+  {"from":"西直门","to":"大钟寺","day":1,"minute":518,"board":519,"end":523,"first":131367,"terminal":"霍营","source":"images/514.jpg"},
+  {"from":"西直门","to":"霍营","day":7,"minute":1416,"board":1416,"end":1446,"first":131320,"terminal":"霍营","source":"images/80.jpg"},
+  {"from":"三元桥","to":"东直门","day":5,"minute":482,"board":483,"end":489,"first":629,"source":"images/2018.jpg"},
+  {"from":"2号航站楼","to":"三元桥","day":1,"minute":464,"board":465,"end":483,"first":541,"source":"images/2073.jpg"},
+  {"from":"2号航站楼","to":"三元桥","day":5,"minute":1025,"board":1026,"end":1044,"first":679,"source":"images/2019.jpg"},
+  {"from":"2号航站楼","to":"三元桥","day":6,"minute":1025,"board":1027,"end":1045,"first":591},
+  {"from":"2号航站楼","to":"三元桥","day":5,"minute":1033,"board":1035,"end":1053,"first":680},
+  {"from":"3号航站楼","to":"2号航站楼","day":5,"minute":454,"board":454,"end":464,"first":1519},
+  {"from":"北新桥","to":"2号航站楼","day":1,"minute":420,"board":428,"end":464,"first":1431},
+  {"from":"新街口","to":"朱辛庄","day":1,"minute":1406,"board":1406,"end":1467,"first":241605,"tightAt":"西直门"},
+  {"from":"新街口","to":"朱辛庄","day":1,"minute":1407,"reachable":false},
+  {"from":"西直门","to":"上地","day":6,"minute":1435,"reachable":false},
+  {"from":"龙泽","to":"西直门","day":1,"minute":358,"board":358,"end":384,"first":132402},
+  {"from":"东直门","to":"北新桥","day":5,"minute":489,"board":489,"end":493,"first":629}
+]

@@ -37,6 +37,8 @@ nav button[aria-pressed="true"]{color:#fff;background:#08776b}
 .track::before{left:-4px}.track::after{right:-4px}
 #daylabel{color:#91e6cf;font-size:14px;font-weight:600}
 #alert{color:#92490c;background:#fff4e5;border-radius:12px;padding:12px;margin:16px 0}
+#connection{background:#edf7f4;color:#0a625b;border-radius:12px;font-size:14px;margin-top:12px;padding:12px 15px}
+#connection.tight{background:#fff1dc;color:#864407}
 #compare{margin:25px 0 12px}
 .case{display:grid;grid-template-columns:1fr auto minmax(116px,auto);align-items:center;gap:24px;padding:14px 0;border-top:1px solid #e6ebf1}
 .case b{font-size:20px}
@@ -88,6 +90,7 @@ footer{margin:18px 4px;flex-wrap:wrap}
     <div><div id="route"></div><div class="track"></div><span id="daylabel"></span></div>
     <div><small>最晚到达起点站台 · 默认试算</small><b id="time"></b></div>
   </div>
+  <div id="connection" hidden></div>
   <div id="compare"><h2>换乘条件会影响出发时间吗？</h2>
   <p class="muted">默认不额外预留，未知步行按 5 分钟。以下每次只改一个条件。</p></div>
   <div class="case"><div><p>避开争议上车</p><small>仅排除已标记的上车站与班次组合</small></div><b></b><strong></strong></div>
@@ -117,9 +120,12 @@ function clock(value){
 let day=data.estimates?0:2
 if(data.estimates){
   $('optional').hidden=false
-  fields[0].value='三元桥'
-  fields[1].value='俸伯'
-  for(const [a,b,d] of [['三元桥','俸伯',0],['七里庄','2号航站楼',1],['沙河','九龙山',2],['首经贸','丰台站',3]]){
+  const choices=data.notices?
+    [['新街口','朱辛庄',0],['西直门','上地',2],['2号航站楼','三元桥',1],['沙河','九龙山',3]]:
+    [['三元桥','俸伯',0],['七里庄','2号航站楼',1],['沙河','九龙山',2],['首经贸','丰台站',3]]
+  fields[0].value=choices[0][0]
+  fields[1].value=choices[0][1]
+  for(const [a,b,d] of choices){
     const button=document.createElement('button')
     button.type='button'
     button.textContent=a+' → '+b
@@ -141,6 +147,15 @@ function show(){
   $('route').textContent=data.stations[a]+' → '+data.stations[b]
   $('daylabel').textContent=data.days[day]+' · 按站台时间'
   $('time').textContent=clock(row[day])
+  const note=data.notices?.[4*(a*data.stations.length+b)+day]
+  $('connection').hidden=!note
+  if(note){
+    const tight=note[1].length>0
+    $('connection').classList.toggle('tight',tight)
+    $('connection').textContent='上版试算 '+clock(note[0])+'。'+(tight?
+      '在'+note[1].join('、')+'换乘没有时间余量，请提前一班出发。':
+      '采用 13 号线修订后的发车分钟，请为换乘留出余量。')
+  }
   document.querySelectorAll('.case').forEach((section,i)=>{
     if(section.hidden)return
     const value=section.id==='optional'?(data.estimates[4*(a*data.stations.length+b)+day]??row[day]):row[day+4*(i+1)]

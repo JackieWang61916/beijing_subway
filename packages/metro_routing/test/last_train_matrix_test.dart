@@ -17,7 +17,9 @@ void main() {
           as Map<String, dynamic>,
       'stationReference':
           read('apps/mobile/assets/line9_weekend_reference.json'),
-      'loopReference': read('apps/mobile/assets/line10_loop_reference.json')
+      'loopReference': read('apps/mobile/assets/line10_loop_reference.json'),
+      'departureReference':
+          read('apps/mobile/assets/line13_airport_reference.json')
     },
   );
   final matrix =

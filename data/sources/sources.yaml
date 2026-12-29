@@ -268,6 +268,38 @@ sources:
     license_status: "MIT，第三方资料权利独立核验"
     notes: "来源规范和文件哈希见 network_2026-12-29/receipts.jsonl。估值默认关闭。"
 
+  - id: bjsubway_13_cae_station_departures_20261229
+    name: "北京地铁 13 号线与首都机场线站图和首末班对照"
+    source_url: "https://www.bjsubway.com/station/index.html?type=sk"
+    provider: "北京市地铁运营有限公司"
+    collected_at: "2026-12-29"
+    verified_at: "2026-12-29"
+    evidence_level: "A"
+    fields: ["方向", "日期组", "首班", "全程末班", "短交路末班", "站图发车分钟"]
+    retrieval_status: "78_station_posters_22_line_stations_196_route_queries"
+    license_status: "公开站图和路线原文仅存本机，原图及全量时刻再发布许可未确认"
+    notes: "核验 411 个发车事件。405 个在候选视图采用站图，6 个西直门边界保留双来源。来源与哈希见 line13_airport_2026-12-29。"
+
+  - id: bst_line13_cae_17a3c350
+    name: "Beijing-Subway-Tools 13 号线及首都机场线勘误前后版本"
+    provider: "Mick235711"
+    source_url: "https://github.com/Mick235711/Beijing-Subway-Tools/tree/17a3c350518d4acc848331bf575179cbe836f035/data/beijing"
+    collected_at: "2026-12-29"
+    evidence_level: "C"
+    retrieval_status: "history_and_station_order_compared"
+    license_status: "MIT，第三方资料权利另审"
+    notes: "提交 36755eab、1b7e4ddf、ee0ec08b 与历史 c367ecc0 对照。十月归档来源另见 beijing_muning_974a979，不作为十二月运行依据。"
+
+  - id: airport_transport_20261229
+    name: "首都机场线交通接驳说明"
+    provider: "北京市重点站区管理委员会"
+    source_url: "https://zdzqgw.beijing.gov.cn/zqfw/bjsdgjjc/bjsdgjjcjb/202410/t20241012_3917833.html"
+    collected_at: "2026-12-29"
+    evidence_level: "A"
+    retrieval_status: "secondary_boundary_reference"
+    license_status: "公开页面只用于交叉核对"
+    notes: "只核对车站及首末时刻，未用于推算具体发车间隔或秒级到发。"
+
 references:
   - id: trufi_core
     url: "https://github.com/trufi-association/trufi-core"

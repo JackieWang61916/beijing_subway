@@ -1,0 +1,465 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MetroMind 13号线及首都机场线候选发车分钟依据",
+  "$defs": {
+    "sha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ordinal",
+        "firstEventId",
+        "route",
+        "previous",
+        "posted",
+        "disposition",
+        "adjacentKeys"
+      ],
+      "properties": {
+        "ordinal": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 214
+        },
+        "firstEventId": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 999999
+        },
+        "route": {
+          "enum": [
+            "全程车",
+            "霍营回库车"
+          ]
+        },
+        "previous": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2879
+        },
+        "posted": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2879
+        },
+        "disposition": {
+          "enum": [
+            "use_departure",
+            "hold_first",
+            "hold_full_last",
+            "hold_short_last"
+          ]
+        },
+        "adjacentKeys": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 2,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^images/[0-9]+[.]jpg$"
+          }
+        }
+      }
+    },
+    "station": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "lineId",
+        "station",
+        "node",
+        "direction",
+        "dateGroup",
+        "weekdays",
+        "sourceKey",
+        "imageSha256",
+        "boardingCount",
+        "observedMinutesSha256",
+        "baselineMinutesSha256",
+        "decisions"
+      ],
+      "properties": {
+        "lineId": {
+          "enum": [
+            "L13",
+            "CAE"
+          ]
+        },
+        "station": {
+          "enum": [
+            "西直门",
+            "三元桥",
+            "2号航站楼"
+          ]
+        },
+        "node": {
+          "enum": [
+            "L13:code:1321",
+            "CAE:code:9823",
+            "CAE:code:9825"
+          ]
+        },
+        "direction": {
+          "enum": [
+            "东行",
+            "进城"
+          ]
+        },
+        "dateGroup": {
+          "enum": [
+            "星期五",
+            "平常日",
+            "工作日",
+            "双休日"
+          ]
+        },
+        "weekdays": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 7,
+          "uniqueItems": true,
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 7
+          }
+        },
+        "sourceKey": {
+          "type": "string"
+        },
+        "imageSha256": {
+          "$ref": "#/$defs/sha"
+        },
+        "boardingCount": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 214
+        },
+        "observedMinutesSha256": {
+          "$ref": "#/$defs/sha"
+        },
+        "baselineMinutesSha256": {
+          "$ref": "#/$defs/sha"
+        },
+        "decisions": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 144,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/event"
+          }
+        }
+      },
+      "oneOf": [
+        {
+          "properties": {
+            "lineId": {
+              "const": "CAE"
+            },
+            "station": {
+              "const": "三元桥"
+            },
+            "node": {
+              "const": "CAE:code:9823"
+            },
+            "direction": {
+              "const": "进城"
+            },
+            "dateGroup": {
+              "const": "星期五"
+            },
+            "weekdays": {
+              "const": [
+                5
+              ]
+            },
+            "sourceKey": {
+              "const": "images/2018.jpg"
+            },
+            "boardingCount": {
+              "const": 90
+            },
+            "decisions": {
+              "minItems": 36,
+              "maxItems": 36
+            }
+          }
+        },
+        {
+          "properties": {
+            "lineId": {
+              "const": "CAE"
+            },
+            "station": {
+              "const": "2号航站楼"
+            },
+            "node": {
+              "const": "CAE:code:9825"
+            },
+            "direction": {
+              "const": "进城"
+            },
+            "dateGroup": {
+              "const": "星期五"
+            },
+            "weekdays": {
+              "const": [
+                5
+              ]
+            },
+            "sourceKey": {
+              "const": "images/2019.jpg"
+            },
+            "boardingCount": {
+              "const": 90
+            },
+            "decisions": {
+              "minItems": 36,
+              "maxItems": 36
+            }
+          }
+        },
+        {
+          "properties": {
+            "lineId": {
+              "const": "CAE"
+            },
+            "station": {
+              "const": "2号航站楼"
+            },
+            "node": {
+              "const": "CAE:code:9825"
+            },
+            "direction": {
+              "const": "进城"
+            },
+            "dateGroup": {
+              "const": "平常日"
+            },
+            "weekdays": {
+              "const": [
+                1,
+                2,
+                3,
+                4,
+                6,
+                7
+              ]
+            },
+            "sourceKey": {
+              "const": "images/2073.jpg"
+            },
+            "boardingCount": {
+              "const": 88
+            },
+            "decisions": {
+              "minItems": 32,
+              "maxItems": 32
+            }
+          }
+        },
+        {
+          "properties": {
+            "lineId": {
+              "const": "CAE"
+            },
+            "station": {
+              "const": "三元桥"
+            },
+            "node": {
+              "const": "CAE:code:9823"
+            },
+            "direction": {
+              "const": "进城"
+            },
+            "dateGroup": {
+              "const": "平常日"
+            },
+            "weekdays": {
+              "const": [
+                1,
+                2,
+                3,
+                4,
+                6,
+                7
+              ]
+            },
+            "sourceKey": {
+              "const": "images/2074.jpg"
+            },
+            "boardingCount": {
+              "const": 88
+            },
+            "decisions": {
+              "minItems": 32,
+              "maxItems": 32
+            }
+          }
+        },
+        {
+          "properties": {
+            "lineId": {
+              "const": "L13"
+            },
+            "station": {
+              "const": "西直门"
+            },
+            "node": {
+              "const": "L13:code:1321"
+            },
+            "direction": {
+              "const": "东行"
+            },
+            "dateGroup": {
+              "const": "工作日"
+            },
+            "weekdays": {
+              "const": [
+                1,
+                2,
+                3,
+                4,
+                5
+              ]
+            },
+            "sourceKey": {
+              "const": "images/514.jpg"
+            },
+            "boardingCount": {
+              "const": 214
+            },
+            "decisions": {
+              "minItems": 144,
+              "maxItems": 144
+            }
+          }
+        },
+        {
+          "properties": {
+            "lineId": {
+              "const": "L13"
+            },
+            "station": {
+              "const": "西直门"
+            },
+            "node": {
+              "const": "L13:code:1321"
+            },
+            "direction": {
+              "const": "东行"
+            },
+            "dateGroup": {
+              "const": "双休日"
+            },
+            "weekdays": {
+              "const": [
+                6,
+                7
+              ]
+            },
+            "sourceKey": {
+              "const": "images/80.jpg"
+            },
+            "boardingCount": {
+              "const": 137
+            },
+            "decisions": {
+              "minItems": 131,
+              "maxItems": 131
+            }
+          }
+        }
+      ]
+    }
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "sourceId",
+    "asOf",
+    "observationMonth",
+    "serviceMonth",
+    "operatorTripId",
+    "physicalTripIdentity",
+    "timePrecision",
+    "clockBasis",
+    "arrivalSemantics",
+    "outboundTerminalChanged",
+    "baseTimetableSha256",
+    "peerCommit",
+    "licenseStatus",
+    "routingEligible",
+    "productionPromotionAllowed",
+    "receiptsSha256",
+    "stations"
+  ],
+  "properties": {
+    "schema": {
+      "const": "metromind.line13_airport_reference.v1"
+    },
+    "sourceId": {
+      "const": "bjsubway_13_cae_station_departures_20261229"
+    },
+    "asOf": {
+      "const": "2026-12-29"
+    },
+    "observationMonth": {
+      "const": "2026-12"
+    },
+    "serviceMonth": {
+      "const": null
+    },
+    "operatorTripId": {
+      "const": null
+    },
+    "physicalTripIdentity": {
+      "const": "not_proven"
+    },
+    "timePrecision": {
+      "const": "minute"
+    },
+    "clockBasis": {
+      "const": "posted_departure"
+    },
+    "arrivalSemantics": {
+      "const": "not_proven"
+    },
+    "outboundTerminalChanged": {
+      "const": false
+    },
+    "baseTimetableSha256": {
+      "const": "78943fddade9899706b7dbd41c260a5e59f4ca4f3748abc2258be85fc5edbbb2"
+    },
+    "peerCommit": {
+      "const": "17a3c350518d4acc848331bf575179cbe836f035"
+    },
+    "licenseStatus": {
+      "const": "local_research_pending_review"
+    },
+    "routingEligible": {
+      "const": false
+    },
+    "productionPromotionAllowed": {
+      "const": false
+    },
+    "receiptsSha256": {
+      "$ref": "#/$defs/sha"
+    },
+    "stations": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/station"
+      }
+    }
+  }
+}

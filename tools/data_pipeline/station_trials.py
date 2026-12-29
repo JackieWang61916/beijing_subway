@@ -15,11 +15,8 @@ from .json5_adapter import parse_line_json5
 from .line10_evidence import _blob, _tree, HISTORY, UPSTREAM, GIT, API
 from .line10_loop import RAW, DATE, ARCHIVE_COMMIT, PEER, active_view
 from .official_crosscheck import published_boundaries
-from .p0_all_pairs import DATES, compute
 from .p0_evidence import service_departures, minute_digest
-from .p0_matrix_report import build_lookup
 from .p0_refresh import encode, rows, digest, PENDING, PUBLIC
-from .p0_report import _format
 from .pareto_reference import RoundReference
 from .service_day import explicit_schedule
 
@@ -309,6 +306,9 @@ def apply_findings(items):
 
 
 def boundaries(draft, table, standard, groups):
+    from .p0_all_pairs import DATES, compute
+    from .p0_matrix_report import build_lookup
+
     proposed = trial_view(table, draft["edits"])
     before = build_lookup(standard / "latest_departures.csv", _read(standard / "all_station_cutoffs.json"))
     names = before["stations"]
@@ -339,6 +339,9 @@ def boundaries(draft, table, standard, groups):
 
 
 def write_results(draft, changes, checks, output, study=STUDY):
+    from .p0_all_pairs import DATES
+    from .p0_report import _format
+
     study.mkdir(exist_ok=True, parents=True)
     output.mkdir(exist_ok=True, parents=True)
     stats = dict(

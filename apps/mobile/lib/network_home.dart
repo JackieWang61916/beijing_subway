@@ -175,6 +175,7 @@ class _NetworkHomeState extends State<_NetworkHome> {
           '${baseline == null ? "" : "\n时刻底表 $baseline"}'
           '${asOf == null ? "" : "\n线网最近核验 $asOf"}'
           '${widget.assets.preview?.hasLoopReference == true ? "\n10号线站图核验 2026-12-29" : ""}'
+          '${widget.assets.preview?.hasDepartureReference == true ? "\n13号线、首都机场线发车分钟核验 2026-12-29" : ""}'
           '${widget.assets.preview?.hasTransferReference == true ? "\n分时换乘采用开源估值，默认关闭。" : ""}'
           '\n\n按时间比较包含候车和换乘步行估值，非实时到站。少换乘优先比较换乘次数。节假日和短交路请核对车站公告。票价和无障碍信息待核验。'
           '\n\n资料来自北京地铁、京港地铁、北京轨道运营、北京市交通委员会及 Beijing-Subway-Tools。',

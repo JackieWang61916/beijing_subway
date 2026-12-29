@@ -88,9 +88,16 @@ def test_public_record_and_queue_keep_trial_withheld():
     ]
     assert len(six) == 6
     assert sum(len(r["eventIds"]) for r in six) == 411
+    # Reconstruct the historic queue from its archived boarding records, not from current status flags.
+    historical = {r["sourceKey"]:r["firstEventIds"] for r in rows(Path("data/sources/p0_2026-12-27/boarding_gaps.jsonl"))}
+    for item in six:
+        key=item["sourceCandidates"][0]["key"]
+        assert historical[key]==item["eventIds"]
+        item["currentCandidate"]={"warningAtBoarding":bool(historical[key])}
+        item["manualReview"]={}
+    apply_findings(six)
     assert all(
         r["currentCandidate"]["warningAtBoarding"] and r["manualReview"]["defaultApplied"] is False
         for r in six
     )
     assert all(r["reviewStatus"] == "station_trial_only" for r in six)
-    apply_findings(six)

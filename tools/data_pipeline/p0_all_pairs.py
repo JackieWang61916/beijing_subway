@@ -14,7 +14,8 @@ from pathlib import Path
 
 from .last_train_reference import reverse_reachability
 from .line9_weekend import ASSET
-from .line10_loop import ASSET as LOOP_ASSET, DATE as LOOP_DATE, active_view
+from .line10_loop import ASSET as LOOP_ASSET, DATE as LOOP_DATE
+from .departure_review import ASSET as DEPARTURE_ASSET, network_view
 from .p0_refresh import ARCHIVE, DATE, digest, encode
 from .p0_report import DAYS, _format, _run_engine
 
@@ -52,7 +53,7 @@ def verify_day(assets, work, scenario, day, groups, table, base, *, estimates=Fa
     matrix = compute(table, groups, day, unknown, margin, strict)
     probe = dict(names=names, rows=matrix, day=day, unknown=unknown, buffer=margin, avoidDisputed=strict)
     if estimates:
-        probe['estimates']=True
+        probe["estimates"] = True
     stem = f"{scenario}-{day}"
     reply = _run_engine(assets, work, [], [], stem, certify=[probe])
     (certificate,) = reply["certificates"]
@@ -93,9 +94,9 @@ def verify_day(assets, work, scenario, day, groups, table, base, *, estimates=Fa
 
 def load_schedules(assets):
     files = ["network_timetable.json", "beijing_route_candidate.json"]
-    files.extend(name for name in (ASSET,LOOP_ASSET) if (assets/name).is_file())
+    files.extend(name for name in (ASSET, LOOP_ASSET, DEPARTURE_ASSET) if (assets / name).is_file())
     signatures = {name: digest(assets / name) for name in files}
-    return active_view(assets), signatures
+    return network_view(assets), signatures
 
 
 def run(assets, work):
@@ -113,16 +114,14 @@ def run(assets, work):
             matrix, info = verify_day(assets, work, scenario, day, groups, table, base)
             matrices[scenario, day] = matrix
             reports.append(info)
-    if any((assets / name).exists() != (name in signatures) for name in (ASSET,LOOP_ASSET)) or any(
-        digest(assets / name) != value for name, value in signatures.items()
-    ):
+    if any(
+        (assets / name).exists() != (name in signatures) for name in (ASSET, LOOP_ASSET, DEPARTURE_ASSET)
+    ) or any(digest(assets / name) != value for name, value in signatures.items()):
         raise ValueError("核验过程中时刻版本发生改变，取消输出")
     out = work / "latest_departures.csv"
     with out.open("w", encoding="utf-8-sig", newline="") as stream:
         writer = csv.writer(stream)
-        writer.writerow(
-            ["起点", "终点", *[SCENARIOS[key][0] + "·" + DATES[day] for key, day in matrices]]
-        )
+        writer.writerow(["起点", "终点", *[SCENARIOS[key][0] + "·" + DATES[day] for key, day in matrices]])
         for i, a in enumerate(names):
             for j, b in enumerate(names):
                 if i != j:

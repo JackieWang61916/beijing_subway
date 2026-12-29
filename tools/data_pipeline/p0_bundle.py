@@ -7,9 +7,10 @@ from .line9_weekend import ASSET, reference_view
 from .line10_loop import ASSET as LOOP_ASSET, RAW, line10_view
 from .p0_refresh import DATE, digest, encode
 from .transfer_profile import ASSET as TRANSFER_ASSET, validate_reference
+from .departure_review import ASSET as DEPARTURE_ASSET, apply_reference
 
 
-def release(assets, output, ref, *, loop_reference=None, transfer_reference=None):
+def release(assets, output, ref, *, loop_reference=None, transfer_reference=None, departure_reference=None):
     """Ship the three frozen assets unchanged with the independently checked supplements."""
     import tempfile
     import shutil
@@ -34,6 +35,11 @@ def release(assets, output, ref, *, loop_reference=None, transfer_reference=None
             raise ValueError("本次网络包需要 10 号线补充表")
         validate_reference(base, transfer_reference)
         version = "beijing-p0-2026-12-29-network"
+    if departure_reference is not None:
+        if transfer_reference is None:
+            raise ValueError("缺少本版配套换乘表")
+        active = apply_reference(base, departure_reference, active)
+        version = "beijing-p0-2026-12-29-13-airport"
     audit = audit_documents(graph, active)
     if audit["candidateStatus"] != "structurally_valid_withheld_evidence":
         raise ValueError(audit["structuralErrors"][:3] or audit["eventIntegrity"])
@@ -70,6 +76,18 @@ def release(assets, output, ref, *, loop_reference=None, transfer_reference=None
             adjustedEdges=len(transfer_reference["entries"]),
             checkedOn=transfer_reference["asOf"],
         )
+    if departure_reference is not None:
+        decisions = [e for q in departure_reference["stations"] for e in q["decisions"]]
+        used = sum(e["disposition"] == "use_departure" for e in decisions)
+        audit["departureReference"] = dict(
+            asset=DEPARTURE_ASSET,
+            checkedOn=departure_reference["asOf"],
+            timePrecision="minute",
+            correctedBoardings=used,
+            unresolved=len(decisions) - used,
+            baseTimetableSha256=departure_reference["baseTimetableSha256"],
+            outboundTerminalChanged=False,
+        )
     output.parent.mkdir(exist_ok=True, parents=True)
     with tempfile.TemporaryDirectory(dir=output.parent) as tmp:
         folder = Path(tmp) / "publish"
@@ -82,6 +100,8 @@ def release(assets, output, ref, *, loop_reference=None, transfer_reference=None
             (target / LOOP_ASSET).write_bytes(encode(loop_reference))
         if transfer_reference is not None:
             (target / TRANSFER_ASSET).write_bytes(encode(transfer_reference))
+        if departure_reference is not None:
+            (target / DEPARTURE_ASSET).write_bytes(encode(departure_reference))
         build(
             target / ASSET_NAMES[0],
             target / ASSET_NAMES[2],
@@ -91,6 +111,7 @@ def release(assets, output, ref, *, loop_reference=None, transfer_reference=None
             station_reference_path=target / ASSET,
             loop_reference_path=target / LOOP_ASSET if loop_reference is not None else None,
             transfer_reference_path=target / TRANSFER_ASSET if transfer_reference is not None else None,
+            departure_reference_path=target / DEPARTURE_ASSET if departure_reference is not None else None,
         )
         (folder / "audit.json").write_bytes(encode(audit))
         records = {
@@ -121,6 +142,7 @@ if __name__ == "__main__":
     parser.add_argument("--reference", type=Path, default=RAW / LOOP_ASSET)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--transfers", type=Path)
+    parser.add_argument("--departures", type=Path)
     args = parser.parse_args()
     report = release(
         args.assets,
@@ -128,5 +150,6 @@ if __name__ == "__main__":
         json.loads((args.assets / ASSET).read_bytes()),
         loop_reference=json.loads(args.reference.read_bytes()),
         transfer_reference=json.loads(args.transfers.read_bytes()) if args.transfers else None,
+        departure_reference=json.loads(args.departures.read_bytes()) if args.departures else None,
     )
-    print(report["candidateStatus"], report["loopReference"])
+    print(report["candidateStatus"], report.get("departureReference", report["loopReference"]))

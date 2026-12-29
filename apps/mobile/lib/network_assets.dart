@@ -59,6 +59,7 @@ class _NetworkAssets {
         ('stationReference', 'line9_weekend_reference.json'),
         ('loopReference', 'line10_loop_reference.json'),
         ('transferReference', 'network_transfer_reference.json'),
+        ('departureReference', 'line13_airport_reference.json'),
       ]) {
         try {
           extras[key] = jsonDecode(
@@ -68,24 +69,25 @@ class _NetworkAssets {
           debugPrint('无法读取站图 $file，保留其他可用来源 $error');
         }
       }
-      // Validate the normal path once. If a supplement fails, isolate it
-      // without losing the independently verified clocks for the other line.
-      for (final candidate in [
-        if (extras.length > 1) extras,
-        if (extras.length == 3)
-          for (final k in extras.keys)
-            Map<String, dynamic>.of(extras)..remove(k),
-        for (final e in extras.entries) {e.key: e.value},
-        const <String, dynamic>{},
-      ]) {
-        try {
-          preview = NetworkTimetable.fromJson(network, {
-            ...fixture,
-            ...candidate,
-          });
-          break;
-        } catch (error) {
-          debugPrint('补充数据校验失败 ${candidate.keys} $error');
+      // The happy path validates the four supplements together. On failure
+      // replay them incrementally, so two broken files do not hide two good ones.
+      try {
+        preview = NetworkTimetable.fromJson(network, {...fixture, ...extras});
+      } catch (_) {
+        preview = NetworkTimetable.fromJson(network, fixture);
+        final good = <String, dynamic>{};
+        for (final e in extras.entries) {
+          try {
+            final next = NetworkTimetable.fromJson(network, {
+              ...fixture,
+              ...good,
+              e.key: e.value,
+            });
+            good[e.key] = e.value;
+            preview = next;
+          } catch (error) {
+            debugPrint('补充数据校验失败 ${e.key} $error');
+          }
         }
       }
     } catch (error) {

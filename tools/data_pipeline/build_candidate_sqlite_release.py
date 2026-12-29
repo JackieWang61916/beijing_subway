@@ -10,7 +10,8 @@ from pathlib import Path
 
 
 def build(network_path: Path, timetable_path: Path, output: Path, version: str, *,
-          schematic_path=None, station_reference_path=None, loop_reference_path=None, transfer_reference_path=None) -> None:
+          schematic_path=None, station_reference_path=None, loop_reference_path=None, transfer_reference_path=None,
+          departure_reference_path=None) -> None:
     network = json.loads(network_path.read_text(encoding="utf8"))
     timetable = json.loads(timetable_path.read_text(encoding="utf8"))
     if timetable.get("productionPromotionAllowed") or timetable.get("routingEligible"):
@@ -44,6 +45,13 @@ def build(network_path: Path, timetable_path: Path, output: Path, version: str, 
         walk=json.loads(transfer_reference_path.read_bytes())
         validate_reference(timetable,walk)
         supplements.append(("transfer_reference","transferReferenceSha256",transfer_reference_path,walk))
+    if departure_reference_path is not None:
+        from .departure_review import ASSET as DEPARTURE_ASSET,apply_reference
+        if departure_reference_path.name!=DEPARTURE_ASSET:
+            raise ValueError("13 号线与机场线补充表文件名错误")
+        departures=json.loads(departure_reference_path.read_bytes())
+        apply_reference(timetable,departures,timetable)
+        supplements.append(("departure_reference","departureReferenceSha256",departure_reference_path,departures))
     for _,_,path,document in supplements:
         expected=(json.dumps(document,ensure_ascii=False,separators=(",",":"))+"\n").encode("utf8")
         if path.read_bytes()!=expected:
@@ -172,11 +180,12 @@ def main() -> int:
     parser.add_argument("--station-reference",type=Path)
     parser.add_argument("--loop-reference",type=Path)
     parser.add_argument("--transfer-reference",type=Path)
+    parser.add_argument("--departure-reference",type=Path)
     parser.add_argument("--version", default="beijing-candidate-2026-12-27")
     args = parser.parse_args()
     build(args.network, args.timetable, args.output, args.version,schematic_path=args.schematic,
           station_reference_path=args.station_reference,loop_reference_path=args.loop_reference,
-          transfer_reference_path=args.transfer_reference)
+          transfer_reference_path=args.transfer_reference,departure_reference_path=args.departure_reference)
     return 0
 
 

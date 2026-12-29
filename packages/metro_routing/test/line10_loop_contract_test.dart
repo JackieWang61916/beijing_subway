@@ -121,9 +121,17 @@ void main() {
     });
   }
   test('do not accept an unbound supplementary timetable', () {
-    expect(
-        () => NetworkTimetable.fromJson(
-            network, {...data(), 'loopReference': {}}),
-        throwsFormatException);
+    for (final key in [
+      'loopReference',
+      'stationReference',
+      'transferReference',
+      'departureReference'
+    ]) {
+      expect(
+          () => NetworkTimetable.fromJson(
+              network, {...data(), key: <String, dynamic>{}}),
+          throwsFormatException,
+          reason: key);
+    }
   });
 }

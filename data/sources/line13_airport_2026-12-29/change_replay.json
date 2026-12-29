@@ -1,0 +1,54 @@
+{
+  "checks": 7144,
+  "newlyReachable": 3572,
+  "previouslyUnreachable": 3572,
+  "productionPromotionAllowed": false,
+  "cautious": {
+    "newOnly": 2996,
+    "reviewedLegs": 2996,
+    "heldUsed": 0,
+    "maxDelta": 25,
+    "sameMinuteTransfers": 8,
+    "sameMinuteStations": {
+      "西直门": 8
+    }
+  },
+  "margin": {
+    "newOnly": 252,
+    "reviewedLegs": 252,
+    "heldUsed": 0,
+    "maxDelta": 9,
+    "sameMinuteTransfers": 0,
+    "sameMinuteStations": {}
+  },
+  "standard": {
+    "newOnly": 108,
+    "reviewedLegs": 108,
+    "heldUsed": 0,
+    "maxDelta": 8,
+    "sameMinuteTransfers": 8,
+    "sameMinuteStations": {
+      "西直门": 8
+    }
+  },
+  "slow_walk": {
+    "newOnly": 108,
+    "reviewedLegs": 108,
+    "heldUsed": 0,
+    "maxDelta": 8,
+    "sameMinuteTransfers": 8,
+    "sameMinuteStations": {
+      "西直门": 8
+    }
+  },
+  "estimates": {
+    "newOnly": 108,
+    "reviewedLegs": 108,
+    "heldUsed": 0,
+    "maxDelta": 8,
+    "sameMinuteTransfers": 8,
+    "sameMinuteStations": {
+      "西直门": 8
+    }
+  }
+}

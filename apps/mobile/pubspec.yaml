@@ -30,5 +30,6 @@ flutter:
     - assets/line9_weekend_reference.json
     - assets/line10_loop_reference.json
     - assets/network_transfer_reference.json
+    - assets/line13_airport_reference.json
     - assets/credits.txt
 

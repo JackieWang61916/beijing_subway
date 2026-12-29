@@ -98,6 +98,14 @@ class _RouteResultsState extends State<_RouteResults> {
     final ring = query?.steps.any((s) => s.lineId == 'L10' && !s.isWalk) == true
         ? service?.loopReviewedOn
         : null;
+    final departureLines =
+        query?.steps
+            .where((s) => !s.isWalk && (s.lineId == 'L13' || s.lineId == 'CAE'))
+            .map((s) => widget.assets.lineName(s.lineId))
+            .toSet()
+            .join('、') ??
+        '';
+    final extra = departureLines.isEmpty ? null : service?.departuresReviewedOn;
     final walking = query?.usesTransferEstimate == true
         ? service?.transfersReviewedOn
         : null;
@@ -105,6 +113,7 @@ class _RouteResultsState extends State<_RouteResults> {
       '数据可信度 · 候选时刻，逐车到发时间待核实\n'
       '线网核验 ${evidenceTime ?? '未知'}'
       '${ring == null ? "" : "\n10号线站图核验 $ring"}'
+      '${extra == null ? "" : "\n$departureLines站图核验 $extra"}'
       '${walking == null ? "" : "\n换乘估值核验 $walking"}'
       ' · 请以站台信息为准',
     );
@@ -553,6 +562,11 @@ class _RouteResultsState extends State<_RouteResults> {
   }
 
   Widget _unavailable() {
+    final reason = widget.assets.preview?.disputedBoundary(
+      widget.origin,
+      widget.settings.day,
+      widget.settings.serviceMinute,
+    );
     return Column(
       children: [
         Expanded(
@@ -638,9 +652,14 @@ class _RouteResultsState extends State<_RouteResults> {
                     ),
                   ),
                   const SizedBox(height: 10),
-                  const Text(
-                    '当前离线时刻表没有可接续的方案。可以提前出发，或查看少换乘路线。',
-                    style: TextStyle(color: transitMuted, height: 1.55),
+                  Text(
+                    reason ?? '当前离线时刻表没有可接续的方案。可以提前出发，或查看少换乘路线。',
+                    style: TextStyle(
+                      color: reason == null
+                          ? transitMuted
+                          : const Color(0xff82500f),
+                      height: 1.55,
+                    ),
                   ),
                   const SizedBox(height: 18),
                   MistAction(
@@ -945,8 +964,8 @@ class _TripCard extends StatelessWidget {
                       padding: const EdgeInsets.only(top: 8),
                       child: Text(
                         option.noSlackAt.isEmpty
-                            ? '${option.postedMinuteScope}按双休日站图分钟试算'
-                            : '${option.postedMinuteScope}按双休日站图试算 · ${option.noSlackAt.join('、')}换乘无余量，建议提前出发',
+                            ? '${option.postedMinuteScope}按${option.posterPeriod}分钟试算'
+                            : '${option.postedMinuteScope}按${option.posterPeriod}试算 · ${option.noSlackAt.join('、')}换乘无余量，建议提前出发',
                         style: minor,
                       ),
                     ),

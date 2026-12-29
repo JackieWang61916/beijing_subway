@@ -309,7 +309,7 @@ class _JourneyDetail extends StatelessWidget {
                             Padding(
                               padding: const EdgeInsets.only(bottom: 12),
                               child: MistNote(
-                                '${trip!.postedMinuteScope}按双休日站图发车分钟试算，终点到达时间为估算。'
+                                '${trip!.postedMinuteScope}按${trip.posterPeriod}发车分钟试算，终点到达时间为估算。'
                                 '${trip.noSlackAt.isEmpty ? "" : "\n${trip.noSlackAt.join('、')}换乘无余量，建议提前出发。"}',
                               ),
                             ),
@@ -566,8 +566,8 @@ class _RideRowState extends State<_RideRow> {
                     Expanded(
                       child: Text(
                         s.limitedTo == null
-                            ? s.direction
-                            : '${s.direction} · 预计到${s.limitedTo}',
+                            ? s.passengerDirection
+                            : '${s.passengerDirection} · 预计到${s.limitedTo}',
                         style: const TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,

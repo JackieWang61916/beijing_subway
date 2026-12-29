@@ -152,6 +152,11 @@ class SqliteCandidateNetworkAdapter {
         ),
         ('loop_reference', 'line10_loop_reference.json', 'loopReference'),
         (
+          'departure_reference',
+          'line13_airport_reference.json',
+          'departureReference'
+        ),
+        (
           'transfer_reference',
           'network_transfer_reference.json',
           'transferReference'

@@ -1,0 +1,62 @@
+{
+  "asOf": "2026-12-29",
+  "defaultEnabled": false,
+  "measured": false,
+  "sourceSha256": {
+    "network_timetable.json": "78943fddade9899706b7dbd41c260a5e59f4ca4f3748abc2258be85fc5edbbb2",
+    "beijing_route_candidate.json": "4837f86a4fd4c868b487bc0dc5f1f3f90344c2cc973dfe05581dbbd41f5938ff",
+    "line9_weekend_reference.json": "2285ec6c7af6f9476cb7ba51543a0851de797cf02e629d785b76872654663702",
+    "line10_loop_reference.json": "f13552808e45d69b262a68dfa97c51eb957c89b3a9de56bdbe510d5591b46fab",
+    "line13_airport_reference.json": "fd0ff7092388ef3b81ce94782f5a83444482ddc9411bf22b599807ed0081440d"
+  },
+  "transferReferenceSha256": "61f28428b035ed1b29f22e4f66e4340cdc1e6688b6bbfd2c47d7dd7bf5a1115b",
+  "comparisons": 772640,
+  "checks": 1545280,
+  "mismatches": 0,
+  "changedDatePairs": 14558,
+  "changedOD": 5786,
+  "rows": [
+    {
+      "day": 1,
+      "earlier": 0,
+      "later": 4183,
+      "same": 188977,
+      "maxDelay": 20,
+      "checks": 386320,
+      "forwardSearches": 17522,
+      "matrixSha256": "110df97916557af7d1e711015cbb628c57581e6f5686fce9688f37662b609f56"
+    },
+    {
+      "day": 5,
+      "earlier": 0,
+      "later": 4183,
+      "same": 188977,
+      "maxDelay": 20,
+      "checks": 386320,
+      "forwardSearches": 17522,
+      "matrixSha256": "f726a3469eabe2ee2a7b44b94f2a1231e68779f0c3f37bd3c970c0976b73c341"
+    },
+    {
+      "day": 6,
+      "earlier": 0,
+      "later": 3096,
+      "same": 190064,
+      "maxDelay": 20,
+      "checks": 386320,
+      "forwardSearches": 17581,
+      "matrixSha256": "14308db83f337ba0ac65e64613f1fcd14246dc84a35c6d8194011fcbe0f5baad"
+    },
+    {
+      "day": 7,
+      "earlier": 0,
+      "later": 3096,
+      "same": 190064,
+      "maxDelay": 20,
+      "checks": 386320,
+      "forwardSearches": 17585,
+      "matrixSha256": "b31d25fe1787d4ba22edc794b346f336515e21657ea1d7b5730ab11d18209f18"
+    }
+  ],
+  "csvSha256": "f41888e7059e0d0ca5199910210b2d3e72ecc85c49b0a84507f45d4d4bcdceea",
+  "productionPromotionAllowed": false
+}

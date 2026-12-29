@@ -1,5 +1,6 @@
 import 'candidate_metro_network.dart';
 import 'line10_loop_reference.dart';
+import 'departure_review.dart';
 import 'priority_queue.dart';
 
 import 'transfer_reference.dart';
@@ -18,9 +19,15 @@ class TimetableStep {
   final bool reboard, through;
   final String? posterSource;
 
-  /// Candidate terminus within this revolution, never a promise of train identity.
+  /// Candidate short-turn terminus on this ride, never a physical train identifier.
   final String? limitedTo;
   final List<String> passing;
+  // T3 to T2 is a shared segment, regardless of which underlying row supplied the estimate.
+  String get passengerDirection => lineId == 'CAE' &&
+          nodeIds.first == 'CAE:code:9827' &&
+          nodeIds.last == 'CAE:code:9825'
+      ? '航站楼间'
+      : direction;
   int get durationSeconds => endSeconds - startSeconds;
   bool get isWalk => walkBasis != null;
   int get rideStops => isWalk ? 0 : nodeIds.length - 1 - passing.length;
@@ -75,9 +82,19 @@ class TimetableOption {
   bool get usesInferredLoop => steps.any((s) => s.loopContinuationId != null);
   String get postedMinuteScope => steps
       .where((s) => s.posterSource != null)
-      .map((s) => s.lineId == 'L10' ? '10号线十里河' : '9号线')
+      .map((s) => switch (s.lineId) {
+            'L10' => '10号线十里河',
+            'L13' => '13号线西直门',
+            'CAE' => '首都机场线进城',
+            _ => '9号线',
+          })
       .toSet()
       .join('、');
+
+  String get posterPeriod => steps.any((s) =>
+          s.posterSource != null && (s.lineId == 'L13' || s.lineId == 'CAE'))
+      ? '核验站图'
+      : '双休日站图';
 
   /// Interchanges immediately before/after a poster-based leg for which
   /// the walk consumes the whole connection. Boarding is not guaranteed.
@@ -221,6 +238,13 @@ typedef StationBoundary = ({
   String sourceKey,
 });
 
+typedef BoundaryDifference = ({
+  String label,
+  int summary,
+  int posted,
+  String warning
+});
+
 class NetworkTimetable {
   /// Beijing's day picker selects the operating schedule. In this snapshot
   /// all post-midnight service ends before 03:00; no new trains start then.
@@ -235,8 +259,10 @@ class NetworkTimetable {
   final bool hasWeekendReference;
   final bool hasLoopReference;
   final bool hasTransferReference;
+  final bool hasDepartureReference;
+  late final String? departuresReviewedOn;
   late final String? loopReviewedOn, transfersReviewedOn;
-  final _reviewedClocks = <int, ({String node, String key})>{};
+  final _reviewedClocks = <int, Map<String, String>>{};
   final _boarding = List.generate(7, (_) => <String, List<_Board>>{});
   final _walking = <String, List<_Walk>>{};
   final _approachSensitive = <String>{};
@@ -245,6 +271,22 @@ class NetworkTimetable {
   final _disputedRuns = <String, Set<int>>{};
   final _entryAdvice = <String, int>{};
   final _stationWarnings = <(String, int), List<String>>{};
+  final _boundaryDifferences = <(String, int), List<BoundaryDifference>>{};
+
+  List<BoundaryDifference> boundaryDifferences(String node, int weekday) =>
+      _boundaryDifferences[(node, weekday)] ?? const <BoundaryDifference>[];
+
+  /// Only explain an unavailable plan within the actual disputed window.
+  String? disputedBoundary(
+      CandidateStationGroup origin, int day, int serviceMinute) {
+    for (final id in origin.stationIds) {
+      for (final row in boundaryDifferences(id, day)) {
+        if (row.summary <= serviceMinute && serviceMinute <= row.posted)
+          return row.warning;
+      }
+    }
+    return null;
+  }
 
   /// Lead time at the entrance. The actual query already starts on the platform.
   int? entryLeadMinutes(String line) => _entryAdvice[line];
@@ -261,6 +303,7 @@ class NetworkTimetable {
         hasWeekendReference = data.containsKey('stationReference'),
         hasLoopReference = data.containsKey('loopReference'),
         hasTransferReference = data.containsKey('transferReference'),
+        hasDepartureReference = data.containsKey('departureReference'),
         baseAsOf = data['baseAsOf'] as String? {
     if (data['schema'] != 'metromind.network_timetable.v11' ||
         data['routingEligible'] != false ||
@@ -272,8 +315,19 @@ class NetworkTimetable {
     final nodes = network.stationById;
     final base = Map<String, dynamic>.of(data);
     final transfer = base.remove('transferReference');
+    final ref = base.remove('departureReference');
     final loopRef = base['loopReference'];
     data = stationClockView(base, network);
+    final review = hasDepartureReference
+        ? DepartureReview(network, base, data, ref)
+        : null;
+    departuresReviewedOn = review?.checkedOn;
+    if (review != null) {
+      data = review.data;
+      _reviewedClocks.addAll(review.sources);
+      _stationWarnings.addAll(review.messages);
+      _boundaryDifferences.addAll(review.boundaries);
+    }
     loopReviewedOn = hasLoopReference ? loopRef['asOf'] as String : null;
     final profile =
         hasTransferReference ? TransferReference(base, transfer) : null;
@@ -281,8 +335,9 @@ class NetworkTimetable {
         hasTransferReference ? transfer['asOf'] as String : null;
     if (hasLoopReference) {
       final change = loopRef['change'];
-      _reviewedClocks[change['firstEventId'] as int] =
-          (node: change['node'] as String, key: change['sourceKey'] as String);
+      _reviewedClocks[change['firstEventId'] as int] = {
+        change['node'] as String: change['sourceKey'] as String
+      };
       final m = change['newMinute'] as int;
       final clock =
           '${(m ~/ 60).toString().padLeft(2, '0')}:${(m % 60).toString().padLeft(2, '0')}';
@@ -375,6 +430,11 @@ class NetworkTimetable {
         throw const FormatException('交路与线网不符');
       }
       loops.add(network, line!, item, pattern);
+      if (line == 'L13' &&
+          (item['routeNames'] as List).singleOrNull ==
+              '${nodes[pattern.nodes.last]!.name}回库车') {
+        pattern.terminalEvents.addAll(pattern.rows.map((r) => r.first));
+      }
       if (disputed.isNotEmpty) {
         for (final run in pattern.rows) {
           final conflict = disputed.remove(run.first);
@@ -413,7 +473,7 @@ class NetworkTimetable {
                 !(_disputedRuns[id] ??= {}).add(run.first)) {
               throw const FormatException('站图差异与上车位置不符');
             }
-            _warnings[(id, run.first)] =
+            _warnings[(id, run.first)] = review?.held[(id, run.first)] ??
                 '${nodes[id]!.name}的这班发车时间与公开站图有出入，请核对站台显示。';
           }
         }
@@ -584,12 +644,19 @@ class NetworkTimetable {
         next++;
       }
       if (next >= p.nodes.length) continue;
-      final key = (p.direction, p.nodes[next]);
+      // Both public bounds list T3, but only one passenger poster exists for
+      // the T3 → T2 departure. Keep both service records in the search.
+      final direction = hasDepartureReference &&
+              nodeId == 'CAE:code:9827' &&
+              p.nodes[next] == 'CAE:code:9825'
+          ? '进城'
+          : p.direction;
+      final key = (direction, p.nodes[next]);
       final prev = groups[key];
       final first = p.rows.first[board.at + 2],
           last = p.rows.last[board.at + 2];
       groups[key] = (
-        direction: p.direction,
+        direction: direction,
         nextStop: network.stationById[p.nodes[next]]!.name,
         firstMinute:
             prev != null && prev.firstMinute < first ? prev.firstMinute : first,
@@ -735,9 +802,9 @@ class NetworkTimetable {
           p != null && ride!.end >= p.boardLimit ? ride.run[1] : null,
           reboard,
           x.through,
-          review != null && ids.contains(review.node)
-              ? review.key
-              : p?.posterKeys?[at!],
+          review == null
+              ? (p?.posterKeys?[at!])
+              : ids.map((id) => review[id]).whereType<String>().firstOrNull,
           p != null &&
                   p.terminalEvents.contains(ride!.run.first) &&
                   p.nodes.indexOf(ids.first, at! + 1) == -1

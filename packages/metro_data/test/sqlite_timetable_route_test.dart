@@ -29,6 +29,9 @@ void main() {
           manifest['inputs'].containsKey('line10_loop_reference.json') as bool;
       final loop = frozen.remove('loopReference');
       final estimates = frozen.remove('transferReference');
+      final departures = frozen.remove('departureReference');
+      expect(departures != null,
+          manifest['inputs'].containsKey('line13_airport_reference.json'));
       expect(estimates != null,
           manifest['inputs'].containsKey('network_transfer_reference.json'));
       expect(loop != null, hasLoop);
@@ -37,7 +40,8 @@ void main() {
         ('network_timetable', frozen),
         if (hasCharts) ('line9_weekend_reference', charts!),
         if (hasLoop) ('line10_loop_reference', loop!),
-        if (estimates != null) ('network_transfer_reference', estimates)
+        if (estimates != null) ('network_transfer_reference', estimates),
+        if (departures != null) ('line13_airport_reference', departures)
       ]) {
         final asset = File('../../apps/mobile/assets/$name.json');
         expect(
@@ -53,6 +57,27 @@ void main() {
       final planner = NetworkTimetable.fromJson(network, payload);
       CandidateStationGroup group(String name) =>
           network.stationGroups.singleWhere((g) => g.name == name);
+      if (departures != null) {
+        for (final day in [1, 5, 6, 7]) {
+          final inbound = planner
+              .compare(group('2号航站楼'), group('三元桥'), day, 464,
+                  avoidDisputedBoardings: true)
+              .first;
+          expect(inbound.steps.single.startSeconds, 465 * 60);
+          expect(inbound.endSeconds, 483 * 60);
+          expect(inbound.steps.single.posterSource,
+              day == 5 ? 'images/2019.jpg' : 'images/2073.jpg');
+        }
+        expect(
+            planner
+                .compare(group('西直门'), group('大钟寺'), 1, 341)
+                .first
+                .steps
+                .single
+                .startSeconds,
+            342 * 60);
+        expect(planner.compare(group('西直门'), group('大钟寺'), 1, 1435), isEmpty);
+      }
       if (estimates != null) {
         final query = planner
             .compare(group('天安门西'), group('阜成门'), 1, 700,
@@ -244,7 +269,7 @@ void main() {
       expect(result.first.steps.last.to, '乙');
       final manifestFile = File('${directory.path}/manifest.json');
       final stale = jsonDecode(await manifestFile.readAsString());
-      stale['inputs'] = {'line10_loop_reference.json': 'a' * 64};
+      stale['inputs'] = {'line13_airport_reference.json': 'a' * 64};
       await manifestFile.writeAsString(jsonEncode(stale));
       await expectLater(
           SqliteCandidateNetworkAdapter.loadTimetableDirectory(directory),

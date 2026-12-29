@@ -67,7 +67,7 @@ def _source_candidate(path,digest,record=None):
             "uncertainRows":record.get("uncertain_rows")})
     return result
 
-def build_queue(timetable,departures=(),first_last=(),transfer_reviews=None,*,station_reference=None,loop_reference=None):
+def build_queue(timetable,departures=(),first_last=(),transfer_reviews=None,*,station_reference=None,loop_reference=None,departure_reference=None):
     queue=[]
     for detail in timetable.get("withheldDetails",[]):
         line=detail.get("lineId");reason=detail["reason"]
@@ -134,8 +134,12 @@ def build_queue(timetable,departures=(),first_last=(),transfer_reviews=None,*,st
     if loop_reference is not None:
         from .line10_queue import apply_reviews
         apply_reviews(queue,timetable,loop_reference)
-        from .station_trials import apply_findings
-        apply_findings(queue)
+        if departure_reference is None:
+            from .station_trials import apply_findings
+            apply_findings(queue)
+    if departure_reference is not None:
+        from .departure_review import apply_to_queue
+        apply_to_queue(queue,timetable,departure_reference)
     return queue
 
 
@@ -316,6 +320,8 @@ def markdown(queue):
     if any(r["issueType"]=="loop_seam_inference" for r in queue):
         lines[2:2]=["10 号线 7 张差异图已复核。十里河双休日内环按 06:11 试算，两张跨行图沿用原值，另五个额外印次暂扣。"
             "三处终点色标保留上车提示。按四个方向与日期组合汇总 911 条推定接续，逐条结果见[专项台账](line10_2026-12-29/README.md)。",""]
+    if any(r["reviewStatus"]=="adopted_station_minutes" for r in queue):
+        lines[2:2]=["13 号线和首都机场线 411 处差异已核对。西直门东行采用 269 个非边界发车分钟，6 个边界仍预警。机场线进城采用 136 个发车分钟，出城终点不变。龙泽西行 05:58 始发色标另列两项。[按站位查看复核依据](line13_airport_2026-12-29/README.md)",""]
     if any(r["reviewStatus"]=="station_trial_only" for r in queue):
         lines[2:2]=["13 号线及首都机场线另核对 78 张站图。6 张图的 411 处差异已完成独立对照试算，App 保留原上车提示。[试算与限制](station_trials_2026-12-29/README.md)",""]
     for item in queue:
@@ -339,10 +345,12 @@ def main(argv=None):
     args=parser.parse_args(argv)
     ref=args.timetable.with_name("line9_weekend_reference.json")
     loop=args.timetable.with_name("line10_loop_reference.json")
+    departures=args.timetable.with_name("line13_airport_reference.json")
     queue=build_queue(json.loads(args.timetable.read_text(encoding="utf8")),
         _load_jsonl(args.departures),_load_jsonl(args.first_last),
         station_reference=json.loads(ref.read_bytes()) if ref.is_file() else None,
-        loop_reference=json.loads(loop.read_bytes()) if loop.is_file() else None)
+        loop_reference=json.loads(loop.read_bytes()) if loop.is_file() else None,
+        departure_reference=json.loads(departures.read_bytes()) if departures.is_file() else None)
     args.jsonl.write_text("".join(json.dumps(x,ensure_ascii=False)+chr(10) for x in queue),encoding="utf8",newline=chr(10))
     args.markdown.write_text(markdown(queue),encoding="utf8",newline=chr(10));print(len(queue));return 0
 if __name__=="__main__":raise SystemExit(main())

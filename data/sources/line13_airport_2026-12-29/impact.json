@@ -1,0 +1,178 @@
+{
+  "asOf": "2026-12-29",
+  "referenceSha256": "fd0ff7092388ef3b81ce94782f5a83444482ddc9411bf22b599807ed0081440d",
+  "serviceMonth": null,
+  "physicalTripIdentity": "not_proven",
+  "productionPromotionAllowed": false,
+  "routingEligible": false,
+  "correctedBoardings": 405,
+  "activeWarnings": 33,
+  "heldBoundaries": 6,
+  "frozenV11Changed": false,
+  "verifiedStationEvents": 411,
+  "eventQueries": 3256,
+  "perEventCheckCounts": {
+    "before": 814,
+    "at": 814,
+    "after": 814,
+    "strict": 814
+  },
+  "operatorRequests": 196,
+  "operatorReachFlags": 0,
+  "samePlanPairs": 98,
+  "crossChecks": 784,
+  "freshDateGroups": [
+    1,
+    5,
+    6,
+    7
+  ],
+  "verifiedDirectionPanels": 78,
+  "directEdges": 39,
+  "sameOperatorEdges": 35,
+  "otherEdges": [
+    [
+      "三元桥",
+      "东直门"
+    ],
+    [
+      "东直门",
+      "三元桥"
+    ],
+    [
+      "东直门",
+      "北新桥"
+    ],
+    [
+      "北新桥",
+      "东直门"
+    ]
+  ],
+  "firstDayProbes": 156,
+  "lastDayProbes": 156,
+  "afterLastDayProbes": 156,
+  "otherRoutesAfterLast": 14,
+  "baseCutoffsCompared": 772640,
+  "cutoffChanges": {
+    "standard": {
+      "1": {
+        "same": 193126,
+        "earlier": 0,
+        "later": 34
+      },
+      "5": {
+        "same": 193126,
+        "earlier": 0,
+        "later": 34
+      },
+      "6": {
+        "same": 193140,
+        "earlier": 0,
+        "later": 20
+      },
+      "7": {
+        "same": 193140,
+        "earlier": 0,
+        "later": 20
+      }
+    },
+    "cautious": {
+      "1": {
+        "same": 192445,
+        "earlier": 0,
+        "later": 715
+      },
+      "5": {
+        "same": 192445,
+        "earlier": 0,
+        "later": 715
+      },
+      "6": {
+        "same": 192377,
+        "earlier": 0,
+        "later": 783
+      },
+      "7": {
+        "same": 192377,
+        "earlier": 0,
+        "later": 783
+      }
+    },
+    "margin": {
+      "1": {
+        "same": 193059,
+        "earlier": 0,
+        "later": 101
+      },
+      "5": {
+        "same": 193059,
+        "earlier": 0,
+        "later": 101
+      },
+      "6": {
+        "same": 193135,
+        "earlier": 0,
+        "later": 25
+      },
+      "7": {
+        "same": 193135,
+        "earlier": 0,
+        "later": 25
+      }
+    },
+    "slow_walk": {
+      "1": {
+        "same": 193126,
+        "earlier": 0,
+        "later": 34
+      },
+      "5": {
+        "same": 193126,
+        "earlier": 0,
+        "later": 34
+      },
+      "6": {
+        "same": 193140,
+        "earlier": 0,
+        "later": 20
+      },
+      "7": {
+        "same": 193140,
+        "earlier": 0,
+        "later": 20
+      }
+    },
+    "estimates": {
+      "1": {
+        "earlier": 0,
+        "later": 34,
+        "same": 193126
+      },
+      "5": {
+        "earlier": 0,
+        "later": 34,
+        "same": 193126
+      },
+      "6": {
+        "earlier": 0,
+        "later": 20,
+        "same": 193140
+      },
+      "7": {
+        "earlier": 0,
+        "later": 20,
+        "same": 193140
+      }
+    }
+  },
+  "changedDatePairs": 108,
+  "changedOD": 34,
+  "defaultEarlier": 0,
+  "maxDefaultDifference": 8,
+  "cutoffChecks": 7726400,
+  "allModeDeltas": 3572,
+  "beforeDigest": "d4cd4ed40a6eda6c72bdacc996c445acb0270dc4e2e4dc4bad33181a814bb62c",
+  "afterDigest": "6b02d036ea7929661ff099f5de1921b6c67c467f97452531cb196162d5ce2e9d",
+  "earliestArrivalChecks": 800,
+  "directedChecks": 5408480
+}

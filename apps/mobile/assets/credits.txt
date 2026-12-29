@@ -25,6 +25,16 @@ https://github.com/Mick235711/Beijing-Subway-Tools/pull/31
 https://github.com/Mick235711/Beijing-Subway-Tools/blob/4a2dcec6f3a7f74e781a26691f22a65d3e1ede1f/data/beijing/line9.json5
 逐站原图来源和核验记录
 https://github.com/JackieWang61916/beijing_subway/tree/main/data/sources/line9_weekends_2026-12-27
+13 号线和首都机场线发车分钟 · 2026 年 12 月 29 日
+核对 78 张现行站图和对应历史文件。西直门东行试算采用 269 处站图发车分钟。首班、东直门末班和霍营末班仍按较早值试算并提示差异。首都机场线只调整进城方向的 136 个站图时刻，周五单列。出城到达和入城发车分开核对。
+北京地铁方向站图与首末班
+https://www.bjsubway.com/station/index.html?type=sk
+https://www.bjsubway.com/station/smcsj/
+北京地铁时刻和开源资料核对记录
+https://github.com/JackieWang61916/beijing_subway/tree/main/data/sources/line13_airport_2026-12-29
+https://github.com/Mick235711/Beijing-Subway-Tools/commit/36755eab7258f2c8144e218214e166d4280a2b5b
+https://github.com/Mick235711/Beijing-Subway-Tools/commit/1b7e4ddfa3f7379ce9dd9cd06d86ccb41819191d
+https://github.com/Mick235711/Beijing-Subway-Tools/commit/ee0ec08b3f0dee1e114b5bdf022d8ace46140f0c
 10 号线与全网换乘专项 · 2026 年 12 月 29 日
 按北京地铁官网 45 站、180 张站图核对。十里河内环双休日发车分钟采用修订版，环线接续按班序推定。逐站来源和指纹
 https://github.com/JackieWang61916/beijing_subway/tree/main/data/sources/line10_2026-12-29

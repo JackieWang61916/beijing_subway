@@ -13,6 +13,7 @@ from .p0_matrix_report import build_lookup
 from .p0_refresh import digest, encode, rows
 from .p0_report import _format, _run_engine
 from .transfer_profile import ASSET, REPORTS, PIN, expand_walks, validate_reference
+from .departure_review import ASSET as DEPARTURES, REPORTS as CURRENT_REPORTS, WORK as CURRENT_WORK
 
 
 def cutoff_delta(names, before, after):
@@ -39,6 +40,8 @@ def _inputs(assets):
 
 
 def certify(assets, work, standard):
+    reports = CURRENT_REPORTS if (assets / DEPARTURES).is_file() else REPORTS
+    reports.mkdir(parents=True, exist_ok=True)
     table, pins, profile = _inputs(assets)
     work.mkdir(exist_ok=True, parents=True)
     groups = _run_engine(assets, work, [], [], "groups")["groups"]
@@ -96,7 +99,7 @@ def certify(assets, work, standard):
         csvSha256=digest(work / "transfer_cutoff_changes.csv"),
         productionPromotionAllowed=False,
     )
-    (REPORTS / "estimated_cutoffs.json").write_text(
+    (reports / "estimated_cutoffs.json").write_text(
         json.dumps(totals, ensure_ascii=False, indent=2) + "\n", encoding="utf8", newline="\n"
     )
     return totals
@@ -179,6 +182,29 @@ def compare(assets, work):
 
     table, pins, profile = _inputs(assets)
     plan = _scenarios(json.loads((assets / "beijing_route_candidate.json").read_bytes()), table, profile)
+    reports = REPORTS
+    if DEPARTURES in pins:
+        reports = CURRENT_REPORTS
+        for a, b, minute in [
+            ("西直门", "大钟寺", 334),
+            ("西直门", "大钟寺", 341),
+            ("西直门", "霍营", 1414),
+            ("西直门", "上地", 1434),
+            ("西直门", "东直门", 1362),
+            ("西直门", "回龙观", 519),
+            ("新街口", "朱辛庄", 1406),
+            ("北新桥", "2号航站楼", 416),
+            ("3号航站楼", "2号航站楼", 454),
+            ("3号航站楼", "北新桥", 454),
+            ("2号航站楼", "三元桥", 464),
+            ("2号航站楼", "东直门", 1025),
+            ("三元桥", "东直门", 482),
+            ("三元桥", "北新桥", 1043),
+        ]:
+            for day in DATES:
+                for strict in (False, True):
+                    plan.append({"from": a, "to": b, "day": day, "minute": minute, "avoidDisputed": strict})
+    reports.mkdir(parents=True, exist_ok=True)
     probes = [{**q, "frontier": True, "estimates": e} for q in plan for e in (False, True)]
     print(f"Pareto verification for {len(probes)} queries", flush=True)
     work.mkdir(parents=True, exist_ok=True)
@@ -259,8 +285,8 @@ def compare(assets, work):
         sourceSha256=pins,
         transferReferenceSha256=PIN,
     )
-    (REPORTS / "profile_checks.jsonl").write_bytes(b"".join(map(encode, records)))
-    (REPORTS / "route_quality.json").write_text(
+    (reports / "profile_checks.jsonl").write_bytes(b"".join(map(encode, records)))
+    (reports / "route_quality.json").write_text(
         json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf8", newline="\n"
     )
     return summary
@@ -269,10 +295,13 @@ def compare(assets, work):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--assets", type=Path, default=Path("apps/mobile/assets"))
-    parser.add_argument("--before", type=Path, default=RAW / "all-pairs")
-    parser.add_argument("--work", type=Path, default=RAW / "optional-checks")
+    parser.add_argument("--before", type=Path)
+    parser.add_argument("--work", type=Path)
     parser.add_argument("--mode", choices=["profiles", "cutoffs", "all"], default="all")
     opts = parser.parse_args()
+    root = CURRENT_WORK if (opts.assets / DEPARTURES).is_file() else RAW
+    opts.work = opts.work or root / "optional-checks"
+    opts.before = opts.before or root / "all-pairs"
     if opts.mode != "profiles":
         print(certify(opts.assets, opts.work, opts.before))
     if opts.mode != "cutoffs":

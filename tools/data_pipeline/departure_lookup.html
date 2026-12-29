@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MetroMind · 发车分钟核验</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#162d47;--muted:#526781;--line:#d9e3ef;--blue:#294d83;--tint:#ebf2ff;--teal:#007460}
+body{margin:0;color:var(--ink);font:15px/1.55 system-ui,"Microsoft YaHei",sans-serif;background:#f1f5fb}
+main{max-width:930px;padding:24px 20px 55px;margin:auto}
+header,.row,.tags{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap}
+header{margin-bottom:20px}header b{font-size:20px}small,footer,.muted{color:var(--muted);font-size:13px}
+h1,h2,p{margin:0}h1{font-size:25px;letter-spacing:.02em}h2{font-size:18px}
+section{border-radius:22px;border:1px solid var(--line);padding:22px;background:white;margin-bottom:16px}
+#brand{display:flex;align-items:center;gap:10px}#brand i{background:var(--blue);color:white;width:31px;height:31px;border-radius:10px;display:grid;place-items:center;font-style:normal;font-weight:800}
+.tags{justify-content:flex-start;margin-top:14px;gap:7px}
+button,input,select{padding:10px 11px;border:1px solid var(--line);color:inherit;background:#f4f7fc;border-radius:11px;font:inherit;min-height:43px;cursor:pointer}
+button{font-size:13px;font-weight:650}button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+button:hover{filter:brightness(.975)}:focus-visible{outline:3px solid #5a96da;outline-offset:1px}
+select,input{font-size:16px;display:block;width:100%;min-width:0;margin-top:5px;font-weight:650;color:var(--ink)}
+label{min-width:0;color:var(--muted);font-size:13px}
+.form{display:grid;grid-template-columns:1.22fr 1.2fr .85fr 1.3fr .9fr;gap:10px;margin:20px 0}
+.summary{background:#173557;border-radius:17px;padding:20px;color:white;display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:12px}
+.summary b{display:block;font-size:30px;font-weight:750;line-height:1.25;letter-spacing:-.03em;margin:4px 0}
+.summary span{font-size:13px;color:#c8d8f1}.summary small{color:#dae7ff}.summary .main b{color:#96f1d4}
+#note{background:#f2f6fb;color:#304d70;font-size:14px;border-radius:12px;padding:12px;margin-top:10px}
+#note.warn{background:#fff3dd;color:#854500}
+#range{margin-top:11px;color:var(--muted);font-size:13px}
+.mode{display:flex;gap:6px}.mode button{padding:8px 11px}
+.scroll{overflow:auto;max-height:410px;margin-top:12px;position:relative}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{white-space:nowrap;text-align:left;padding:9px 7px;border-bottom:1px solid #e6ebf1}th{color:#4e6179;position:sticky;top:0;background:#f0f4f9;z-index:1}
+.chosen{background:#ecf3ff}.ok{font-weight:650;color:var(--teal)}.hold{color:#9a4d04;font-weight:650}
+details{margin-top:14px;color:var(--muted);font-size:13px}summary{cursor:pointer}
+code{display:block;overflow-wrap:anywhere;color:#456384}a{color:#184e91}
+footer{padding:3px 4px}
+@media(max-width:650px){
+ main{padding:16px 10px 42px}section{padding:15px 12px;border-radius:17px}header{margin:0 3px 14px}
+ header b{font-size:18px}header small{font-size:12px}h1{font-size:21px}h2{font-size:17px}
+ .form{grid-template-columns:1fr 1.12fr;gap:9px;margin:14px 0}
+ .form label:last-child{grid-column:1/-1}input[type=time]{width:100%;min-width:0}
+ .summary{grid-template-columns:1fr 1fr;gap:9px;padding:14px}
+ .summary .main{grid-column:1/-1;border-bottom:1px solid #48658b;padding-bottom:9px}
+ .summary .main b{font-size:35px}.summary b{font-size:22px}.summary small{font-size:12px}
+ .tags{gap:5px}.tags button{font-size:12px;padding:6px 8px;min-height:38px}
+ th,td{padding:8px 4px;font-size:13px}.scroll{max-height:352px}
+ th:nth-child(6),td:nth-child(6),th:nth-child(7),td:nth-child(7){display:none}
+ .mode button{padding:6px 9px;min-height:36px}
+}
+@media(max-width:360px){th,td{font-size:12px;padding:7px 3px}button{font-size:12px}select{padding:8px 6px;font-size:14px}}
+</style>
+</head>
+<body>
+<main>
+<header><div id="brand"><i>M</i><b>MetroMind</b></div><small>离线资料 · <span id="stamp"></span></small></header>
+<section>
+<h1>站图发车分钟核验</h1>
+<p class="muted">13 号线与首都机场线 · 78 张站图 · 405 处采用站图，6 处保留预警</p>
+<div class="tags" id="examples"></div>
+<div class="form">
+<label>线路<select id="line"><option value="L13">13 号线</option><option value="CAE">首都机场线</option></select></label>
+<label>车站<select id="station"></select></label>
+<label>方向<select id="direction"></select></label>
+<label>日期组<select id="date"></select></label>
+<label>到达站台<input type="time" id="when" value="05:41" required></label>
+</div>
+<div class="summary" aria-live="polite">
+<div class="main"><span>App 试算 · 下一班</span><b id="current"></b><small id="current-caption"></small></div>
+<div><span>官网站图 · 下一班</span><b id="poster"></b><small id="poster-caption"></small></div>
+<div><span>原底表 · 下一班</span><b id="previous"></b><small id="previous-caption"></small></div>
+</div>
+<div id="note"></div>
+<p id="range"></p>
+</section>
+<section>
+<div class="row"><div><h2 id="title"></h2><small id="stats"></small></div>
+<div class="mode" id="filter"><button>全部</button><button>有差异</button><button>保留预警</button></div></div>
+<div class="scroll" tabindex="0" aria-label="发车分钟明细"><table>
+<thead><tr><th>序号</th><th>原底表</th><th>站图</th><th>App</th><th>结论</th><th>候选交路</th><th>首事件 ID</th></tr></thead>
+<tbody id="list"></tbody></table></div>
+<details><summary>查看本张站图来源与摘要</summary><p><a id="link" target="_blank" rel="noopener noreferrer">访问运营方图片（需要网络）</a> · <span id="file"></span></p><code id="sha"></code></details>
+</section>
+<footer>三栏分别按所选时间查找下一班，可能对应不同的班次序号。时刻以到达站台为准，凌晨 3 点前按次日计算。站图列示发车分钟，实际到发、节假日及临时运行安排请以运营方为准。查询在本机完成。</footer>
+</main>
+<script type="application/json" id="data">__DATA__</script>
+<script>
+const $=id=>document.getElementById(id)
+const data=JSON.parse($('data').textContent)
+$('stamp').textContent=data.asOf
+const panels=data.panels
+const fmt=m=>(m>=1440?'次日 ':'')+String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0')
+let mode=0
+const byLine=()=>panels.filter(p=>p.line===$('line').value)
+const byName=()=>byLine().filter(p=>p.name===$('station').value)
+const byDir=()=>byName().filter(p=>p.direction===$('direction').value)
+function options(id,values,selected){
+ const prev=selected||$(id).value
+ $(id).replaceChildren()
+ for(const v of new Set(values))$(id).add(new Option(v==='平常日'?'周一至四、周末':v,v))
+ if(values.includes(prev))$(id).value=prev
+}
+function refresh(preset){
+ options('station',byLine().map(q=>q.name).sort((a,b)=>a.localeCompare(b,'zh-CN')),preset?.name)
+ options('direction',byName().map(q=>q.direction),preset?.direction)
+ options('date',byDir().map(q=>q.group),preset?.group)
+ if(preset?.at)$('when').value=preset.at
+ mode=0
+ draw()
+}
+function draw(){
+ const p=byDir().find(q=>q.group===$('date').value)
+ const [h,m]=$('when').value.split(':').map(Number)
+ const at=(h<3?1440:0)+h*60+m
+ const next=p.clock.find(r=>r[2]>=at)
+ for(const [i,key]of [[2,'current'],[1,'poster'],[0,'previous']]){
+  const row=p.clock.find(x=>x[i]>=at)
+  $(key).textContent=row?fmt(row[i]):'—'
+  $(key+'-caption').textContent=row?row[4]+' · 等 '+(row[i]-at)+' 分钟':Number.isFinite(at)?'已过末班':'请选择时间'
+ }
+ const holds=p.clock.filter(r=>r[1]!==r[2]),changes=p.clock.filter(r=>r[0]!==r[1])
+ const note=$('note')
+ note.className=holds.length?'warn':''
+ note.textContent=holds.length?'西直门东行首末班仍有争议。汇总 / 站图分别为首班 05:34 / 05:35、东直门末班 22:41 / 22:42、霍营末班 23:54 / 23:55。App 保留较早分钟并提示。':
+ p.line==='CAE'?'周五单独编排。进城方向采用核验发车分钟，出城到航站楼的时刻未作调整。':
+ (p.name==='龙泽'&&p.direction==='西行'?'05:58 的霍营始发色标缺失，仍按相邻站序试算。':'本方向发车分钟与底表一致。')
+ $('title').textContent=p.name+' · '+p.direction+'发车'
+ $('stats').textContent='共 '+p.clock.length+' 班，采用站图 '+(changes.length-holds.length)+' 处，预警 '+holds.length+' 处'
+ $('range').textContent='汇总首班 '+fmt(p.first)+' · 全程末班 '+fmt(p.full)+(p.last!==p.full?' · 区间末班 '+fmt(p.last):'')
+ $('file').textContent=p.key
+ $('link').href=p.url
+ $('sha').textContent='SHA-256 '+p.sha256
+ $('list').replaceChildren()
+ let target
+ for(const [i,r]of p.clock.entries()){
+  const [old,posted,current,eid,route]=r
+  const held=posted!==current, equal=old===posted
+  if((mode===1&&equal)||(mode===2&&!held))continue
+  const tr=$('list').insertRow()
+  if(r===next){target=tr;tr.className='chosen'}
+  const times=[fmt(old),fmt(posted),fmt(current)]
+  for(const [k,text]of [i+1,...times,held?'预警':equal?'一致':'采用站图',route,eid].entries()){
+   const cell=tr.insertCell()
+   cell.textContent=text
+   if(k===3||k===4)cell.className=held?'hold':equal?'':'ok'
+  }
+ }
+ if(!$('list').rows.length){
+   const td=$('list').insertRow().insertCell()
+   td.colSpan=7;td.textContent='当前方向和日期组没有此类记录。'
+ }
+ const sc=$('list').closest('.scroll')
+ sc.scrollTop=0
+ if(target)sc.scrollTop=Math.max(0,target.getBoundingClientRect().top-sc.getBoundingClientRect().top-72)
+ for(const [i,b]of Array.from($('filter').children).entries())b.setAttribute('aria-pressed',String(mode===i))
+}
+for(const [label,k,at]of [['西直门 · 早班','514','05:41'],['霍营末班','80','23:55'],['机场线 · 周五','2019','17:05'],['三元桥 · 周末','2074','08:02']]){
+ const b=document.createElement('button')
+ b.textContent=label
+ b.onclick=()=>{const p=panels.find(x=>x.key==='images/'+k+'.jpg');$('line').value=p.line;refresh({...p,at})}
+ $('examples').append(b)
+}
+for(const k of ['station','direction','line','date'])$(k).onchange=()=>refresh()
+for(const [i,b]of Array.from($('filter').children).entries())b.onclick=()=>{mode=i;draw()}
+$('when').oninput=draw
+refresh({name:'西直门',direction:'东行',group:'工作日'})
+</script>
+</body>
+</html>

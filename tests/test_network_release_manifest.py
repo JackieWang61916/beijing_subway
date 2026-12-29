@@ -43,3 +43,28 @@ def test_package_digest_agrees_with_checked_schedules_if_available():
     assert files[prefix+"sqlite/beijing.sqlite"]
     assert files[prefix+"MetroMind-0.3.3-p0-network-arm64.apk"]
     assert files["data/releases/MetroMind-Beijing-P0-Network-20261229.zip"]
+
+def test_line13_airport_manifest_pins_every_public_source_and_the_local_sqlite():
+    public=rows(ROOT/'source_manifest_2026-12-29.jsonl')
+    names={r["path"]for r in public}
+    assert all(p.as_posix()in names for p in (ROOT/"line13_airport_2026-12-29").iterdir()if p.is_file())
+    file=ROOT/"departure_package_manifest_2026-12-29.jsonl"
+    assert file.as_posix()in names
+    assert "contracts/golden_tests/line13_airport.json"in names
+    assert "contracts/schemas/line13_airport_reference.schema.json"in names
+    catalog=rows(file)
+    bound={r["path"]:r["sha256"]for r in catalog}
+    assert len(bound)==len(catalog)
+    base="data/releases/beijing-p0-2026-12-29-13-airport/"
+    summary=json.loads((ROOT/"line13_airport_2026-12-29/summary.json").read_bytes())
+    assert bound[base+"assets/line13_airport_reference.json"]==summary["referenceSha256"]
+    assert bound[base+"assets/network_timetable.json"]==summary["baseTimetableSha256"]
+    for required in ("last_train.html","departures.html","event_decisions.csv","changed_cutoffs.csv",
+                "sqlite/beijing.sqlite","sqlite/manifest.json","MetroMind-0.3.3-p0-13-airport-arm64.apk"):
+        assert base+required in bound
+    assert "data/releases/MetroMind-Beijing-P0-13-Airport-20261229.zip" in bound
+    for item in catalog:
+        p=Path(item["path"])
+        assert not item["productionPromotionAllowed"] and item["status"]=="local_only_not_distributed"
+        if p.is_file():
+            assert digest(p)==item["sha256"] and p.stat().st_size==item["bytes"]

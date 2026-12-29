@@ -1,0 +1,23 @@
+{
+  "asOf": "2026-12-29",
+  "serviceMonth": null,
+  "productionPromotionAllowed": false,
+  "routingEligible": false,
+  "baseTimetableSha256": "78943fddade9899706b7dbd41c260a5e59f4ca4f3748abc2258be85fc5edbbb2",
+  "receiptsSha256": "b93f2e1a23629e7adb4dc8da68b8301aee56824922f4cd9c1400a1cd25bb3252",
+  "referenceSha256": "fd0ff7092388ef3b81ce94782f5a83444482ddc9411bf22b599807ed0081440d",
+  "posters": 78,
+  "matchedTerminalPairs": 178,
+  "publicDirectionRows": 40,
+  "boardingCount": 12256,
+  "differences": 411,
+  "used": 405,
+  "held": 6,
+  "priorChartMatch": 62,
+  "distinctChangedRuns": 343,
+  "usedByLine": {
+    "CAE": 136,
+    "L13": 269
+  },
+  "activeRuns": 337
+}

@@ -117,6 +117,7 @@ The current network.schema.json does not yet model all these entities. Any futur
 | `network_timetable.json` | `timetable_package` | original V11 document | Frozen departure candidates. Service minutes after midnight remain above 1439. |
 | `line9_weekend_reference.json` | `station_reference` | `stationReference` | Weekend station departures and estimated terminals. |
 | `line10_loop_reference.json` | `loop_reference` | `loopReference` | A single checked poster departure, three terminal marker warnings, 27 boundary discrepancies. |
+| `line13_airport_reference.json` | `departure_reference` | `departureReference` | 405 checked candidate minutes for Line 13 and Capital Airport Express. Six published boundaries remain flagged. |
 | `network_transfer_reference.json` | `transfer_reference` | `transferReference` | Ten time-limited transfer directions and four revised platform directions. Opt-in only. |
 
 Each reference binds the same original V11 bytes. A temporary timetable view can use
@@ -124,5 +125,4 @@ station minutes, while the source clock, event ID, ride direction and evidence s
 auditable. Loop suffix copies do not introduce new boarding events. The interval end
 for the upstream shortcut is an inclusive minute. Its normalized counterpart is
 exclusive. An operator gate restricts both ordinary and optional transfers.
-The separate 13/airport comparison is offline research and is not loaded as a
-supplement. See [replay instructions](../../creativelog/2026-12-29-network.md).
+The earlier all-411 comparison remains archived. Only the reviewed 405-minute subset is applied through a supplemental view. See [replay instructions](../../creativelog/2026-12-29-line13-airport.md).

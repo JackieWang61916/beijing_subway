@@ -1,12 +1,12 @@
 # P0 全网时刻与换乘复核队列
 
-13 号线及首都机场线另核对 78 张站图。6 张图的 411 处差异已完成独立对照试算，App 保留原上车提示。[试算与限制](station_trials_2026-12-29/README.md)
+13 号线和首都机场线 411 处差异已核对。西直门东行采用 269 个非边界发车分钟，6 个边界仍预警。机场线进城采用 136 个发车分钟，出城终点不变。龙泽西行 05:58 始发色标另列两项。[按站位查看复核依据](line13_airport_2026-12-29/README.md)
 
 10 号线 7 张差异图已复核。十里河双休日内环按 06:11 试算，两张跨行图沿用原值，另五个额外印次暂扣。三处终点色标保留上车提示。按四个方向与日期组合汇总 911 条推定接续，逐条结果见[专项台账](line10_2026-12-29/README.md)。
 
 9 号线双休日已复核 24 个站位，按独立的站图发车分钟试算。事件列保留历史编号，工作日跨线暂扣项不变。[逐站结果](line9_weekends_2026-12-27/README.md)
 
-共 233 个复核项。日期编号 1、5、6、7 对应周一至周四、周五、周六、周日。
+共 235 个复核项。日期编号 1、5、6、7 对应周一至周四、周五、周六、周日。
 保留原始事件与来源指纹。站点边界汇总没有单一车次 ID，具体差值见同名 JSONL。规划累计秒差不作为步行秒数。
 8 号线 18 组原图均可见同一分钟。服务分钟 1401 对应 23:21。1 号线 38 条完整链恢复，缺派生终点的 4 条仍暂扣。
 22 号线 2 条工作日东行链与逐站图冲突，整链暂扣。首末车不同口径或资料缺失另列复核。
@@ -161,11 +161,11 @@
 | p0-poster-1744 | L6 | 东行 | 双休日 | 东大桥 → 东大桥 | poster_sequence_difference | — | withheld_clock_update |
 | p0-poster-1863 | L15 | 西行 | 双休日 | 望京西 → 望京西 | poster_sequence_difference | — | withheld_clock_update |
 | p0-poster-1864 | L15 | 西行 | 双休日 | 奥林匹克公园 → 奥林匹克公园 | poster_sequence_difference | — | withheld_clock_update |
-| p0-poster-2018 | CAE | 进城 | 星期五 | 三元桥 → 三元桥 | poster_sequence_difference | 629 … 693（36 项） | station_trial_only |
-| p0-poster-2019 | CAE | 进城 | 星期五 | 2号航站楼 → 2号航站楼 | poster_sequence_difference | 629 … 693（36 项） | station_trial_only |
+| p0-poster-2018 | CAE | 进城 | 星期五 | 三元桥 → 三元桥 | poster_sequence_difference | 629 … 693（36 项） | adopted_station_minutes |
+| p0-poster-2019 | CAE | 进城 | 星期五 | 2号航站楼 → 2号航站楼 | poster_sequence_difference | 629 … 693（36 项） | adopted_station_minutes |
 | p0-poster-2060 | L10 | 内环 | 双休日 | 十里河 → 十里河 | poster_sequence_difference | 102445 | candidate_minute |
-| p0-poster-2073 | CAE | 进城 | 平常日 | 2号航站楼 → 2号航站楼 | poster_sequence_difference | 541 … 602（32 项） | station_trial_only |
-| p0-poster-2074 | CAE | 进城 | 平常日 | 三元桥 → 三元桥 | poster_sequence_difference | 541 … 602（32 项） | station_trial_only |
+| p0-poster-2073 | CAE | 进城 | 平常日 | 2号航站楼 → 2号航站楼 | poster_sequence_difference | 541 … 602（32 项） | adopted_station_minutes |
+| p0-poster-2074 | CAE | 进城 | 平常日 | 三元桥 → 三元桥 | poster_sequence_difference | 541 … 602（32 项） | adopted_station_minutes |
 | p0-poster-2182 | L1-BT | 西行 | 双休日 | 管庄 → 管庄 | poster_sequence_difference | 53581 | warning_candidate_only |
 | p0-poster-2212 | L1-BT | 西行 | 双休日 | 通州北苑 → 通州北苑 | poster_sequence_difference | 53617 | warning_candidate_only |
 | p0-poster-2222 | L6 | 东行 | 工作日 | 通运门 → 通运门 | dwell_supplement_scope | — | withheld_clock_update |
@@ -180,7 +180,7 @@
 | p0-poster-490 | L9 | 北行 | 双休日 | 六里桥 → 六里桥 | poster_sequence_difference | 372295 … 372431（18 项） | verified_weekend_station_minutes |
 | p0-poster-494 | L10 | 外环 | 工作日 | 团结湖 → 团结湖 | poster_sequence_difference | — | row_wrap_confirmed |
 | p0-poster-497 | L2 | 外环 | 双休日 | 北京站 → 北京站 | poster_sequence_difference | 213229 | warning_candidate_only |
-| p0-poster-514 | L13 | 东行 | 工作日 | 西直门 → 西直门 | poster_sequence_difference | 131323 … 131536（144 项） | station_trial_only |
+| p0-poster-514 | L13 | 东行 | 工作日 | 西直门 → 西直门 | poster_sequence_difference | 131323 … 131536（144 项） | held_published_boundaries |
 | p0-poster-535 | L15 | 东行 | 双休日 | 望京西 → 望京西 | poster_sequence_difference | — | withheld_clock_update |
 | p0-poster-545 | L2 | 外环 | 双休日 | 崇文门 → 崇文门 | poster_sequence_difference | 219617, 219618 | warning_candidate_only |
 | p0-poster-580 | L7 | 西行 | 双休日 | 菜市口 → 菜市口 | poster_sequence_difference | — | withheld_clock_update |
@@ -192,7 +192,7 @@
 | p0-poster-659 | L9 | 北行 | 双休日 | 七里庄 → 七里庄 | poster_sequence_difference | 372296 … 372431（17 项） | verified_weekend_station_minutes |
 | p0-poster-675 | L9 | 北行 | 双休日 | 丰台东大街 → 丰台东大街 | poster_sequence_difference | 372295 … 372435（19 项） | verified_weekend_station_minutes |
 | p0-poster-732 | L9 | 北行 | 双休日 | 北京西站 → 北京西站 | poster_sequence_difference | 372289 … 372436（121 项） | verified_weekend_station_minutes |
-| p0-poster-80 | L13 | 东行 | 双休日 | 西直门 → 西直门 | poster_sequence_difference | 131186 … 131322（131 项） | station_trial_only |
+| p0-poster-80 | L13 | 东行 | 双休日 | 西直门 → 西直门 | poster_sequence_difference | 131186 … 131322（131 项） | held_published_boundaries |
 | p0-poster-800 | L9 | 南行 | 工作日 | 白堆子 → 白堆子 | poster_sequence_difference | 369918 | warning_candidate_only |
 | p0-poster-836 | L9 | 南行 | 工作日 | 丰台东大街 → 丰台东大街 | poster_sequence_difference | 369912 | warning_candidate_only |
 | p0-poster-844 | L2 | 内环 | 工作日 | 西直门 → 西直门 | poster_sequence_difference | 213022 | warning_candidate_only |
@@ -250,6 +250,8 @@
 | p0-l10-seam-3 | L10 | 外环 | 双休日 | 丰台站 → 首经贸 | loop_seam_inference | 82497 … 106072（182 项） | inferred_ordered_seam |
 | p0-l10-seam-4 | L10 | 外环 | 工作日 | 丰台站 → 首经贸 | loop_seam_inference | 82695 … 106348（278 项） | inferred_ordered_seam |
 | p0-l10-first-75310 | L10 | 外环 | 工作日 | 双井 → 双井 | passenger_start | 75310 | restricted_origin |
+| p0-l13-origin-132258 | L13 | 西行 | 双休日 | 龙泽 → 西直门 | missing_train_origin_marker | 132258 | inferred_origin_no_time_change |
+| p0-l13-origin-132402 | L13 | 西行 | 工作日 | 龙泽 → 西直门 | missing_train_origin_marker | 132402 | inferred_origin_no_time_change |
 
 ## 复核规则
 

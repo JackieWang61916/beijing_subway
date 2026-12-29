@@ -276,6 +276,9 @@ class _LineServices extends StatelessWidget {
         const <StationBoundary>[];
     final warnings =
         assets.preview?.stationWarnings(station.id, day) ?? const <String>[];
+    final differences =
+        assets.preview?.boundaryDifferences(station.id, day) ??
+        const <BoundaryDifference>[];
     final lead = assets.preview?.entryLeadMinutes(station.lineId);
     Widget row(Widget name, String first, String last, {bool header = false}) {
       final style = TextStyle(
@@ -351,23 +354,32 @@ class _LineServices extends StatelessWidget {
                 serviceClock(entry.lastMinute),
               ),
             ),
+          if (differences.isNotEmpty) _BoundaryReview(differences),
           for (final ref in refs)
-            Padding(
-              padding: const EdgeInsets.only(top: 9),
-              child: MistNote(
-                [
-                  '官网${ref.direction}首班 ${serviceClock(ref.first)}',
-                  '末班至${ref.fullTo} ${serviceClock(ref.fullLast)}',
-                  for (final (stop, time) in ref.short)
-                    '区间至$stop ${serviceClock(time)}',
-                  if (ref.differs) '与候选表有出入，请以车站公告为准',
-                ].join(' · '),
+            if (differences.isEmpty || ref.direction != '东行')
+              Padding(
+                padding: const EdgeInsets.only(top: 9),
+                child: MistNote(
+                  [
+                    '官网${ref.direction}首班 ${serviceClock(ref.first)}',
+                    '末班至${ref.fullTo} ${serviceClock(ref.fullLast)}',
+                    for (final (stop, time) in ref.short)
+                      '区间至$stop ${serviceClock(time)}',
+                    if (ref.differs) '与候选表有出入，请以车站公告为准',
+                  ].join(' · '),
+                ),
               ),
-            ),
           for (final warning in warnings)
             Padding(
               padding: const EdgeInsets.only(top: 9),
               child: MistNote(warning),
+            ),
+          if ((station.lineId == 'L13' || station.lineId == 'CAE') &&
+              assets.preview != null &&
+              !assets.preview!.hasDepartureReference)
+            const Padding(
+              padding: EdgeInsets.only(top: 9),
+              child: MistNote('发车补充表未通过校验，暂按原底表试算。'),
             ),
           if (station.lineId == 'L10' &&
               assets.preview != null &&
@@ -390,6 +402,73 @@ class _LineServices extends StatelessWidget {
               padding: const EdgeInsets.only(top: 9),
               child: MistNote('运营方提示，请在末班车离站前 $lead 分钟入闸。'),
             ),
+        ],
+      ),
+    );
+  }
+}
+
+class _BoundaryReview extends StatelessWidget {
+  const _BoundaryReview(this.rows);
+  final List<BoundaryDifference> rows;
+
+  @override
+  Widget build(BuildContext context) {
+    const ink = Color(0xff77440c);
+    Widget line(String label, String time, {bool title = false}) => Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              label,
+              style: TextStyle(
+                color: ink,
+                fontSize: 12,
+                fontWeight: title ? FontWeight.w700 : FontWeight.w500,
+              ),
+            ),
+          ),
+          const SizedBox(width: 6),
+          Flexible(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                time,
+                style: TextStyle(
+                  color: ink,
+                  fontSize: title ? 12 : 14,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+    return Container(
+      key: const Key('station-boundary-review'),
+      margin: const EdgeInsets.only(top: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: const Color(0xfffff4df),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          line('东行时间有出入', '官网汇总 / 站图', title: true),
+          const Divider(height: 12, color: Color(0xffeedab8)),
+          for (final q in rows)
+            line(
+              q.label,
+              '${serviceClock(q.summary)} / ${serviceClock(q.posted)}',
+            ),
+          const SizedBox(height: 5),
+          const Text(
+            '试算采用较早时刻，请提前到站。',
+            style: TextStyle(color: ink, fontSize: 12),
+          ),
         ],
       ),
     );

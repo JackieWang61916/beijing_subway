@@ -20,14 +20,27 @@ void main(List<String> args) {
   if (loopFile.existsSync()) payload['loopReference'] = read(loopFile.path);
   final walks = File('${args[0]}/network_transfer_reference.json');
   if (walks.existsSync()) payload['transferReference'] = read(walks.path);
+  final departures = File('${args[0]}/line13_airport_reference.json');
+  if (departures.existsSync())
+    payload['departureReference'] = read(departures.path);
   final timetable = NetworkTimetable.fromJson(network, payload);
   final groups = network.stationGroups;
   final indices = {for (final (i, g) in groups.indexed) g: i};
   final query = read(args[1]);
   final options = <Map<String, dynamic>>[];
+  // An optional platform restriction lets the audit replay an original
+  // service even when a parallel line is as fast or faster.
+  CandidateStationGroup endpoint(String name, String? line) {
+    final group = groups.singleWhere((g) => g.name == name);
+    if (line == null) return group;
+    final member =
+        group.stations.singleWhere((s) => s.lineId == line && s.canBoard);
+    return CandidateStationGroup(name: name, stations: [member]);
+  }
+
   for (final row in query['cases']) {
-    final a = groups.singleWhere((g) => g.name == row['from']);
-    final b = groups.singleWhere((g) => g.name == row['to']);
+    final a = endpoint(row['from'], row['platformLine']);
+    final b = endpoint(row['to'], row['platformLine']);
     final plans = row['frontier'] == true
         ? timetable.frontier(a, b, row['day'], row['minute'],
             bufferSeconds: row['buffer'] ?? 0,
@@ -70,6 +83,7 @@ void main(List<String> args) {
                   'sourceRow': s.sourceRowId,
                   'firstEvent': s.firstEventId,
                   'loopEvent': s.loopContinuationId,
+                  if (s.limitedTo != null) 'limitedTo': s.limitedTo,
                   'through': s.through,
                   if (s.posterSource != null) 'posterSource': s.posterSource,
                 }

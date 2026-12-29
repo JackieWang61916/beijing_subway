@@ -75,9 +75,7 @@ def test_full_double_entry_matches_weekend_schedule_and_preserves_frozen_payload
     assert len(effective["boardingGaps"]) == 29
     assert sum(len(g["firstEventIds"]) for g in effective["boardingGaps"]) == 439
     assert all(g["dateGroup"] == "工作日" for g in effective["boardingGaps"] if g["lineId"] == "L9")
-    assert (
-        effective["walks"] == base["walks"] and effective["throughServices"] == base["throughServices"]
-    )
+    assert effective["walks"] == base["walks"] and effective["throughServices"] == base["throughServices"]
     for old, new in zip(base["patterns"], effective["patterns"], strict=True):
         if old["lineId"] != "L9" or old["dateGroup"] != "双休日":
             assert old == new
@@ -157,7 +155,14 @@ def test_forward_and_reverse_reports_pin_the_same_weekend_reference(verified):
 
     if (ASSETS / LOOP_ASSET).is_file():
         assert signatures[LOOP_ASSET] == digest(ASSETS / LOOP_ASSET)
-        assert view == line10_view(base, json.loads((ASSETS / LOOP_ASSET).read_bytes()), station_reference=ref)
+        before = line10_view(base, json.loads((ASSETS / LOOP_ASSET).read_bytes()), station_reference=ref)
+        from tools.data_pipeline.departure_review import ASSET as DEPARTURES, apply_reference
+
+        if (ASSETS / DEPARTURES).is_file():
+            assert signatures[DEPARTURES] == digest(ASSETS / DEPARTURES)
+            assert view == apply_reference(base, json.loads((ASSETS / DEPARTURES).read_bytes()), before)
+        else:
+            assert view == before
     else:
         assert view == reference_view(base, ref)
 

@@ -102,12 +102,48 @@ def add_estimates(data, path, report, baseline):
     return changes
 
 
+def add_cutoff_notices(data, changes, paths):
+    names = {n: i for i, n in enumerate(data["stations"])}
+
+    def key(r):
+        return r["origin"], r["destination"], r["day"]
+
+    by_key = {key(r): r for r in paths}
+    if len(changes) != len(paths) or len(paths) != len(by_key):
+        raise ValueError("差值与行程数量不符")
+    found = {}
+    for r in changes:
+        a, b, d = key(r)
+        if (a, b, d) not in by_key or a not in names or b not in names or a == b or d not in DATES:
+            raise ValueError("差值与行程的站对不符")
+        proof = by_key.pop((a, b, d))
+        index = names[a] * len(names) + names[b]
+        day = list(DATES).index(d)
+        if (
+            r["mode"] != "standard"
+            or proof["mode"] != "standard"
+            or data["profiles"][data["index"][index]][day] != r["after"]
+            or r["after"] - r["before"] != proof["delta"]
+            or not proof["firstEventIds"]
+        ):
+            raise ValueError("末班变化未对应默认站台分钟与已核验行程")
+        found[4 * index + day] = [r["before"], proof["waitingMarginZero"]]
+    return found
+
+
 def render(csv_path, metadata, output, *, estimates=None):
     summary = json.loads(metadata.read_bytes())
     data = build_lookup(csv_path, summary)
     if estimates is not None:
         delta, cert = estimates
         data["estimates"] = add_estimates(data, delta, json.loads(cert.read_bytes()), summary)
+    if "line13_airport_reference.json" in summary.get("sourceSha256", {}):
+        from .p0_refresh import rows
+
+        changes = csv_path.with_name("default_cutoff_changes.jsonl")
+        paths = csv_path.with_name("default_change_paths.jsonl")
+        if changes.exists() or paths.exists():
+            data["notices"] = add_cutoff_notices(data, rows(changes), rows(paths))
     template = Path(__file__).with_name("p0_matrix_report.html").read_text(encoding="utf8")
     text = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
     output.write_text(template.replace("__PAYLOAD__", text), encoding="utf8", newline="\n")
