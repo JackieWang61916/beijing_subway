@@ -12,7 +12,8 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
 from .last_train_reference import reverse_reachability
-from .line9_weekend import ASSET, read_view
+from .line9_weekend import ASSET
+from .line10_loop import ASSET as LOOP_ASSET, DATE as LOOP_DATE, active_view
 from .official_crosscheck import (
     DAYS,
     LINES,
@@ -289,7 +290,7 @@ def _write_matrix(matrix, out):
     lines = [
         "# 末班车可达性回归",
         "",
-        f"{DATE} · 到达起点站台，额外预留 0 秒，缺少步行资料时按 5 分钟假设。",
+        f"{LOOP_DATE if 'loopReferenceSha256' in matrix else DATE} · 到达起点站台，额外预留 0 秒，缺少步行资料时按 5 分钟假设。",
         "下表是候选数据下的最晚可接续分钟。各项均另测下一分钟不可达。实际末班以运营方为准。",
         "跨日按发生该班车的服务日处理。运营方查询器未给出可达标志，以下时间不能作为官方末班保证。",
         "",
@@ -368,7 +369,8 @@ def run(directory, assets, work, out):
             raise ValueError(f"附加路线原文指纹错误 {r['key']}")
         receipts[r["key"]] = r
     graph = json.loads((assets / "beijing_route_candidate.json").read_bytes())
-    table = read_view(assets)
+    table = active_view(assets)
+    loop_sha = digest(assets / LOOP_ASSET) if (assets / LOOP_ASSET).is_file() else None
     reference_sha = digest(assets / ASSET) if (assets / ASSET).is_file() else None
     official = json.loads((directory / "getTimeinfos").read_bytes())["data"]
     checks = list(compare_boundaries(graph, table, official))
@@ -426,6 +428,8 @@ def run(directory, assets, work, out):
     )
     if reference_sha:
         matrix["stationReferenceSha256"] = reference_sha
+    if loop_sha:
+        matrix["loopReferenceSha256"] = loop_sha
     (out / "last_train_reachability_matrix.json").write_text(
         json.dumps(matrix, ensure_ascii=False, indent=2) + "\n", encoding="utf8", newline="\n"
     )
@@ -469,7 +473,7 @@ def run(directory, assets, work, out):
             medianAbsoluteDeltaSec=statistics.median(map(abs, deltas)) if deltas else None,
         )
     summary = dict(
-        checkedOn=DATE,
+        checkedOn=LOOP_DATE if loop_sha else DATE,
         boundaryStatus=Counter(r["status"] for r in checks),
         earliestArrivalChecks=checked_arrivals,
         operatorLineCount=len({line for r in comparisons for line in r["plannerLines"]}),
@@ -494,6 +498,10 @@ def run(directory, assets, work, out):
         sensitivityChanged=sum(c["minute"] != c["baselineMinute"] for c in sensitivity),
         **checks_detail,
     )
+    if loop_sha:
+        if digest(assets / LOOP_ASSET) != loop_sha:
+            raise ValueError("核验期间环线证据发生变化")
+        summary["loopReferenceSha256"] = loop_sha
     if reference_sha:
         if digest(assets / ASSET) != reference_sha:
             raise ValueError("核验期间站图参考发生变化")

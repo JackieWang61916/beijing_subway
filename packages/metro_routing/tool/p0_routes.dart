@@ -16,6 +16,10 @@ void main(List<String> args) {
       read('${args[0]}/network_timetable.json') as Map<String, dynamic>;
   final refFile = File('${args[0]}/line9_weekend_reference.json');
   if (refFile.existsSync()) payload['stationReference'] = read(refFile.path);
+  final loopFile = File('${args[0]}/line10_loop_reference.json');
+  if (loopFile.existsSync()) payload['loopReference'] = read(loopFile.path);
+  final walks = File('${args[0]}/network_transfer_reference.json');
+  if (walks.existsSync()) payload['transferReference'] = read(walks.path);
   final timetable = NetworkTimetable.fromJson(network, payload);
   final groups = network.stationGroups;
   final indices = {for (final (i, g) in groups.indexed) g: i};
@@ -24,10 +28,18 @@ void main(List<String> args) {
   for (final row in query['cases']) {
     final a = groups.singleWhere((g) => g.name == row['from']);
     final b = groups.singleWhere((g) => g.name == row['to']);
-    final plans = timetable.compare(a, b, row['day'], row['minute'],
-        bufferSeconds: row['buffer'] ?? 0,
-        avoidDisputedBoardings: row['avoidDisputed'] ?? false,
-        unknownWalkSeconds: row['unknown'] ?? 300);
+    final plans = row['frontier'] == true
+        ? timetable.frontier(a, b, row['day'], row['minute'],
+            bufferSeconds: row['buffer'] ?? 0,
+            avoidDisputedBoardings: row['avoidDisputed'] ?? false,
+            useTransferEstimates: row['estimates'] ?? false,
+            unknownWalkSeconds: row['unknown'] ?? 300)
+        : timetable.compare(a, b, row['day'], row['minute'],
+            maxRoutes: row['limit'] ?? 3,
+            useTransferEstimates: row['estimates'] ?? false,
+            bufferSeconds: row['buffer'] ?? 0,
+            avoidDisputedBoardings: row['avoidDisputed'] ?? false,
+            unknownWalkSeconds: row['unknown'] ?? 300);
     options.add({
       ...row as Map<String, dynamic>,
       'reachable': plans.isNotEmpty,
@@ -108,6 +120,7 @@ void main(List<String> args) {
       }
       for (final entry in probes.entries) {
         final result = timetable.reachable(groups[i], day, entry.key,
+            useTransferEstimates: test['estimates'] ?? false,
             bufferSeconds: test['buffer'] as int,
             unknownWalkSeconds: test['unknown'] as int,
             avoidDisputedBoardings: test['avoidDisputed'] as bool);

@@ -1,0 +1,20 @@
+{
+  "schema": "metromind.transfer_reference.v1",
+  "asOf": "2026-12-29",
+  "measured": false,
+  "defaultEnabled": false,
+  "routingEligible": false,
+  "productionPromotionAllowed": false,
+  "sourceId": "beijing_subway_tools_transfers_20261229",
+  "peerCommit": "17a3c350518d4acc848331bf575179cbe836f035",
+  "sourceRevision": "0916b740fde17ad9b9acbaf7b449c62e8ff3260f",
+  "serviceMonth": null,
+  "licenseStatus": "MIT_upstream_third_party_rights_pending_review",
+  "sourceSha256": "d1d73437ed30ac5a45d5d6cf1e591e42d70ec0976c3763cbbb1c22a3d84f3186",
+  "profileSha256": "61f28428b035ed1b29f22e4f66e4340cdc1e6688b6bbfd2c47d7dd7bf5a1115b",
+  "timeLimitedDirectedUpdates": 10,
+  "line22DirectedUpdates": 4,
+  "unchangedUnknowns": 4,
+  "allDirectedTransfers": 265,
+  "intervals": 32
+}

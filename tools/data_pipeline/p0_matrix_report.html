@@ -41,6 +41,12 @@ nav button[aria-pressed="true"]{color:#fff;background:#08776b}
 .case{display:grid;grid-template-columns:1fr auto minmax(116px,auto);align-items:center;gap:24px;padding:14px 0;border-top:1px solid #e6ebf1}
 .case b{font-size:20px}
 .case strong{color:#9c4600;font-size:14px;text-align:right}
+.case[hidden]{display:none}
+#optional{border-top:1px dashed #abbecc}
+#optional strong:not(.same){color:#735400}
+#optional small{max-width:28rem}
+#samples{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+#samples button{font-size:12px;padding:5px 10px;min-height:32px;background:#edf6f3;color:#15594f}
 .case .same{color:#526579}
 .case p{font-weight:650}
 .case small{display:block}
@@ -82,13 +88,15 @@ footer{margin:18px 4px;flex-wrap:wrap}
     <div><div id="route"></div><div class="track"></div><span id="daylabel"></span></div>
     <div><small>最晚到达起点站台 · 默认试算</small><b id="time"></b></div>
   </div>
-  <div id="compare"><h2>换一种条件，需要提前多久？</h2>
+  <div id="compare"><h2>换乘条件会影响出发时间吗？</h2>
   <p class="muted">默认不额外预留，未知步行按 5 分钟。以下每次只改一个条件。</p></div>
-  <div class="case"><div><p>避开有争议的上车时刻</p><small>仅排除已标记的上车站与班次组合</small></div><b></b><strong></strong></div>
+  <div class="case"><div><p>避开争议上车</p><small>仅排除已标记的上车站与班次组合</small></div><b></b><strong></strong></div>
   <div class="case"><div><p>每次换乘多留 2 分钟</p><small>包含错过一班后产生的候车影响</small></div><b></b><strong></strong></div>
   <div class="case"><div><p>未知步行按 15 分钟</p><small>仅影响阎村东、荣昌东街的四条待核方向</small></div><b></b><strong></strong></div>
+  <div class="case" id="optional" hidden><div><p>分时换乘估值 · 仅供比较</p><small>含开源捷径和站台方向估值。若时刻较晚，请按默认方案预留时间。</small></div><b></b><strong></strong></div>
 </div>
 <div class="notes"><b>出行前请留出进站时间。</b> 本表以已到站台为起点，不含安检、进站和到站台的步行。标为“次日”的车次仍属于所选服务日。节假日和临时运行图可能变化。这里展示离线候选时刻，请以车站公告和现场显示为准。</div>
+<div id="samples"></div>
 </section>
 <footer><span id="count"></span><span>离线核验 · 查询不会上传</span></footer>
 </main>
@@ -106,7 +114,19 @@ function clock(value){
   const two=n=>String(n).padStart(2,'0')
   return (value>=1440?'次日 ':'')+two(Math.floor(value/60)%24)+':'+two(value%60)
 }
-let day=2
+let day=data.estimates?0:2
+if(data.estimates){
+  $('optional').hidden=false
+  fields[0].value='三元桥'
+  fields[1].value='俸伯'
+  for(const [a,b,d] of [['三元桥','俸伯',0],['七里庄','2号航站楼',1],['沙河','九龙山',2],['首经贸','丰台站',3]]){
+    const button=document.createElement('button')
+    button.type='button'
+    button.textContent=a+' → '+b
+    button.onclick=()=>{day=d;fields[0].value=a;fields[1].value=b;show()}
+    $('samples').append(button)
+  }
+}
 function show(){
   const [a,b]=fields.map(f=>findStation(f.value))
   const missing=a===undefined||b===undefined
@@ -122,11 +142,12 @@ function show(){
   $('daylabel').textContent=data.days[day]+' · 按站台时间'
   $('time').textContent=clock(row[day])
   document.querySelectorAll('.case').forEach((section,i)=>{
-    const value=row[day+4*(i+1)]
+    if(section.hidden)return
+    const value=section.id==='optional'?(data.estimates[4*(a*data.stations.length+b)+day]??row[day]):row[day+4*(i+1)]
     section.querySelector('b').textContent=clock(value)
     const delta=row[day]-value, info=section.querySelector('strong')
     info.classList.toggle('same',delta===0)
-    info.textContent=delta?'提前 '+delta+' 分钟':'时间不变'
+    info.textContent=delta<0?'估算晚 '+(-delta)+' 分钟':delta?'提前 '+delta+' 分钟':'时间不变'
   })
 }
 $('snapshot').textContent=data.date

@@ -1,6 +1,11 @@
 import 'candidate_metro_network.dart';
-import 'line9_weekend_reference.dart';
+import 'line10_loop_reference.dart';
 import 'priority_queue.dart';
+
+import 'transfer_reference.dart';
+
+part 'timetable_loops.dart';
+part 'timetable_search.dart';
 
 /// An offline comparison of candidate station clocks. Not a RouteResult or an
 /// assertion about a physical train, a service date, or exact arrival times.
@@ -12,6 +17,9 @@ class TimetableStep {
   final int? sourceRowId, firstEventId, loopContinuationId;
   final bool reboard, through;
   final String? posterSource;
+
+  /// Candidate terminus within this revolution, never a promise of train identity.
+  final String? limitedTo;
   final List<String> passing;
   int get durationSeconds => endSeconds - startSeconds;
   bool get isWalk => walkBasis != null;
@@ -35,11 +43,19 @@ class TimetableStep {
       this.reboard,
       this.through,
       this.posterSource,
+      this.limitedTo,
       this.passing);
 }
 
 class TimetableOption {
   final List<TimetableStep> steps;
+
+  /// Choose among already computed, service-feasible plans. The clock
+  /// comparison always retains a minimum-change option when space permits.
+  static TimetableOption? fewestChanges(List<TimetableOption> choices) =>
+      choices.isEmpty
+          ? null
+          : choices.reduce((a, b) => _fewestChanges(a, b) <= 0 ? a : b);
   final int querySeconds;
   final List<String> boardingWarnings;
   TimetableOption._(this.steps, this.querySeconds, this.boardingWarnings);
@@ -51,6 +67,17 @@ class TimetableOption {
   int get transfers => steps.where((s) => s.isWalk || s.reboard).length;
   bool get hasAssumption => steps.any((s) => s.walkBasis == 'unknown');
   bool get usesPostedMinutes => steps.any((s) => s.posterSource != null);
+  bool get usesTransferEstimate => steps.any((s) => const {
+        'updated_estimate',
+        'updated_reverse_estimate',
+        'time_limited_estimate'
+      }.contains(s.walkBasis));
+  bool get usesInferredLoop => steps.any((s) => s.loopContinuationId != null);
+  String get postedMinuteScope => steps
+      .where((s) => s.posterSource != null)
+      .map((s) => s.lineId == 'L10' ? '10号线十里河' : '9号线')
+      .toSet()
+      .join('、');
 
   /// Interchanges immediately before/after a poster-based leg for which
   /// the walk consumes the whole connection. Boarding is not guaranteed.
@@ -74,6 +101,8 @@ class _Pattern {
   final List<List<int>> rows;
   final Set<int> passing;
   final int boardLimit;
+  final terminalEvents = <int>{};
+  final throughRuns = <int, List<int>>{};
   final connections = <int, ({_Pattern pattern, List<int> run})>{};
   _Pattern(Map<String, dynamic> p)
       : posterKeys = (p['posterKeys'] as List?)?.cast<String>(),
@@ -107,8 +136,7 @@ class _Pattern {
 
   // Every column is ordered, so later trains of this exact stopping pattern
   // cannot improve any downstream clock. Express patterns are searched separately.
-  List<int>? next(int at, int seconds, Set<int>? avoid,
-      {bool throughOnly = false}) {
+  List<int>? next(int at, int seconds, Set<int>? avoid) {
     var low = 0, high = rows.length;
     while (low < high) {
       final mid = (low + high) ~/ 2;
@@ -121,7 +149,7 @@ class _Pattern {
     for (; low < rows.length; low++) {
       final row = rows[low];
       if (avoid?.contains(row.first) ?? false) continue;
-      if (!throughOnly || connections.containsKey(row.first)) return row;
+      return row;
     }
     return null;
   }
@@ -137,6 +165,8 @@ typedef _Walk = ({
   int? row,
   int opens,
   int closes,
+  WalkScope scope,
+  List<int>? days,
   String? fromDirection,
   String? toDirection,
 });
@@ -144,20 +174,32 @@ typedef _Ride = ({_Board board, int end, List<int> run});
 
 class _Label {
   final String id;
-  final int clock, changes;
+  final int clock, changes, walking, walkCount;
   final _Label? prev;
   final _Ride? ride;
   final _Walk? walk;
   final int? enteredAt;
   final bool through;
   _Label(this.id, this.clock, this.changes,
-      {this.prev, this.ride, this.walk, this.enteredAt, this.through = false});
+      {this.prev,
+      this.ride,
+      this.walk,
+      this.enteredAt,
+      this.through = false,
+      int walkDuration = 0})
+      : walking = (prev?.walking ?? 0) + walkDuration,
+        walkCount = (prev?.walkCount ?? 0) + (walk == null ? 0 : 1);
+
+  bool covers(int time, int transfers, int walkTime) =>
+      clock <= time && changes <= transfers && walking <= walkTime;
 
   static int compare(_Label a, _Label b) {
     final time = a.clock.compareTo(b.clock);
     if (time != 0) return time;
     final transfers = a.changes.compareTo(b.changes);
-    return transfers != 0 ? transfers : a.id.compareTo(b.id);
+    if (transfers != 0) return transfers;
+    final walk = a.walking.compareTo(b.walking);
+    return walk != 0 ? walk : a.id.compareTo(b.id);
   }
 }
 
@@ -191,6 +233,10 @@ class NetworkTimetable {
   final String asOf;
   final String? baseAsOf;
   final bool hasWeekendReference;
+  final bool hasLoopReference;
+  final bool hasTransferReference;
+  late final String? loopReviewedOn, transfersReviewedOn;
+  final _reviewedClocks = <int, ({String node, String key})>{};
   final _boarding = List.generate(7, (_) => <String, List<_Board>>{});
   final _walking = <String, List<_Walk>>{};
   final _approachSensitive = <String>{};
@@ -213,6 +259,8 @@ class NetworkTimetable {
   NetworkTimetable.fromJson(this.network, Map<String, dynamic> data)
       : asOf = data['asOf'] as String,
         hasWeekendReference = data.containsKey('stationReference'),
+        hasLoopReference = data.containsKey('loopReference'),
+        hasTransferReference = data.containsKey('transferReference'),
         baseAsOf = data['baseAsOf'] as String? {
     if (data['schema'] != 'metromind.network_timetable.v11' ||
         data['routingEligible'] != false ||
@@ -222,8 +270,35 @@ class NetworkTimetable {
       throw const FormatException('不支持的试算数据');
     }
     final nodes = network.stationById;
-    if (hasWeekendReference) {
-      data = line9WeekendView(data, network);
+    final base = Map<String, dynamic>.of(data);
+    final transfer = base.remove('transferReference');
+    final loopRef = base['loopReference'];
+    data = stationClockView(base, network);
+    loopReviewedOn = hasLoopReference ? loopRef['asOf'] as String : null;
+    final profile =
+        hasTransferReference ? TransferReference(base, transfer) : null;
+    transfersReviewedOn =
+        hasTransferReference ? transfer['asOf'] as String : null;
+    if (hasLoopReference) {
+      final change = loopRef['change'];
+      _reviewedClocks[change['firstEventId'] as int] =
+          (node: change['node'] as String, key: change['sourceKey'] as String);
+      final m = change['newMinute'] as int;
+      final clock =
+          '${(m ~/ 60).toString().padLeft(2, '0')}:${(m % 60).toString().padLeft(2, '0')}';
+      for (final day in const [6, 7]) {
+        (_stationWarnings[(change['node'] as String, day)] ??= []).add(
+            '${change['direction']} $clock 发车 · 双休日站图核验于 ${loopRef['asOf']}。');
+      }
+      for (final row in loopRef['boundaryIssues'] as List) {
+        final id = row['node'] as String;
+        if (nodes[id]?.lineId != 'L10') throw const FormatException('首末班站位错误');
+        for (final day in row['dateGroup'] == '工作日'
+            ? const [1, 2, 3, 4, 5]
+            : const [6, 7]) {
+          (_stationWarnings[(id, day)] ??= []).add(row['message'] as String);
+        }
+      }
     }
     for (final row in (data['entryAdvice'] as List? ?? const []).cast<Map>()) {
       final line = row['lineId'] as String;
@@ -290,6 +365,7 @@ class NetworkTimetable {
       ]
     };
     final marked = <int, ({_Pattern pattern, List<int> run, Map source})>{};
+    final loops = _LoopJoins();
     for (final item
         in (data['patterns'] as List).cast<Map<String, dynamic>>()) {
       final pattern = _Pattern(item);
@@ -298,13 +374,21 @@ class NetworkTimetable {
           (id) => nodes[id]?.canBoard != true || nodes[id]!.lineId != line)) {
         throw const FormatException('交路与线网不符');
       }
+      loops.add(network, line!, item, pattern);
       if (disputed.isNotEmpty) {
         for (final run in pattern.rows) {
           final conflict = disputed.remove(run.first);
           if (conflict == null) continue;
-          final id = pattern.nodes.first;
-          if (conflict['node'] != id ||
-              conflict['publishedLast'] != run[2] ||
+          final id = conflict['node'] as String;
+          final marker = conflict['status'] == 'conflicting_terminus_marker';
+          final pos = marker ? pattern.nodes.indexOf(id) : 0;
+          if (pos < 0 ||
+              pos >= pattern.boardLimit ||
+              pos == pattern.nodes.length - 1 ||
+              pattern.passing.contains(pos) ||
+              pattern.nodes[pos] != id ||
+              (marker && (!hasLoopReference || line != 'L10')) ||
+              conflict[marker ? 'minute' : 'publishedLast'] != run[pos + 2] ||
               conflict['direction'] != pattern.direction ||
               conflict['dateGroup'] != item['dateGroup']) {
             throw const FormatException('争议班次与站表不符');
@@ -356,6 +440,7 @@ class NetworkTimetable {
         }
       }
     }
+    loops.validate();
     if (disputed.isNotEmpty || gaps.isNotEmpty)
       throw const FormatException('未找到争议班次');
     final linked = <int>{};
@@ -395,83 +480,95 @@ class NetworkTimetable {
         throw const FormatException('跨线班次与两段原始站表不符');
       }
       if (!withheld) {
+        left.pattern.throughRuns[left.run.first] = left.run;
         left.pattern.connections[left.run.first] =
             (pattern: right.pattern, run: right.run);
       }
     }
     final seen = <(String, String)>{};
-    for (final item in (data['walks'] as List).cast<Map<String, dynamic>>()) {
-      final from = item['fromNode'] as String, to = item['toNode'] as String;
-      final seconds = item['seconds'] as int?;
-      final basis = item['basis'] as String;
-      if (nodes[from]?.canBoard != true ||
-          nodes[to]?.canBoard != true ||
-          !network.allowsTransfer(from, to, item['kind'] as String) ||
-          !seen.add((from, to)) ||
-          (seconds == null) != (basis == 'unknown') ||
-          (seconds != null && seconds <= 0)) {
-        throw const FormatException('换乘记录有误');
-      }
-      final windows = (item['entryWindows'] as List? ?? const [{}]).cast<Map>();
-      final estimates =
-          (item['directionEstimates'] as List? ?? const []).cast<Map>();
-      final useFrom = estimates.any((e) => e['fromDirection'] != null);
-      final useTo = estimates.any((e) => e['toDirection'] != null);
-      if (useFrom) _approachSensitive.add(from);
-      for (final e in estimates) {
-        if ((e['fromDirection'] != null &&
-                directions[from]?.contains(e['fromDirection']) != true) ||
-            (e['toDirection'] != null &&
-                directions[to]?.contains(e['toDirection']) != true) ||
-            e['seconds'] is! int ||
-            (e['seconds'] as int) <= 0 ||
-            e['sourceRowId'] is! int) {
-          throw const FormatException('定向步行估值有误');
+    for (final raw in (data['walks'] as List).cast<Map<String, dynamic>>()) {
+      final from = raw['fromNode'] as String, to = raw['toNode'] as String;
+      if (!seen.add((from, to))) throw const FormatException('换乘方向重复');
+      final versions = profile?.forEdge(raw) ??
+          <ScopedWalk>[(row: raw, scope: WalkScope.both, days: null)];
+      for (final variant in versions) {
+        final item = variant.row;
+        final seconds = item['seconds'] as int?;
+        final basis = item['basis'] as String;
+        if (nodes[from]?.canBoard != true ||
+            nodes[to]?.canBoard != true ||
+            !network.allowsTransfer(from, to, item['kind'] as String) ||
+            (seconds == null) != (basis == 'unknown') ||
+            (seconds != null && seconds <= 0)) {
+          throw const FormatException('换乘记录有误');
         }
-      }
-      if (windows.isEmpty) throw const FormatException('换乘开放时间为空');
-      for (final window in windows) {
-        final start = window['startMinute'] as int? ?? 0;
-        final end = window['endMinute'] as int? ?? 2880;
-        if (start < 0 ||
-            end <= start ||
-            end > 2880 ||
-            (item.containsKey('entryWindows') &&
-                (window['startMinute'] == null ||
-                    window['endMinute'] == null))) {
-          throw const FormatException('换乘通道时间有误');
+        final windows =
+            (item['entryWindows'] as List? ?? const [{}]).cast<Map>();
+        final estimates =
+            (item['directionEstimates'] as List? ?? const []).cast<Map>();
+        final useFrom = estimates.any((e) => e['fromDirection'] != null);
+        final useTo = estimates.any((e) => e['toDirection'] != null);
+        if (useFrom) _approachSensitive.add(from);
+        for (final e in estimates) {
+          if ((e['fromDirection'] != null &&
+                  directions[from]?.contains(e['fromDirection']) != true) ||
+              (e['toDirection'] != null &&
+                  directions[to]?.contains(e['toDirection']) != true) ||
+              e['seconds'] is! int ||
+              (e['seconds'] as int) <= 0 ||
+              e['sourceRowId'] is! int) {
+            throw const FormatException('定向步行估值有误');
+          }
         }
-        final fixedTo = window['toDirection'] as String?;
-        if (fixedTo != null && directions[to]?.contains(fixedTo) != true) {
-          throw const FormatException('换乘通道指向未知方向');
-        }
-        final approaches = useFrom ? directions[from]! : const <String?>{null};
-        final exits =
-            useTo && fixedTo == null ? directions[to]! : <String?>{fixedTo};
-        for (final approach in approaches) {
-          for (final exit in exits) {
-            final matched = estimates.where((e) =>
-                (e['fromDirection'] == null ||
-                    e['fromDirection'] == approach) &&
-                (e['toDirection'] == null || e['toDirection'] == exit));
-            if (matched.length > 1) throw const FormatException('定向步行估值冲突');
-            final estimate = matched.firstOrNull;
-            (_walking[from] ??= []).add((
-              to: to,
-              seconds: estimate?['seconds'] as int? ?? seconds,
-              basis: basis,
-              kind: item['kind'] as String,
-              topologyStatus: item['topologyStatus'] as String? ?? 'candidate',
-              row: (estimate ?? item)['sourceRowId'] as int?,
-              opens: start * 60,
-              closes: end * 60,
-              fromDirection: approach,
-              toDirection: exit,
-            ));
+        if (windows.isEmpty) throw const FormatException('换乘开放时间为空');
+        for (final window in windows) {
+          final start = window['startMinute'] as int? ?? 0;
+          final end = window['endMinute'] as int? ?? 2880;
+          if (start < 0 ||
+              end <= start ||
+              end > 2880 ||
+              (item.containsKey('entryWindows') &&
+                  (window['startMinute'] == null ||
+                      window['endMinute'] == null))) {
+            throw const FormatException('换乘通道时间有误');
+          }
+          final fixedTo = window['toDirection'] as String?;
+          if (fixedTo != null && directions[to]?.contains(fixedTo) != true) {
+            throw const FormatException('换乘通道指向未知方向');
+          }
+          final approaches =
+              useFrom ? directions[from]! : const <String?>{null};
+          final exits =
+              useTo && fixedTo == null ? directions[to]! : <String?>{fixedTo};
+          for (final approach in approaches) {
+            for (final exit in exits) {
+              final matched = estimates.where((e) =>
+                  (e['fromDirection'] == null ||
+                      e['fromDirection'] == approach) &&
+                  (e['toDirection'] == null || e['toDirection'] == exit));
+              if (matched.length > 1) throw const FormatException('定向步行估值冲突');
+              final estimate = matched.firstOrNull;
+              (_walking[from] ??= []).add((
+                to: to,
+                seconds: estimate?['seconds'] as int? ?? seconds,
+                basis: basis,
+                kind: item['kind'] as String,
+                topologyStatus:
+                    item['topologyStatus'] as String? ?? 'candidate',
+                row: (estimate ?? item)['sourceRowId'] as int?,
+                opens: start * 60,
+                closes: end * 60,
+                scope: variant.scope,
+                days: variant.days,
+                fromDirection: approach,
+                toDirection: exit,
+              ));
+            }
           }
         }
       }
     }
+    profile?.validate();
   }
 
   /// Candidate departures by direction and next passenger stop. A terminal
@@ -506,11 +603,13 @@ class NetworkTimetable {
 
   // Walk-ready and just-alighted states differ: changing trains on the same
   // line requires a later departure. Staying aboard is one downstream scan.
-  Map<String, _Label> _search(CandidateStationGroup origin, int day, int minute,
+  _TimetableLabels _search(CandidateStationGroup origin, int day, int minute,
       int margin, int unknown,
       {Set<String>? targets,
       bool avoidDisputedBoardings = false,
-      Set<(String, String)> blocked = const <(String, String)>{}}) {
+      _Spur? spur,
+      bool firstOnly = false,
+      bool useTransferEstimates = false}) {
     if (day < 1 ||
         day > 7 ||
         minute < 0 ||
@@ -519,98 +618,88 @@ class NetworkTimetable {
         unknown <= 0) {
       throw ArgumentError('无效的星期、站台时间或换乘时间');
     }
+    if (useTransferEstimates && !hasTransferReference)
+      throw StateError('换乘估值尚未加载');
     final board = _boarding[day - 1];
-    final queue = PriorityQueue<_Label>(_Label.compare);
-    final best = <(String, bool, String?), _Label>{};
-    // An earlier arrival via a different platform need not dominate one
-    // with a shorter transfer. Keep that distinction only where required.
-    String? platform(String id, _Ride? ride) =>
-        _approachSensitive.contains(id) ? ride?.board.pattern.direction : null;
-    (String, bool, String?) keyOf(_Label x) =>
-        (x.id, x.ride != null, x.walk?.toDirection ?? platform(x.id, x.ride));
-    final found = <String, _Label>{};
-    void relax(_Label entry) {
-      final key = keyOf(entry);
-      final old = best[key];
-      if (old != null && _Label.compare(old, entry) <= 0) return;
-      best[key] = entry;
-      queue.add(entry);
-    }
-
+    final labels = _TimetableLabels(_approachSensitive, targets, spur);
     for (final id in origin.stationIds) {
-      relax(_Label(id, minute * 60, 0));
+      labels.add(_Label(id, minute * 60, 0));
     }
-    while (queue.isNotEmpty) {
-      final x = queue.removeFirst();
+    while (labels.queue.isNotEmpty) {
+      final x = labels.queue.removeFirst();
+      if (!labels.active(x) || labels.dominatedAtGoal(x)) continue;
+      if (labels.finish(x)) {
+        if (firstOnly && labels.destinations.isNotEmpty) break;
+        continue;
+      }
       final reboard = x.ride != null;
-      if (best[keyOf(x)] != x) continue;
-      found.putIfAbsent(x.id, () => x);
-      if (targets?.contains(x.id) == true) break;
-      for (final walk in _walking[x.id] ?? const <_Walk>[]) {
-        // The origin already seeds every boardable member of its group.
-        // A transfer needs an incoming ride. In particular, exit/re-entry
-        // edges cannot create a trip at 02:00 after rail service ends.
-        if (x.ride == null) break;
-        if (walk.fromDirection != null &&
-            walk.fromDirection != x.ride?.board.pattern.direction) continue;
-        if (blocked.contains((x.id, walk.to))) continue;
-        // Service-day clocks never wrap to the next day's opening. Closing
-        // is exclusive: the passage can no longer be entered at that time.
-        if (x.clock >= walk.closes) continue;
-        final entry = x.clock < walk.opens ? walk.opens : x.clock;
-        // No interchange buffer is required after the final walk.
-        final elapsed = (walk.seconds ?? unknown) +
-            (targets?.contains(walk.to) == true ? 0 : margin);
-        relax(_Label(walk.to, entry + elapsed, x.changes + 1,
-            prev: x, walk: walk, enteredAt: entry));
+      // An interchange requires an incoming train. Transfer entry is
+      // half-open; the clock never rolls over into tomorrow's timetable.
+      if (reboard) {
+        for (final walk in _walking[x.id] ?? const <_Walk>[]) {
+          if (walk.scope == WalkScope.optional && !useTransferEstimates ||
+              walk.scope == WalkScope.regular && useTransferEstimates ||
+              walk.days != null && !walk.days!.contains(day)) continue;
+          if (walk.fromDirection != null &&
+              walk.fromDirection != x.ride!.board.pattern.direction) continue;
+          if (x.clock >= walk.closes ||
+              spur != null && !spur.allows(x.walkCount, (x.id, walk.to)))
+            continue;
+          final entry = x.clock < walk.opens ? walk.opens : x.clock;
+          final duration = walk.seconds ?? unknown;
+          final buffer = targets?.contains(walk.to) == true ? 0 : margin;
+          labels.add(_Label(walk.to, entry + duration + buffer, x.changes + 1,
+              prev: x, walk: walk, enteredAt: entry, walkDuration: duration));
+        }
       }
       final ready = x.clock + (reboard ? (margin == 0 ? 1 : margin) : 0);
+      final changes = x.changes + (reboard ? 1 : 0);
+      final avoid = avoidDisputedBoardings ? _disputedRuns[x.id] : null;
       for (final entry in board[x.id] ?? const <_Board>[]) {
         final p = entry.pattern;
         if (x.walk?.toDirection != null && x.walk!.toDirection != p.direction)
           continue;
-        final avoid = avoidDisputedBoardings ? _disputedRuns[x.id] : null;
         final run = p.next(entry.at, ready, avoid);
         if (run == null) continue;
-        final changes = x.changes + (reboard ? 1 : 0);
         for (var i = entry.at + 1; i < p.nodes.length; i++) {
           final id = p.nodes[i];
           if (id == x.id) break;
           if (p.passing.contains(i)) continue;
-          final t = run[i + 2] * 60;
-          final old = best[(
-            id,
-            true,
-            _approachSensitive.contains(id) ? p.direction : null
-          )];
-          if (old != null &&
-              (old.clock < t || old.clock == t && old.changes <= changes))
+          final clock = run[i + 2] * 60;
+          if (labels.dominatedRide(id, p.direction, clock, changes, x))
             continue;
-          relax(_Label(id, t, changes,
+          labels.add(_Label(id, clock, changes,
               prev: x, ride: (board: entry, end: i, run: run)));
         }
-        // A later through train may beat changing from an earlier local.
-        // Traverse only its own marked continuation. The boundary is kept
-        // in the itinerary, never enqueued as a free platform transfer.
+        // A through train is a new ride segment with its own direction but
+        // without an additional boarding. Consider every distinct continuation.
         if (p.connections.isEmpty) continue;
-        final lead = p.next(entry.at, ready, avoid, throughOnly: true);
-        if (lead == null) continue;
-        final tail = p.connections[lead.first]!;
-        final seam = _Label(p.nodes.last, lead.last * 60, changes,
-            prev: x, ride: (board: entry, end: p.nodes.length - 1, run: lead));
-        for (var j = 1; j < tail.pattern.nodes.length; j++) {
-          relax(_Label(tail.pattern.nodes[j], tail.run[j + 2] * 60, changes,
-              prev: seam,
-              through: true,
-              ride: (
-                board: (pattern: tail.pattern, at: 0),
-                end: j,
-                run: tail.run
-              )));
+        for (final link in p.connections.entries) {
+          final lead = p.throughRuns[link.key]!;
+          if (lead[entry.at + 2] * 60 < ready ||
+              (avoid?.contains(lead.first) ?? false)) continue;
+          final tail = link.value;
+          final seam = _Label(p.nodes.last, lead.last * 60, changes,
+              prev: x,
+              ride: (board: entry, end: p.nodes.length - 1, run: lead));
+          for (var j = 1; j < tail.pattern.nodes.length; j++) {
+            final id = tail.pattern.nodes[j];
+            final end = tail.run[j + 2] * 60;
+            if (labels.dominatedRide(
+                id, tail.pattern.direction, end, changes, x)) continue;
+            labels.add(_Label(id, end, changes,
+                prev: seam,
+                through: true,
+                ride: (
+                  board: (pattern: tail.pattern, at: 0),
+                  end: j,
+                  run: tail.run
+                )));
+          }
         }
       }
     }
-    return found;
+    return labels;
   }
 
   TimetableOption _unpack(_Label end, int margin) {
@@ -627,6 +716,7 @@ class NetworkTimetable {
       final start = ride == null ? x.enteredAt! : ride.run[at! + 2] * 60;
       final reboard = ride != null && prev.ride != null && !x.through;
       final buffer = reboard || (walk != null && x != end) ? margin : 0;
+      final review = _reviewedClocks[ride?.run.first];
       reversed.add(TimetableStep._(
           names[prev.id]!.name,
           names[x.id]!.name,
@@ -645,11 +735,19 @@ class NetworkTimetable {
           p != null && ride!.end >= p.boardLimit ? ride.run[1] : null,
           reboard,
           x.through,
-          p?.posterKeys?[at!], [
-        if (p != null)
-          for (final i in p.passing)
-            if (i > at! && i < ride!.end) names[p.nodes[i]]!.name
-      ]));
+          review != null && ids.contains(review.node)
+              ? review.key
+              : p?.posterKeys?[at!],
+          p != null &&
+                  p.terminalEvents.contains(ride!.run.first) &&
+                  p.nodes.indexOf(ids.first, at! + 1) == -1
+              ? names[p.nodes.last]!.name
+              : null,
+          [
+            if (p != null)
+              for (final i in p.passing)
+                if (i > at! && i < ride!.end) names[p.nodes[i]]!.name
+          ]));
       x = prev;
     }
     final steps = reversed.reversed.toList();
@@ -667,88 +765,93 @@ class NetworkTimetable {
       CandidateStationGroup origin, int day, int minute,
       {int bufferSeconds = 0,
       int unknownWalkSeconds = 300,
-      bool avoidDisputedBoardings = false}) {
+      bool avoidDisputedBoardings = false,
+      bool useTransferEstimates = false}) {
     final found = _search(
         origin, day, minute, bufferSeconds, unknownWalkSeconds,
-        avoidDisputedBoardings: avoidDisputedBoardings);
+        avoidDisputedBoardings: avoidDisputedBoardings,
+        useTransferEstimates: useTransferEstimates);
     return {
       for (final g in network.stationGroups)
-        if (g != origin && g.stations.any((n) => found.containsKey(n.id))) g
+        if (g != origin &&
+            g.stations.any((n) => found.reached.containsKey(n.id)))
+          g
     };
   }
 
-  /// [minute] is on the selected service day. For example, 1448 means
-  /// 00:08 the following civil day, not the beginning of a new schedule.
+  /// Complete set of non-dominated (arrival, transfers, walking time)
+  /// profiles for this timetable. Equal cost triples have one representative.
+  List<TimetableOption> frontier(CandidateStationGroup origin,
+      CandidateStationGroup destination, int weekday, int minute,
+      {int bufferSeconds = 0,
+      int unknownWalkSeconds = 300,
+      bool avoidDisputedBoardings = false,
+      bool useTransferEstimates = false}) {
+    final targets = destination.stationIds.toSet();
+    if (origin.stationIds.any(targets.contains)) return [];
+    final result = _search(
+        origin, weekday, minute, bufferSeconds, unknownWalkSeconds,
+        targets: targets,
+        avoidDisputedBoardings: avoidDisputedBoardings,
+        useTransferEstimates: useTransferEstimates);
+    return [for (final end in result.destinations) _unpack(end, bufferSeconds)]
+      ..sort(_byArrival);
+  }
+
+  /// [minute] uses service-day time. 1448 is 00:08 on the following civil
+  /// day. Display limits never restrict the intermediate Pareto labels.
   List<TimetableOption> compare(CandidateStationGroup origin,
       CandidateStationGroup destination, int weekday, int minute,
       {int bufferSeconds = 0,
       int unknownWalkSeconds = 300,
       bool avoidDisputedBoardings = false,
       int maxRoutes = 3,
-      bool paretoOnly = false}) {
-    // Generate K route deviations by blocking each transfer edge from every
-    // accepted route, then retain only non-dominated time/transfer/walk
-    // profiles. This keeps the interface small while exposing Pareto options.
+      bool paretoOnly = false,
+      bool useTransferEstimates = false}) {
     if (maxRoutes < 1) throw ArgumentError.value(maxRoutes, 'maxRoutes');
     final targets = destination.stationIds.toSet();
     if (origin.stationIds.any(targets.contains)) return [];
-    TimetableOption? plan(Set<(String, String)> blocked) {
-      final found = _search(
+    TimetableOption? first(_Spur? spur) {
+      final search = _search(
           origin, weekday, minute, bufferSeconds, unknownWalkSeconds,
           targets: targets,
-          blocked: blocked,
-          avoidDisputedBoardings: avoidDisputedBoardings);
-      for (final id in targets) {
-        final result = found[id];
-        if (result != null) return _unpack(result, bufferSeconds);
-      }
-      return null;
+          spur: spur,
+          firstOnly: true,
+          avoidDisputedBoardings: avoidDisputedBoardings,
+          useTransferEstimates: useTransferEstimates);
+      final best = search.destinations.firstOrNull;
+      return best == null ? null : _unpack(best, bufferSeconds);
     }
 
-    final first = plan(const <(String, String)>{});
-    if (first == null) return [];
-    if (maxRoutes == 1) return [first];
-    final options = <TimetableOption>[first];
-    final candidates = <TimetableOption>[];
-    final seen = {first.via};
-    void addDeviations(TimetableOption route) {
-      for (final step in route.steps.where((s) => s.isWalk)) {
-        final other = plan({(step.nodeIds.first, step.nodeIds.last)});
-        if (other != null && seen.add(other.via)) candidates.add(other);
-      }
+    if (maxRoutes == 1) {
+      final result = first(null);
+      return [if (result != null) result];
     }
-
-    addDeviations(first);
-    while (options.length < maxRoutes && candidates.isNotEmpty) {
-      candidates.sort((a, b) {
-        final time = a.endSeconds.compareTo(b.endSeconds);
-        return time == 0 ? a.transfers.compareTo(b.transfers) : time;
-      });
-      final next = candidates.removeAt(0);
-      options.add(next);
-      addDeviations(next);
+    final profiles = frontier(origin, destination, weekday, minute,
+        bufferSeconds: bufferSeconds,
+        unknownWalkSeconds: unknownWalkSeconds,
+        avoidDisputedBoardings: avoidDisputedBoardings,
+        useTransferEstimates: useTransferEstimates);
+    if (paretoOnly || profiles.isEmpty)
+      return profiles.take(maxRoutes).toList();
+    if (profiles.first.transfers == 0) return profiles.take(maxRoutes).toList();
+    // Retain useful time alternatives (including ties) as well as the
+    // earliest service with the minimum number of changes. A slower walk
+    // trade-off must not hide the second-fastest connection.
+    final available = _alternatives([profiles.first], maxRoutes, first);
+    for (final profile in profiles) {
+      final path = _signature(profile);
+      if (!available.any((other) =>
+          other.transfers == profile.transfers &&
+          other.endSeconds == profile.endSeconds &&
+          other.walkSeconds == profile.walkSeconds &&
+          _samePath(_signature(other), path))) available.add(profile);
     }
-
-    final pareto = (paretoOnly
-            ? options.where((candidate) {
-                return !options.any((other) {
-                  if (identical(candidate, other)) return false;
-                  final dominates =
-                      other.elapsedSeconds <= candidate.elapsedSeconds &&
-                          other.transfers <= candidate.transfers &&
-                          other.walkSeconds <= candidate.walkSeconds;
-                  return dominates &&
-                      (other.elapsedSeconds < candidate.elapsedSeconds ||
-                          other.transfers < candidate.transfers ||
-                          other.walkSeconds < candidate.walkSeconds);
-                });
-              })
-            : options)
-        .toList();
-    pareto.sort((a, b) {
-      final time = a.endSeconds.compareTo(b.endSeconds);
-      return time == 0 ? a.transfers.compareTo(b.transfers) : time;
-    });
-    return pareto.take(maxRoutes).toList();
+    available.sort(_byArrival);
+    final selected = available.take(maxRoutes).toList();
+    final least = TimetableOption.fewestChanges(profiles)!;
+    if (!selected.any((r) => _fewestChanges(r, least) == 0))
+      selected.last = least;
+    return selected..sort(_byArrival);
   }
 }

@@ -25,6 +25,16 @@ https://github.com/Mick235711/Beijing-Subway-Tools/pull/31
 https://github.com/Mick235711/Beijing-Subway-Tools/blob/4a2dcec6f3a7f74e781a26691f22a65d3e1ede1f/data/beijing/line9.json5
 逐站原图来源和核验记录
 https://github.com/JackieWang61916/beijing_subway/tree/main/data/sources/line9_weekends_2026-12-27
+10 号线与全网换乘专项 · 2026 年 12 月 29 日
+按北京地铁官网 45 站、180 张站图核对。十里河内环双休日发车分钟采用修订版，环线接续按班序推定。逐站来源和指纹
+https://github.com/JackieWang61916/beijing_subway/tree/main/data/sources/line10_2026-12-29
+https://github.com/Mick235711/Beijing-Subway-Tools/issues/33
+https://github.com/Mick235711/Beijing-Subway-Tools/tree/17a3c350518d4acc848331bf575179cbe836f035
+历史图片仅供核对，不随包分发
+https://github.com/MuNingWang/beijing-subway-timetables/tree/974a979d8a522cb657be9c8c17796030d075fd3b
+分时换乘默认关闭。管庄、红庙和 10 个分时方向仅提供开源估值。反向步行按来源规则推算，实际换乘以站内指引为准。
+https://github.com/Mick235711/Beijing-Subway-Tools/commit/0916b740fde17ad9b9acbaf7b449c62e8ff3260f
+https://github.com/JackieWang61916/beijing_subway/tree/main/data/sources/network_2026-12-29
 北京地铁官方首末车与路线查询
 https://www.bjsubway.com/station/smcsj/
 https://map.bjsubway.com/

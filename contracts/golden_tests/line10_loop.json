@@ -1,0 +1,18 @@
+[
+  {"from":"十里河","to":"分钟寺","day":6,"query":370,"board":371,"end":373,"id":102445,"direction":"内环"},
+  {"from":"十里河","to":"分钟寺","day":7,"query":371,"board":371,"end":373,"id":102445,"direction":"内环"},
+  {"from":"十里河","to":"分钟寺","day":6,"query":372,"board":377,"end":380,"id":102446,"direction":"内环"},
+  {"from":"首经贸","to":"丰台站","day":1,"query":1425,"board":1425,"end":1428,"id":65824,"join":65839,"limitedTo":"巴沟","direction":"内环"},
+  {"from":"首经贸","to":"丰台站","day":6,"query":1424,"board":1424,"end":1428,"id":65544,"join":65559,"limitedTo":"巴沟","direction":"内环"},
+  {"from":"丰台站","to":"首经贸","day":5,"query":1381,"board":1381,"end":1385,"id":106348,"join":106365,"limitedTo":"车道沟","direction":"外环"},
+  {"from":"三元桥","to":"巴沟","day":1,"query":1394,"board":1394,"end":1423,"id":106359,"limitedTo":"巴沟","direction":"外环","warning":true},
+  {"from":"三元桥","to":"巴沟","day":1,"query":1394,"strict":true,"board":1398,"end":1426,"id":106360,"limitedTo":"车道沟","direction":"外环"},
+  {"from":"三元桥","to":"成寿寺","day":5,"query":1187,"board":1187,"end":1213,"id":65769,"limitedTo":"成寿寺","direction":"内环","warning":true},
+  {"from":"长春桥","to":"宋家庄","day":1,"query":1135,"board":1135,"end":1177,"id":106283,"join":106321,"limitedTo":"宋家庄","direction":"外环","warning":true},
+  {"from":"双井","to":"国贸","day":1,"query":504,"board":504,"end":507,"id":75310,"direction":"外环"},
+  {"from":"首经贸","to":"丰台站","day":6,"query":1425,"reachable":false},
+  {"from":"火器营","to":"长春桥","day":5,"query":1463,"board":1463,"end":1464,"id":106365,"limitedTo":"车道沟","direction":"外环"},
+  {"from":"火器营","to":"长春桥","day":6,"query":1462,"board":1462,"end":1464,"id":106087,"limitedTo":"车道沟","direction":"外环"},
+  {"from":"火器营","to":"长春桥","day":6,"query":1463,"reachable":false},
+  {"from":"三元桥","to":"巴沟","day":1,"query":465,"board":465,"end":493,"id":106110,"direction":"外环"}
+]

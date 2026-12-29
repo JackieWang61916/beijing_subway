@@ -28,5 +28,7 @@ flutter:
     - assets/official_operator_map.json
     - assets/network_timetable.json
     - assets/line9_weekend_reference.json
+    - assets/line10_loop_reference.json
+    - assets/network_transfer_reference.json
     - assets/credits.txt
 

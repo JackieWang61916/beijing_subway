@@ -6,9 +6,12 @@ class _TravelSettings {
     this.minute = 465,
     this.margin = 0,
     this.unknownMinutes = 5,
+    this.avoidDisputed = false,
+    this.estimates = false,
   });
 
   final int day, minute, margin, unknownMinutes;
+  final bool avoidDisputed, estimates;
   int get serviceMinute => NetworkTimetable.serviceMinuteOf(minute);
   String get bufferLabel => margin == 0 ? '换乘不预留' : '换乘 +${margin ~/ 60} 分钟';
 }
@@ -16,10 +19,12 @@ class _TravelSettings {
 class _TravelSettingsPanel extends StatefulWidget {
   const _TravelSettingsPanel({
     required this.initial,
+    required this.transferAvailable,
     required this.tripTitle,
     required this.compare,
   });
   final _TravelSettings initial;
+  final bool transferAvailable;
   final String tripTitle;
   final List<TimetableOption> Function(_TravelSettings) compare;
   @override
@@ -31,6 +36,8 @@ class _TravelSettingsPanelState extends State<_TravelSettingsPanel> {
   late int minute = widget.initial.minute;
   late int margin = widget.initial.margin;
   late int unknownMinutes = widget.initial.unknownMinutes;
+  late bool avoidDisputed = widget.initial.avoidDisputed;
+  late bool estimates = widget.initial.estimates && widget.transferAvailable;
 
   Future<void> _pickTime() async {
     final time = await showTimePicker(
@@ -55,6 +62,8 @@ class _TravelSettingsPanelState extends State<_TravelSettingsPanel> {
     minute: minute,
     margin: margin,
     unknownMinutes: unknownMinutes,
+    avoidDisputed: avoidDisputed,
+    estimates: estimates,
   );
   late List<TimetableOption> _options = widget.compare(draft);
   void _change(VoidCallback update) {
@@ -72,6 +81,8 @@ class _TravelSettingsPanelState extends State<_TravelSettingsPanel> {
       day = defaults.day;
       margin = defaults.margin;
       unknownMinutes = defaults.unknownMinutes;
+      avoidDisputed = false;
+      estimates = false;
     });
   }
 
@@ -389,6 +400,72 @@ class _TravelSettingsPanelState extends State<_TravelSettingsPanel> {
                             ),
                           const SizedBox(height: 23),
                           _preview(),
+                          const SizedBox(height: 14),
+                          Material(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(18),
+                            child: Column(
+                              children: [
+                                SwitchListTile.adaptive(
+                                  key: const Key('avoid-disputed'),
+                                  contentPadding: const EdgeInsets.symmetric(
+                                    horizontal: 14,
+                                    vertical: 2,
+                                  ),
+                                  value: avoidDisputed,
+                                  onChanged: (value) =>
+                                      _change(() => avoidDisputed = value),
+                                  title: const Text(
+                                    '避开争议上车',
+                                    style: TextStyle(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                  subtitle: const Text(
+                                    '跳过本站发车分钟或终点标记有冲突的班次。',
+                                    style: TextStyle(
+                                      color: transitMuted,
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                ),
+                                if (widget.transferAvailable) ...[
+                                  const Divider(
+                                    height: 1,
+                                    indent: 14,
+                                    endIndent: 14,
+                                  ),
+                                  SwitchListTile.adaptive(
+                                    key: const Key('walk-estimates'),
+                                    contentPadding: const EdgeInsets.symmetric(
+                                      horizontal: 14,
+                                      vertical: 2,
+                                    ),
+                                    value: estimates,
+                                    onChanged: (value) =>
+                                        _change(() => estimates = value),
+                                    title: const Text(
+                                      '使用分时换乘估值',
+                                      style: TextStyle(
+                                        fontSize: 15,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                    subtitle: const Text(
+                                      '按开源资料试算分时捷径和站台方向。实际耗时以现场为准。',
+                                      style: TextStyle(
+                                        color: transitMuted,
+                                        fontSize: 12,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
+                          if (!widget.transferAvailable)
+                            const MistNote('未加载分时换乘资料，按常规步行时间试算。'),
                           const SizedBox(height: 14),
                           const MistNote('日期按运营日选择，凌晨 3 点前按次日末班查询。节假日请核对运营公告。'),
                         ],

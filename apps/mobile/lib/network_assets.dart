@@ -54,17 +54,39 @@ class _NetworkAssets {
       final fixture = jsonDecode(
         await bundle.loadString('assets/network_timetable.json'),
       ) as Map<String, dynamic>;
-      try {
-        final reference = jsonDecode(
-          await bundle.loadString('assets/line9_weekend_reference.json'),
-        ) as Map<String, dynamic>;
-        preview = NetworkTimetable.fromJson(network, {
-          ...fixture,
-          'stationReference': reference,
-        });
-      } catch (error) {
-        debugPrint('9号线双休日站图暂不可用，使用冻结底表 $error');
-        preview = NetworkTimetable.fromJson(network, fixture);
+      final extras = <String, dynamic>{};
+      for (final (key, file) in const [
+        ('stationReference', 'line9_weekend_reference.json'),
+        ('loopReference', 'line10_loop_reference.json'),
+        ('transferReference', 'network_transfer_reference.json'),
+      ]) {
+        try {
+          extras[key] = jsonDecode(
+            await bundle.loadString('assets/$file'),
+          ) as Map<String, dynamic>;
+        } catch (error) {
+          debugPrint('无法读取站图 $file，保留其他可用来源 $error');
+        }
+      }
+      // Validate the normal path once. If a supplement fails, isolate it
+      // without losing the independently verified clocks for the other line.
+      for (final candidate in [
+        if (extras.length > 1) extras,
+        if (extras.length == 3)
+          for (final k in extras.keys)
+            Map<String, dynamic>.of(extras)..remove(k),
+        for (final e in extras.entries) {e.key: e.value},
+        const <String, dynamic>{},
+      ]) {
+        try {
+          preview = NetworkTimetable.fromJson(network, {
+            ...fixture,
+            ...candidate,
+          });
+          break;
+        } catch (error) {
+          debugPrint('补充数据校验失败 ${candidate.keys} $error');
+        }
       }
     } catch (error) {
       debugPrint('时刻表对比暂不可用 $error');

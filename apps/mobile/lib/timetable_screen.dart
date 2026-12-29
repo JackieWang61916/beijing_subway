@@ -44,6 +44,9 @@ class _RouteResultsState extends State<_RouteResults> {
           prefs.serviceMinute,
           bufferSeconds: prefs.margin,
           unknownWalkSeconds: prefs.unknownMinutes * 60,
+          avoidDisputedBoardings: prefs.avoidDisputed,
+          useTransferEstimates:
+              prefs.estimates && widget.assets.preview!.hasTransferReference,
         ) ??
         const [];
   }
@@ -66,6 +69,8 @@ class _RouteResultsState extends State<_RouteResults> {
       MaterialPageRoute(
         builder: (_) => _TravelSettingsPanel(
           initial: widget.settings,
+          transferAvailable:
+              widget.assets.preview?.hasTransferReference == true,
           tripTitle: _journeyTitle,
           compare: _compare,
         ),
@@ -88,9 +93,20 @@ class _RouteResultsState extends State<_RouteResults> {
     final evidenceTime = timed
         ? widget.assets.preview?.asOf
         : widget.assets.network.asOf;
+    final query = timed && _options.isNotEmpty ? _options[_selected] : null;
+    final service = widget.assets.preview;
+    final ring = query?.steps.any((s) => s.lineId == 'L10' && !s.isWalk) == true
+        ? service?.loopReviewedOn
+        : null;
+    final walking = query?.usesTransferEstimate == true
+        ? service?.transfersReviewedOn
+        : null;
     return MistNote(
       '数据可信度 · 候选时刻，逐车到发时间待核实\n'
-      '最近核验 ${evidenceTime ?? '未知'} · 请以站台信息为准',
+      '线网核验 ${evidenceTime ?? '未知'}'
+      '${ring == null ? "" : "\n10号线站图核验 $ring"}'
+      '${walking == null ? "" : "\n换乘估值核验 $walking"}'
+      ' · 请以站台信息为准',
     );
   }
 
@@ -351,13 +367,18 @@ class _RouteResultsState extends State<_RouteResults> {
     );
   }
 
-  Future<void> _openDetail(int index, VoidCallback showMap) async {
+  Future<void> _openDetail(
+    int index,
+    VoidCallback showMap, {
+    bool fromTimedSuggestion = false,
+  }) async {
     if (_byTime && _selected != index) setState(() => _selected = index);
+    final useTime = _byTime || fromTimedSuggestion;
     final map = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
         builder: (_) => _JourneyDetail(
-          option: _byTime ? _options[index] : null,
-          staticRoute: _byTime ? null : _fewest,
+          option: useTime ? _options[index] : null,
+          staticRoute: useTime ? null : _fewest,
           assets: widget.assets,
           origin: widget.origin.name,
           destination: widget.destination.name,
@@ -365,11 +386,20 @@ class _RouteResultsState extends State<_RouteResults> {
         ),
       ),
     );
-    if (mounted && map == true) showMap();
+    if (mounted && map == true) {
+      if (fromTimedSuggestion) {
+        setState(() {
+          _byTime = true;
+          _selected = index;
+        });
+      }
+      showMap();
+    }
   }
 
   Widget _staticContent(VoidCallback showMap) {
     final route = _fewest;
+    final scheduled = TimetableOption.fewestChanges(_options);
     if (route == null) {
       return const Padding(
         padding: EdgeInsets.all(20),
@@ -380,6 +410,43 @@ class _RouteResultsState extends State<_RouteResults> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (widget.assets.preview == null) const MistNote('时刻数据不可用，已显示少换乘路线。'),
+        if (scheduled != null &&
+            (scheduled.transfers != route.transferCount ||
+                scheduled.steps.any((s) => s.through))) ...[
+          Material(
+            color: mistIce,
+            borderRadius: BorderRadius.circular(15),
+            child: ListTile(
+              key: const Key('timed-fewest'),
+              onTap: () => _openDetail(
+                _options.indexOf(scheduled),
+                showMap,
+                fromTimedSuggestion: true,
+              ),
+              leading: const Icon(Icons.schedule_rounded, color: mistBlue),
+              title: Text(
+                '当前时刻 · ${scheduled.transfers == 0 ? (scheduled.steps.any((s) => s.through) ? '跨线直达' : '直达') : '最少换乘 ${scheduled.transfers} 次'}',
+                style: const TextStyle(
+                  fontWeight: FontWeight.w700,
+                  color: transitInk,
+                  fontSize: 15,
+                ),
+              ),
+              subtitle: Text(
+                '试算 ${serviceClock(scheduled.endSeconds ~/ 60)} 到达 · 查看乘车详情',
+              ),
+              trailing: const Icon(
+                Icons.chevron_right_rounded,
+                color: mistBlue,
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          const Text(
+            '静态线网参考',
+            style: TextStyle(color: transitMuted, fontSize: 13),
+          ),
+        ],
         const SizedBox(height: 9),
         _RouteSummary(
           route: route,
@@ -402,6 +469,7 @@ class _RouteResultsState extends State<_RouteResults> {
   Widget _timedContent(VoidCallback showMap) {
     final prefs = widget.settings;
     final first = _options.first.endSeconds;
+    final least = TimetableOption.fewestChanges(_options);
 
     final order = [
       _selected,
@@ -438,6 +506,21 @@ class _RouteResultsState extends State<_RouteResults> {
             ),
           ],
         ),
+        if (prefs.avoidDisputed || prefs.estimates)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Text(
+              [
+                if (prefs.avoidDisputed) '已避开争议上车',
+                if (prefs.estimates) '分时换乘试算',
+              ].join(' · '),
+              style: const TextStyle(
+                color: mistBlue,
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
         for (final i in order) ...[
           _TripCard(
             key: Key('option-$i'),
@@ -447,6 +530,9 @@ class _RouteResultsState extends State<_RouteResults> {
             selected: i == _selected,
             badge: _options[i].endSeconds == first
                 ? (i == 0 ? '最快' : '并列最快')
+                : identical(least, _options[i]) &&
+                      least!.transfers < _options.first.transfers
+                ? (least.transfers == 0 ? '直达' : '换乘最少')
                 : null,
             onSelect: () {
               if (i == _selected) {
@@ -738,7 +824,7 @@ class _TripCard extends StatelessWidget {
           child: InkWell(
             onTap: onSelect,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 11, 11, 4),
+              padding: const EdgeInsets.fromLTRB(16, 10, 11, 4),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -801,7 +887,7 @@ class _TripCard extends StatelessWidget {
                       const SizedBox(width: 4),
                     ],
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 6),
                   LineStrip([
                     for (final s in rides)
                       (
@@ -809,7 +895,7 @@ class _TripCard extends StatelessWidget {
                         color: assets.lineColor(s.lineId),
                       ),
                   ]),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 7),
                   Row(
                     children: [
                       Expanded(
@@ -859,10 +945,20 @@ class _TripCard extends StatelessWidget {
                       padding: const EdgeInsets.only(top: 8),
                       child: Text(
                         option.noSlackAt.isEmpty
-                            ? '9号线按双休日站图分钟试算'
-                            : '9号线按双休日站图试算 · ${option.noSlackAt.join('、')}换乘无余量，建议提前出发',
+                            ? '${option.postedMinuteScope}按双休日站图分钟试算'
+                            : '${option.postedMinuteScope}按双休日站图试算 · ${option.noSlackAt.join('、')}换乘无余量，建议提前出发',
                         style: minor,
                       ),
+                    ),
+                  if (option.usesTransferEstimate)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: Text('含开源换乘估值，请结合站内通行情况预留时间', style: minor),
+                    ),
+                  if (option.usesInferredLoop)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: Text('环线接续为推定，请核对终点', style: minor),
                     ),
                   for (final warning in option.boardingWarnings)
                     Padding(

@@ -202,6 +202,7 @@ sources:
     evidence_level: "C"
     fields: ["站图来源链接", "历史图片 SHA-256"]
     retrieval_status: "pinned_hash_comparison_only"
+    notes: "2026-12-29 重新获取 10 号线和 13 号线、首都机场线共 258 张十月原图，只用于历史比对。对应原始图片指纹分别见 line10_2026-12-29 及 station_trials_2026-12-29。"
     license_status: "未确认许可，仅供比对"
 
   - id: bjsubway_line9_station_charts_20261227
@@ -224,6 +225,48 @@ sources:
     license_status: "MIT，第三方原始资料另审"
     retrieval_status: "pinned_commit_snapshot_archived"
     notes: "PR #31 已于 2026-12-19 合入。对照首版、修订版及随后的三次快照，终点仅按上游参考偏移进行估算。"
+
+  - id: bjsubway_line10_station_charts_20261229
+    name: "10号线双向站图与首末班、路线对照"
+    source_url: "https://www.bjsubway.com/api/guanwang/v2/lineStations"
+    provider: "北京市地铁运营有限公司"
+    collected_at: "2026-12-29"
+    verified_at: "2026-12-29"
+    evidence_level: "A"
+    license_status: "站图及规划原文不随仓库发布"
+    retrieval_status: "180_station_posters_204_route_queries_hashed"
+    notes: "官方回复没有可达性结论。明细见 line10_2026-12-29/receipts.jsonl 与 route_receipts.jsonl。"
+
+  - id: bjsubway_station_trials_20261229
+    name: "13号线及首都机场线对照试算"
+    source_url: "https://www.bjsubway.com/station/smcsj/"
+    provider: "北京市地铁运营有限公司"
+    collected_at: "2026-12-29"
+    verified_at: "2026-12-29"
+    evidence_level: "A"
+    retrieval_status: "78_station_posters_with_6_manual_transcripts"
+    license_status: "未确认再发布许可，逐图对照见 station_trials_2026-12-29/receipts.jsonl"
+    notes: "仅核验，西直门汇总与站图冲突。航站楼进城发车分钟不能推导出城到达。"
+
+  - id: beijing_subway_tools_17a3c350
+    name: "Beijing-Subway-Tools 北京 29 条线路文件与交路勘误"
+    source_url: "https://github.com/Mick235711/Beijing-Subway-Tools/tree/17a3c350518d4acc848331bf575179cbe836f035/data/beijing"
+    provider: "Mick235711"
+    collected_at: "2026-12-29"
+    evidence_level: "C"
+    license_status: "MIT，第三方原始资料另审"
+    retrieval_status: "29_timetable_blobs_matched_with_snapshot"
+    notes: "多版本与修订说明见 line10_2026-12-29/README.md 和 station_trials_2026-12-29/README.md。"
+
+  - id: beijing_subway_tools_transfers_20261229
+    name: "分时换乘与 22 号线站台方向估值"
+    source_url: "https://github.com/Mick235711/Beijing-Subway-Tools/commit/0916b740fde17ad9b9acbaf7b449c62e8ff3260f"
+    provider: "Mick235711"
+    collected_at: "2026-12-29"
+    evidence_level: "C"
+    retrieval_status: "14_directed_estimates_checked"
+    license_status: "MIT，第三方资料权利独立核验"
+    notes: "来源规范和文件哈希见 network_2026-12-29/receipts.jsonl。估值默认关闭。"
 
 references:
   - id: trufi_core

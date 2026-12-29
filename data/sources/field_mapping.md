@@ -109,3 +109,20 @@ Source: china_transit_osm_odbl_2026_12_03
 10. evidence_record / source_artifact
 
 The current network.schema.json does not yet model all these entities. Any future schema migration must be accompanied by Python and Dart contract tests.
+
+## 2026-12-29 Beijing offline references
+
+| Input | SQLite | Transient engine key | Scope |
+| --- | --- | --- | --- |
+| `network_timetable.json` | `timetable_package` | original V11 document | Frozen departure candidates. Service minutes after midnight remain above 1439. |
+| `line9_weekend_reference.json` | `station_reference` | `stationReference` | Weekend station departures and estimated terminals. |
+| `line10_loop_reference.json` | `loop_reference` | `loopReference` | A single checked poster departure, three terminal marker warnings, 27 boundary discrepancies. |
+| `network_transfer_reference.json` | `transfer_reference` | `transferReference` | Ten time-limited transfer directions and four revised platform directions. Opt-in only. |
+
+Each reference binds the same original V11 bytes. A temporary timetable view can use
+station minutes, while the source clock, event ID, ride direction and evidence stay
+auditable. Loop suffix copies do not introduce new boarding events. The interval end
+for the upstream shortcut is an inclusive minute. Its normalized counterpart is
+exclusive. An operator gate restricts both ordinary and optional transfers.
+The separate 13/airport comparison is offline research and is not loaded as a
+supplement. See [replay instructions](../../creativelog/2026-12-29-network.md).

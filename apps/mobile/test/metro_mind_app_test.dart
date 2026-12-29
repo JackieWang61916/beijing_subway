@@ -22,6 +22,8 @@ class _LocalFixtureBundle extends CachingAssetBundle {
       'assets/official_operator_map.json',
       'assets/network_timetable.json',
       'assets/line9_weekend_reference.json',
+      'assets/line10_loop_reference.json',
+      'assets/network_transfer_reference.json',
     ])
       key: File(key).readAsStringSync(),
   };
@@ -81,6 +83,153 @@ Future<void> _tapMapStation(WidgetTester tester, String name) async {
 }
 
 void main() {
+  testWidgets(
+    'a later direct train appears under fewer changes with a timed handoff',
+    (tester) async {
+      await _openApp(tester);
+      await _tapMapStation(tester, '阎村东');
+      await tester.tap(find.text('设为起点'));
+      await tester.pumpAndSettle();
+      await _tapMapStation(tester, '国家图书馆');
+      await tester.tap(find.text('设为终点'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('少换乘'));
+      await tester.pumpAndSettle();
+      final link = find.byKey(const Key('timed-fewest'));
+      expect(link, findsOneWidget);
+      expect(find.textContaining('跨线直达'), findsWidgets);
+      await tester.tap(link);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('无需下车'), findsWidgets);
+      expect(find.text('09:00'), findsWidgets);
+    },
+  );
+  testWidgets(
+    'walking estimates are opt-in, replan immediately, and can reset',
+    (tester) async {
+      await _openApp(tester);
+      await _tapMapStation(tester, '天安门西');
+      await tester.tap(find.text('设为起点'));
+      await tester.pumpAndSettle();
+      await _tapMapStation(tester, '阜成门');
+      await tester.tap(find.text('设为终点'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('travel-settings')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('07:45').last);
+      await tester.pumpAndSettle();
+      Navigator.of(tester.element(find.text('到达起点站台的时间')))
+          .pop(const TimeOfDay(hour: 11, minute: 40));
+      await tester.pumpAndSettle();
+      expect(find.text('12:02'), findsWidgets);
+      final toggle = find.byKey(const Key('walk-estimates'));
+      await tester.ensureVisible(toggle);
+      await tester.tap(toggle);
+      await tester.pumpAndSettle();
+      expect(find.text('11:54'), findsWidgets);
+      await tester.tap(find.text('应用设置'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('含开源换乘估值'), findsWidgets);
+      await tester.tap(find.byKey(const Key('travel-settings')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('重置'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('应用设置'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('含开源换乘估值'), findsNothing);
+    },
+  );
+  testWidgets(
+    'Line 10 weekday warning can exclude only the disputed boarding',
+    (tester) async {
+      await _openApp(tester);
+      await _tapMapStation(tester, '三元桥');
+      await tester.tap(find.text('设为起点'));
+      await tester.pumpAndSettle();
+      await _tapMapStation(tester, '巴沟');
+      await tester.tap(find.text('设为终点'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('travel-settings')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('07:45').last);
+      await tester.pumpAndSettle();
+      Navigator.of(tester.element(find.text('到达起点站台的时间')))
+          .pop(const TimeOfDay(hour: 23, minute: 14));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('相邻站色标指向巴沟'), findsWidgets);
+      final toggle = find.byKey(const Key('avoid-disputed'));
+      await tester.ensureVisible(toggle);
+      await tester.tap(toggle);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('相邻站色标指向巴沟'), findsNothing);
+      await tester.tap(find.text('应用设置'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('23:14 上车'), findsNothing);
+    },
+  );
+  testWidgets('Line 10 weekend uses the checked station minute', (
+    tester,
+  ) async {
+    await _openApp(tester);
+    await _tapMapStation(tester, '十里河');
+    await tester.tap(find.text('周日'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('内环 06:11'), findsOneWidget);
+    await tester.tap(find.text('设为起点'));
+    await tester.pumpAndSettle();
+    await _tapMapStation(tester, '分钟寺');
+    await tester.tap(find.text('设为终点'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('travel-settings')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('周六'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('07:45').last);
+    await tester.pumpAndSettle();
+    Navigator.of(tester.element(find.text('到达起点站台的时间')))
+        .pop(const TimeOfDay(hour: 6, minute: 10));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('应用设置'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('06:11 上车'), findsOneWidget);
+    expect(find.textContaining('10号线十里河按双休日站图'), findsWidgets);
+    expect(find.textContaining('10号线站图核验 2026-12-29'), findsOneWidget);
+    expect(find.textContaining('9号线按双休日站图'), findsNothing);
+    await tester.tap(find.byKey(const Key('option-0')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('10号线十里河按双休日站图'), findsWidgets);
+  });
+  testWidgets('Line 10 terminal conflicts are weekday and station specific', (
+    tester,
+  ) async {
+    await _openApp(tester);
+    await _tapMapStation(tester, '三元桥');
+    await tester.tap(find.text('周五'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('相邻站色标指向成寿寺'), findsOneWidget);
+    expect(find.textContaining('相邻站色标指向巴沟'), findsOneWidget);
+    await tester.tap(find.text('周日'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('相邻站色标'), findsNothing);
+  });
+  testWidgets('a broken loop supplement keeps valid Line 9 clocks', (
+    tester,
+  ) async {
+    final bundle = _LocalFixtureBundle()
+      ..files['assets/line10_loop_reference.json'] = '{}';
+    await tester.pumpWidget(MetroMindApp(assetBundle: bundle));
+    await tester.pumpAndSettle();
+    await _tapMapStation(tester, '十里河');
+    await tester.tap(find.text('周六'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('10号线站图未通过校验'), findsOneWidget);
+    await tester.tap(find.text('设为起点'));
+    await tester.pumpAndSettle();
+    await _tapMapStation(tester, '郭公庄');
+    await tester.tap(find.text('周六'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('双休日站图 · 12 月核验'), findsOneWidget);
+  });
   testWidgets(
     'Line 9 Saturday uses the posted clock and explains the estimate',
     (tester) async {

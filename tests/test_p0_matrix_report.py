@@ -48,17 +48,57 @@ def test_final_report_covers_every_ordered_pair_twice_for_every_day_and_assumpti
     assert report["orderedPairs"] == 440 * 439
     assert report["baselineDatePairs"] == 4 * 440 * 439
     assert report["checks"] == 2 * 4 * 4 * 440 * 439 and report["mismatches"] == 0
-    assert {(r["scenario"], r["day"]) for r in report["rows"]} == {
-        (s, d) for s in SCENARIOS for d in DATES
-    }
+    assert {(r["scenario"], r["day"]) for r in report["rows"]} == {(s, d) for s in SCENARIOS for d in DATES}
     assert all(
         r["mismatches"] == 0 and r["checks"] == 2 * 440 * 439 and r["forwardSearches"] > 0
         for r in report["rows"]
     )
-    assert (
-        report["physicalTripIdentity"] == "not_proven" and report["productionPromotionAllowed"] is False
-    )
+    assert report["physicalTripIdentity"] == "not_proven" and report["productionPromotionAllowed"] is False
     changes = {
         s: sum(r["earlierThanDefault"] for r in report["rows"] if r["scenario"] == s) for s in SCENARIOS
     }
     assert changes == dict(standard=0, cautious=13858, margin=262620, slow_walk=58630)
+
+
+def test_optional_lookup_retains_direction_and_rejects_unverified_deltas(tmp_path):
+    from tools.data_pipeline.p0_matrix_report import add_estimates
+
+    data = dict(
+        stations=["甲", "乙"],
+        days=list(DATES.values()),
+        index=[-1, 0, 1, -1],
+        profiles=[[1438] * 16, [1200] * 16],
+    )
+    f = tmp_path / "changes.csv"
+
+    def write(before, after, minutes):
+        with f.open("w", encoding="utf-8-sig", newline="") as stream:
+            wr = csv.writer(stream)
+            wr.writerow(["日期组", "起点", "终点", "默认最晚站台时间", "分时估算最晚站台时间", "差值（分）"])
+            wr.writerow(["周一至周四", "甲", "乙", before, after, minutes])
+        return {
+            "csvSha256": hashlib.sha256(f.read_bytes()).hexdigest(),
+            "changedDatePairs": 1,
+            "changedOD": 1,
+            "mismatches": 0,
+            "measured": False,
+            "defaultEnabled": False,
+            "productionPromotionAllowed": False,
+            "checks": 16,
+            "sourceSha256": {},
+        }
+
+    report = write("23:58", "次日 00:01", 3)
+    assert add_estimates(data, f, report, {"sourceSha256": {}}) == {4: 1441}
+    for doc in [
+        dict(report, defaultEnabled=True),
+        dict(report, measured=True),
+        dict(report, changedOD=2),
+        dict(report, checks=8),
+        dict(report, sourceSha256={"other": "invalid"}),
+    ]:
+        with pytest.raises(ValueError):
+            add_estimates(data, f, doc, {"sourceSha256": {}})
+    for doc in [write("23:57", "次日 00:01", 4), write("23:58", "23:59", 3)]:
+        with pytest.raises(ValueError):
+            add_estimates(data, f, doc, {"sourceSha256": {}})

@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MetroMind · 发车分钟对照</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f6fa;color:#122d45;font:15px/1.6 "Microsoft YaHei",system-ui,sans-serif}
+main{max-width:910px;margin:auto;padding:24px 20px 56px}
+header,.head{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+header{margin:0 0 22px;font-size:14px}header strong{font-size:20px}header span,small{color:#476079}
+section{padding:26px;border-radius:21px;background:white;border:1px solid #dce5ee;margin-bottom:18px}
+h1,h2,p{margin:0}h1{font-size:24px}h2{font-size:19px}
+small{font-size:13px}.study{color:#8a4a06;border-radius:8px;background:#fff2d9;padding:4px 10px;font-size:13px}
+label{font-size:13px;font-weight:600;display:block}
+form,.pair{display:grid;gap:12px;grid-template-columns:1fr 1fr}
+form{grid-template-columns:2fr 1.2fr 1fr;margin:20px 0}
+input,select,button{font:inherit;border-radius:10px;color:#143557;cursor:pointer;background:#f5f8fb;border:1px solid #cfdde8;padding:8px 10px;min-height:44px}
+input,select{font-size:16px;display:block;margin-top:5px;min-width:0;width:100%}
+button{font-size:14px;font-weight:600}button:focus-visible,select:focus,input:focus{outline:3px solid #38a5a0;outline-offset:2px}
+[aria-pressed=true]{background:#08796b;color:white;border-color:#08796b}
+.pair>div{padding:18px;background:#193b5b;color:white;border-radius:16px}
+.pair>div+div{background:#e7f6f2;color:#07554c}
+.pair b{font-size:36px;line-height:1.4;display:block;letter-spacing:-1px}
+.pair span,.pair em{font-size:14px;font-style:normal;display:block}
+#note{line-height:1.65;font-size:14px;padding:14px 0;color:#475f74}
+#note strong{color:#8a4a06} .line{height:1px;background:#dce6ee;margin:6px 0 16px}
+.scroller{max-height:350px;overflow:auto;margin:10px 0 12px}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+td,th{text-align:left;white-space:nowrap;text-overflow:ellipsis;padding:8px 9px;border-bottom:1px solid #e5edf4}
+th{background:#f4f7fa;color:#3b566d;position:sticky;top:0}
+.target{background:#fff6e3}.changed{color:#08776b;font-weight:700}
+.nav{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0}
+.blurb{background:#f5f8fb;padding:13px 16px;border-radius:12px;font-size:14px}
+footer{text-align:center;color:#577088;font-size:13px}
+@media(max-width:570px){
+main{padding:16px 9px 34px}section{padding:16px 13px}header{padding:0 5px;margin-bottom:14px}
+form{grid-template-columns:1.3fr 1fr;gap:10px;margin:14px 0}form label:first-child{grid-column:1/3}
+h1{font-size:21px}h2{font-size:17px}.pair{gap:7px}.pair>div{padding:12px}
+.pair b{font-size:28px}.pair span,.pair em{font-size:12px}td,th{font-size:13px;padding:7px 4px}
+button{font-size:13px;padding:7px 8px}header strong{font-size:18px}
+}
+</style>
+<main>
+<header><strong>MetroMind</strong><span>北京地铁 · 核验于 2026-12-29</span></header>
+<section>
+<div class="head"><h1>发车分钟对照</h1><span class="study">仅核验 · App 未启用</span></div>
+<small>13 号线西直门与首都机场线进城方向 · 共 6 张站图</small>
+<form id="form">
+<label>上车站与方向<select id="station"></select></label>
+<label>日期组<select id="group"></select></label>
+<label>到达站台<input id="clock" type="time" required value="23:34"></label>
+</form>
+<div class="pair" aria-live="polite">
+<div><span>冻结底表 · 下一班</span><b id="base"></b><em id="bs"></em></div>
+<div><span>官网站图 · 下一班</span><b id="posted"></b><em id="ps"></em></div>
+</div>
+<div id="note"></div>
+<div class="line"></div>
+<div class="head"><h2 id="subtitle"></h2><button type="button" id="only" aria-pressed="true">只看差异</button></div>
+<div class="scroller" tabindex="0" aria-label="发车分钟对照表">
+<table><thead><tr><th>底表</th><th>站图</th><th>交路</th><th>首事件 ID</th></tr></thead><tbody id="minutes"></tbody></table>
+</div>
+<small>高亮行是按所选时间可遇到的下一班。停靠序号用于核对候选班次，不能据此认定实际列车身份。</small>
+</section>
+<section>
+<div class="head"><h2>末班接续会怎么变</h2><span class="study">对照试算 · 非出行承诺</span></div>
+<p id="effect"></p>
+<div class="nav" id="dates"></div>
+<div class="scroller" tabindex="0" aria-label="变化站对">
+<table><thead><tr><th>起点</th><th>终点</th><th>默认</th><th>对照</th><th>差值</th></tr></thead><tbody id="differences"></tbody></table>
+</div>
+<p class="blurb">工作日从新街口 23:26 上车，23:28 到西直门。按 6 分钟换乘估值，刚好到 23:34。底表列 23:33，站图列 23:34。两者会让部分路线的最晚出发时间相差 8 分钟。这次换乘没有余量，建议提前到站。</p>
+</section>
+<footer>本页完全离线。请按现场指引乘车，节假日及临时运行图需另行确认。</footer>
+</main>
+<script id="data" type="application/json">__TRIAL__</script>
+<script>
+const data=JSON.parse(document.getElementById('data').textContent)
+const $=id=>document.getElementById(id)
+const names=['西直门','三元桥','2号航站楼']
+const days=new Map([[1,'周一至周四'],[5,'周五'],[6,'周六'],[7,'周日']])
+const fmt=m=>(m>=1440?'次日 ':'')+String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0')
+function add(parent,cells,change,active=false){
+  const tr=parent.insertRow()
+  if(active)tr.className='target'
+  for(const [index,value] of cells.entries()){
+    const td=tr.insertCell()
+    td.textContent=value
+    if(index===change)td.className='changed'
+  }
+}
+for(const name of names)$('station').add(new Option(name+(name==='西直门'?' · 13 号线东行':' · 机场线进城'),name))
+for(const [num,day] of days){
+ const btn=document.createElement('button')
+ btn.textContent=day
+ btn.onclick=()=>compare(num)
+ btn.value=num
+ $('dates').append(btn)
+}
+function compare(day){
+ for(const btn of $('dates').children)btn.setAttribute('aria-pressed',String(Number(btn.value)===day))
+ const records=data.changes.filter(row=>row[0]===day)
+ $('effect').textContent=days.get(day)+'共有 '+records.length+' 个有向站对有变化。下表同时考虑 6 张站图，其余换乘条件保持默认。'
+ $('differences').replaceChildren()
+ for(const [d,a,b,x,y] of records)add($('differences'),[a,b,fmt(x),fmt(y),(y>x?'+':'')+(y-x)+' 分'],4)
+}
+function refresh(){
+ const r=data.tables.find(t=>t.station===$('station').value&&t.dateGroup===$('group').value)
+ const time=$('clock').value.split(':').map(Number)
+ const query=time[0]*60+time[1]+(time[0]<3?1440:0)
+ const first=r.clocks.find(v=>v[0]>=query),second=r.clocks.find(v=>v[1]>=query)
+ for(const [v,k,label,hint] of [[first,0,'base','bs'],[second,1,'posted','ps']]){
+  $(label).textContent=v?fmt(v[k]):'—'
+  $(hint).textContent=v?(v[3]+' · 候车 '+(v[k]-query)+' 分'):'该日无后续班次'
+ }
+ $('note').textContent=r.lineId==='L13'?'官网汇总列首班 05:34、全程末班 22:41、霍营末班 23:54。两张站图均晚 1 分钟。其余班次逐条比对，不按统一差值推算。':'周五与其他日期班次数不同。仅对照进城发车，不调整出城到达航站楼的分钟。'
+ $('subtitle').textContent=r.clocks.filter(v=>v[0]!==v[1]).length+' 处差异 / '+r.clocks.length+' 班'
+ $('minutes').replaceChildren()
+ let active=null
+ for(const v of r.clocks){
+  if($('only').getAttribute('aria-pressed')==='true'&&v[0]===v[1])continue
+  add($('minutes'),[fmt(v[0]),fmt(v[1]),v[3],v[2]],v[0]!==v[1]?1:-1,v===first||v===second)
+  if(!active&&(v===first||v===second))active=$('minutes').lastElementChild
+ }
+ const wrap=$('minutes').closest('.scroller')
+ wrap.scrollTop=0
+ if(active)wrap.scrollTop=Math.max(0,active.getBoundingClientRect().top-wrap.getBoundingClientRect().top-60)
+}
+function station(){
+ const city=$('station').value==='西直门'
+ $('group').replaceChildren()
+ for(const d of city?['工作日','双休日']:['平常日','星期五'])$('group').add(new Option(d==='平常日'?'周一至周四、周末':d,d))
+ $('clock').value=city?'23:34':$('station').value==='三元桥'?'08:02':'07:44'
+ refresh()
+}
+$('form').onsubmit=e=>{e.preventDefault();refresh()}
+$('station').onchange=station
+$('group').onchange=refresh
+$('clock').oninput=refresh
+$('only').onclick=()=>{$('only').setAttribute('aria-pressed',String($('only').getAttribute('aria-pressed')!=='true'));refresh()}
+station()
+compare(1)
+</script>
+</html>

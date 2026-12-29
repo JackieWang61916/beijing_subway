@@ -153,7 +153,13 @@ def test_forward_and_reverse_reports_pin_the_same_weekend_reference(verified):
     view, signatures = load_schedules(ASSETS)
     assert signatures[ASSET] == digest(ASSETS / ASSET)
     assert signatures["network_timetable.json"] == ref["baseTimetableSha256"]
-    assert view == reference_view(base, ref)
+    from tools.data_pipeline.line10_loop import ASSET as LOOP_ASSET, line10_view
+
+    if (ASSETS / LOOP_ASSET).is_file():
+        assert signatures[LOOP_ASSET] == digest(ASSETS / LOOP_ASSET)
+        assert view == line10_view(base, json.loads((ASSETS / LOOP_ASSET).read_bytes()), station_reference=ref)
+    else:
+        assert view == reference_view(base, ref)
 
 
 def test_release_matches_reference_while_base_is_byte_identical(verified, tmp_path):

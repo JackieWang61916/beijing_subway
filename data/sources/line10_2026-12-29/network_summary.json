@@ -1,0 +1,153 @@
+{
+  "checkedOn": "2026-12-29",
+  "boundaryStatus": {
+    "match": 4020,
+    "last_diff+full_last_diff": 20,
+    "first_diff": 90,
+    "last_diff": 6,
+    "first_diff+last_diff+full_last_diff": 32,
+    "terminal_only": 8,
+    "no_public_boundary": 104
+  },
+  "earliestArrivalChecks": 800,
+  "operatorLineCount": 29,
+  "localLineCount": 29,
+  "transferPairs": 265,
+  "plannerTransferPairs": 256,
+  "legacyTransferPairs": 116,
+  "legacyGapMatches": 5,
+  "throughLinks": 15,
+  "withheldThroughLinks": 3,
+  "operatorRequests": 200,
+  "operatorPairsWithInvariantPlans": 40,
+  "officialReachKnown": 0,
+  "inconsistentOperatorRequests": 25,
+  "timedComparisons": {
+    "07:45": {
+      "localOptions": 160,
+      "linesMatched": 132,
+      "comparable": 140,
+      "sameLegsComparable": 118,
+      "sameLegsMedianWaitingSec": 180.0,
+      "sameLegsMedianAbsoluteRideDeltaSec": 39.0,
+      "sameLegsWithWalk": 42,
+      "sameLegsMedianAbsoluteWalkVsPlannerGapSec": 120.0,
+      "medianSignedDeltaSec": 180.0,
+      "medianAbsoluteDeltaSec": 210.0
+    },
+    "12:00": {
+      "localOptions": 160,
+      "linesMatched": 132,
+      "comparable": 140,
+      "sameLegsComparable": 116,
+      "sameLegsMedianWaitingSec": 315.0,
+      "sameLegsMedianAbsoluteRideDeltaSec": 47.0,
+      "sameLegsWithWalk": 38,
+      "sameLegsMedianAbsoluteWalkVsPlannerGapSec": 142.0,
+      "medianSignedDeltaSec": 300.0,
+      "medianAbsoluteDeltaSec": 300.0
+    },
+    "18:00": {
+      "localOptions": 160,
+      "linesMatched": 142,
+      "comparable": 140,
+      "sameLegsComparable": 126,
+      "sameLegsMedianWaitingSec": 180.0,
+      "sameLegsMedianAbsoluteRideDeltaSec": 48.0,
+      "sameLegsWithWalk": 46,
+      "sameLegsMedianAbsoluteWalkVsPlannerGapSec": 120.0,
+      "medianSignedDeltaSec": 240.0,
+      "medianAbsoluteDeltaSec": 270.0
+    },
+    "22:00": {
+      "localOptions": 152,
+      "linesMatched": 126,
+      "comparable": 132,
+      "sameLegsComparable": 110,
+      "sameLegsMedianWaitingSec": 180.0,
+      "sameLegsMedianAbsoluteRideDeltaSec": 51.0,
+      "sameLegsWithWalk": 30,
+      "sameLegsMedianAbsoluteWalkVsPlannerGapSec": 142.0,
+      "medianSignedDeltaSec": 270.0,
+      "medianAbsoluteDeltaSec": 300.0
+    },
+    "23:45": {
+      "localOptions": 2,
+      "linesMatched": 2,
+      "comparable": 2,
+      "sameLegsComparable": 2,
+      "sameLegsMedianWaitingSec": 0.0,
+      "sameLegsMedianAbsoluteRideDeltaSec": 20.0,
+      "sameLegsWithWalk": 0,
+      "sameLegsMedianAbsoluteWalkVsPlannerGapSec": null,
+      "medianSignedDeltaSec": 0.0,
+      "medianAbsoluteDeltaSec": 0.0
+    }
+  },
+  "directedChecks": 5408480,
+  "cutoffsChecked": 160,
+  "stationGroups": 440,
+  "sensitivityChecks": 960,
+  "sensitivityChanged": 70,
+  "detailRowsMatched": 1515,
+  "detailMissing": [
+    [
+      "亦庄T1线",
+      "定海园"
+    ],
+    [
+      "亦庄T1线",
+      "定海园西"
+    ],
+    [
+      "亦庄T1线",
+      "经海一路"
+    ],
+    [
+      "亦庄T1线",
+      "亦创会展中心"
+    ],
+    [
+      "亦庄T1线",
+      "荣昌东街"
+    ],
+    [
+      "亦庄T1线",
+      "亦庄同仁"
+    ],
+    [
+      "亦庄T1线",
+      "鹿圈东"
+    ],
+    [
+      "亦庄T1线",
+      "泰河路"
+    ],
+    [
+      "亦庄T1线",
+      "九号村"
+    ],
+    [
+      "亦庄T1线",
+      "四海庄"
+    ],
+    [
+      "亦庄T1线",
+      "太和桥北"
+    ],
+    [
+      "亦庄T1线",
+      "瑞合庄"
+    ],
+    [
+      "亦庄T1线",
+      "融兴街"
+    ],
+    [
+      "亦庄T1线",
+      "屈庄"
+    ]
+  ],
+  "loopReferenceSha256": "f13552808e45d69b262a68dfa97c51eb957c89b3a9de56bdbe510d5591b46fab",
+  "stationReferenceSha256": "2285ec6c7af6f9476cb7ba51543a0851de797cf02e629d785b76872654663702"
+}

@@ -8,6 +8,8 @@ from pathlib import Path
 
 ASSET_NAMES = ("beijing_route_candidate.json", "official_operator_map.json", "network_timetable.json")
 REFERENCE = "line9_weekend_reference.json"
+LOOP_REFERENCE = "line10_loop_reference.json"
+TRANSFER_REFERENCE = "network_transfer_reference.json"
 
 
 def sha(blob):
@@ -17,10 +19,15 @@ def sha(blob):
 def sync(bundle: Path, assets: Path):
     manifest = json.loads((bundle / "bundle.json").read_bytes())
     blobs = {}
-    use_reference = ("assets/" + REFERENCE) in manifest["files"]
-    if not use_reference and ((assets / REFERENCE).exists() or (bundle / "assets" / REFERENCE).exists()):
-        raise ValueError("站图补充表缺少同版清单，不能混用")
-    for name in (*ASSET_NAMES, REFERENCE) if use_reference else ASSET_NAMES:
+    extras = []
+    for name in (REFERENCE, LOOP_REFERENCE, TRANSFER_REFERENCE):
+        if ("assets/" + name) in manifest["files"]:
+            if not (bundle / "assets" / name).is_file():
+                raise ValueError(f"站图补充表缺失 {name}")
+            extras.append(name)
+        elif (assets / name).exists() or (bundle / "assets" / name).exists():
+            raise ValueError("站图补充表缺少同版清单，不能混用")
+    for name in (*ASSET_NAMES, *extras):
         key = "assets/" + name
         record = manifest["files"][key]
         content = (bundle / key).read_bytes()
@@ -40,10 +47,20 @@ def sync(bundle: Path, assets: Path):
     map_pin = graph.get("inputs", {}).get("plannerObservations", {}).get("mapSha256")
     if map_pin and schematic.get("source", {}).get("sha256") != map_pin:
         raise ValueError("运营商示意图版本不匹配")
-    if use_reference:
+    weekend = json.loads(blobs[REFERENCE]) if REFERENCE in blobs else None
+    if LOOP_REFERENCE in blobs:
+        from .line10_loop import line10_view
+
+        line10_view(table, json.loads(blobs[LOOP_REFERENCE]), station_reference=weekend)
+    elif weekend is not None:
         from .line9_weekend import reference_view
 
-        reference_view(table, json.loads(blobs[REFERENCE]))
+        reference_view(table, weekend)
+
+    if TRANSFER_REFERENCE in blobs:
+        from .transfer_profile import validate_reference
+
+        validate_reference(table, json.loads(blobs[TRANSFER_REFERENCE]))
 
     assets.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=assets.parent, prefix=".metro-incoming-") as tmp:

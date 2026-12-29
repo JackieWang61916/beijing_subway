@@ -443,67 +443,9 @@ def read_view(assets):
 
 
 def release(assets, output, ref):
-    """Ship the three frozen assets unchanged plus the checked weekend reference."""
-    import tempfile
-    import shutil
-    from .build_candidate_sqlite_release import build
-    from .network_timetable_audit import audit_documents
-    from .sync_p0_bundle import ASSET_NAMES
-
-    if output.exists():
-        raise FileExistsError(f"请指定新的发布目录 {output}")
-    base = json.loads((assets / "network_timetable.json").read_bytes())
-    if digest(assets / "network_timetable.json") != ref["baseTimetableSha256"]:
-        raise ValueError("时刻底表字节发生改变")
-    graph = json.loads((assets / "beijing_route_candidate.json").read_bytes())
-    active = reference_view(base, ref)
-    audit = audit_documents(graph, active)
-    if audit["candidateStatus"] != "structurally_valid_withheld_evidence":
-        raise ValueError(audit["structuralErrors"][:3] or audit["eventIntegrity"])
-    audit["stationReference"] = dict(
-        asset=ASSET,
-        scope="L9_weekend_only",
-        baseTimetableSha256=ref["baseTimetableSha256"],
-        timePrecision="minute",
-        terminalTimes="estimates",
-        affectedWarnings=sum(len(r["firstEventIds"]) for r in base["boardingGaps"] if _is_weekend(r)),
-        remainingWarnings=sum(len(r["firstEventIds"]) for r in active["boardingGaps"]),
-    )
-    output.parent.mkdir(exist_ok=True, parents=True)
-    with tempfile.TemporaryDirectory(dir=output.parent) as tmp:
-        folder = Path(tmp) / "publish"
-        target = folder / "assets"
-        target.mkdir(parents=True)
-        for name in ASSET_NAMES:
-            shutil.copyfile(assets / name, target / name)
-        (target / ASSET).write_bytes(encode(ref))
-        build(
-            target / ASSET_NAMES[0],
-            target / ASSET_NAMES[2],
-            folder / "sqlite",
-            "beijing-p0-2026-12-27-line9",
-            schematic_path=target / ASSET_NAMES[1],
-            station_reference_path=target / ASSET,
-        )
-        (folder / "audit.json").write_bytes(encode(audit))
-        records = {
-            p.relative_to(folder).as_posix(): dict(sha256=digest(p), sizeBytes=p.stat().st_size)
-            for p in sorted(folder.rglob("*"))
-            if p.is_file()
-        }
-        (folder / "bundle.json").write_bytes(
-            encode(
-                dict(
-                    files=records,
-                    asOf=DATE,
-                    baseAsOf=base["baseAsOf"],
-                    productionPromotionAllowed=False,
-                    routingEligible=False,
-                )
-            )
-        )
-        folder.rename(output)
-    return audit
+    # Keep the historical four-asset Line 9 build reproducible.
+    from .p0_bundle import release as build_package
+    return build_package(assets, output, ref)
 
 
 if __name__ == "__main__":

@@ -11,10 +11,160 @@ void main() {
       read('apps/mobile/assets/network_timetable.json') as Map<String, dynamic>;
   final planner = NetworkTimetable.fromJson(network, {
     ...baseline,
-    'stationReference': read('apps/mobile/assets/line9_weekend_reference.json')
+    'stationReference': read('apps/mobile/assets/line9_weekend_reference.json'),
+    'loopReference': read('apps/mobile/assets/line10_loop_reference.json'),
+    'transferReference':
+        read('apps/mobile/assets/network_transfer_reference.json'),
   });
   CandidateStationGroup group(String name) =>
       network.stationGroups.firstWhere((g) => g.name == name);
+  test('reviewed Line 10 cases retain the right service and short terminal',
+      () {
+    for (final expected
+        in read('contracts/golden_tests/line10_loop.json') as List) {
+      final options = planner.compare(group(expected['from']),
+          group(expected['to']), expected['day'], expected['query'],
+          avoidDisputedBoardings: expected['strict'] == true);
+      if (expected['reachable'] == false) {
+        expect(options, isEmpty);
+        continue;
+      }
+      final ride = options.first.steps.single;
+      expect(ride.direction, expected['direction']);
+      expect(ride.firstEventId, expected['id']);
+      expect(ride.loopContinuationId, expected['join']);
+      expect(ride.limitedTo, expected['limitedTo']);
+      expect(ride.startSeconds, expected['board'] * 60);
+      expect(ride.endSeconds, expected['end'] * 60);
+      expect(options.first.boardingWarnings.isNotEmpty,
+          expected['warning'] == true);
+    }
+  });
+  test('new walk estimates are optional, with source and direction scope', () {
+    expect(planner.hasTransferReference, isTrue);
+    for (final day in [1, 5]) {
+      final peak = planner
+          .compare(group('天安门西'), group('阜成门'), day, 465,
+              useTransferEstimates: true)
+          .first;
+      final offPeak = planner
+          .compare(group('天安门西'), group('阜成门'), day, 700,
+              useTransferEstimates: true)
+          .first;
+      final control =
+          planner.compare(group('天安门西'), group('阜成门'), day, 700).first;
+      expect(peak.walkSeconds, 210);
+      expect(offPeak.walkSeconds, 60);
+      expect(offPeak.usesTransferEstimate, isTrue);
+      expect(control.walkSeconds, 210);
+      expect(control.via, '复兴门');
+      expect(offPeak.via, '复兴门');
+      expect(control.endSeconds, greaterThan(offPeak.endSeconds));
+      expect(control.usesTransferEstimate, isFalse);
+      final otherWay = planner
+          .compare(group('阜成门'), group('天安门西'), day, 700,
+              useTransferEstimates: true)
+          .first;
+      expect(otherWay.usesTransferEstimate, isFalse);
+    }
+    for (final day in [6, 7]) {
+      final weekend = planner
+          .compare(group('天安门西'), group('阜成门'), day, 465,
+              useTransferEstimates: true)
+          .first;
+      expect(weekend.walkSeconds, 60);
+    }
+    final profile = read('apps/mobile/assets/network_transfer_reference.json');
+    profile['entries'][0]['seconds'] = 1;
+    expect(
+        () => NetworkTimetable.fromJson(
+            network, {...baseline, 'transferReference': profile}),
+        throwsFormatException);
+  });
+  test('include the later, zero-transfer Fangshan through service', () {
+    final results =
+        planner.compare(group('阎村东'), group('国家图书馆'), 1, 465, paretoOnly: true);
+    expect(results.first.endSeconds, 537 * 60);
+    final direct = results.singleWhere((r) => r.transfers == 0);
+    expect(direct.endSeconds, 540 * 60);
+    expect(direct.steps.last.through, isTrue);
+    expect(direct.walkSeconds, 0);
+    expect(
+        planner
+            .compare(group('阎村东'), group('国家图书馆'), 1, 465)
+            .any((r) => r.transfers == 0),
+        isTrue);
+  });
+  test('a faster access route must not hide a better airport connection', () {
+    final fastest = planner
+        .compare(group('大兴机场'), group('3号航站楼'), 1, 947, maxRoutes: 1)
+        .first;
+    expect(fastest.endSeconds, 1039 * 60);
+    expect(fastest.transfers, lessThanOrEqualTo(3));
+    if (fastest.transfers == 3)
+      expect(fastest.walkSeconds, lessThanOrEqualTo(390));
+  });
+  test('Line 10 shift, station warnings and links respect service days', () {
+    expect(planner.hasLoopReference, true);
+    for (final day in [6, 7]) {
+      final trip = planner
+          .compare(group('十里河'), group('分钟寺'), day, 370,
+              avoidDisputedBoardings: true)
+          .first;
+      expect(trip.steps.single.startSeconds, 371 * 60);
+      expect(trip.steps.single.firstEventId, 102445);
+      expect(trip.endSeconds, 373 * 60);
+      expect(trip.steps.single.posterSource, 'images/2060.jpg');
+      expect(trip.boardingWarnings, isEmpty);
+      expect(
+          planner
+              .compare(group('十里河'), group('分钟寺'), day, 372)
+              .first
+              .steps
+              .first
+              .startSeconds,
+          377 * 60);
+    }
+    for (final day in [1, 5]) {
+      for (final (a, b, m, id) in [
+        ('长春桥', '宋家庄', 1135, 106283),
+        ('三元桥', '巴沟', 1394, 106359),
+        ('三元桥', '成寿寺', 1187, 65769)
+      ]) {
+        final trip = planner.compare(group(a), group(b), day, m).first;
+        expect(trip.steps.first.firstEventId, id);
+        expect(trip.boardingWarnings.single, contains(b));
+        expect(trip.steps.first.limitedTo, b);
+        final safe = planner.compare(group(a), group(b), day, m,
+            avoidDisputedBoardings: true);
+        expect(
+            safe.every((o) =>
+                o.boardingWarnings.isEmpty && o.steps.first.firstEventId != id),
+            isTrue);
+      }
+    }
+    for (final day in [1, 5, 6, 7]) {
+      final last = day <= 5 ? 1425 : 1424;
+      final trip = planner.compare(group('首经贸'), group('丰台站'), day, last).first;
+      expect(trip.usesInferredLoop, true);
+      expect(trip.steps.single.direction, '内环');
+      expect(trip.steps.single.startSeconds, last * 60);
+      expect(
+          planner.compare(group('首经贸'), group('丰台站'), day, last + 1), isEmpty);
+    }
+  });
+  test('changed Line 10 evidence and mismatched base fail closed', () {
+    final ref = read('apps/mobile/assets/line10_loop_reference.json');
+    expect(
+        () => NetworkTimetable.fromJson(
+            network, {...baseline, 'loopReference': ref, 'asOf': '2026-12-28'}),
+        throwsFormatException);
+    ref['change']['newMinute'] = 372;
+    expect(
+        () => NetworkTimetable.fromJson(
+            network, {...baseline, 'loopReference': ref}),
+        throwsFormatException);
+  });
   test('Guogongzhuang marked trains continue without waiting or transferring',
       () {
     for (final (a, b, start, end, first, next) in [

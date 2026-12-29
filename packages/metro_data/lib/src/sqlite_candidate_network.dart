@@ -142,27 +142,42 @@ class SqliteCandidateNetworkAdapter {
       if (payload is! Map<String, dynamic>) {
         throw const FormatException('SQLite timetable_package 不是 JSON 对象');
       }
-      final hasReference = db
-          .select(
-              "SELECT 1 FROM sqlite_master WHERE type='table' AND name='station_reference'")
-          .isNotEmpty;
       final manifestJson =
           jsonDecode(await manifest.readAsString()) as Map<String, dynamic>;
-      final referencePin =
-          (manifestJson['inputs'] as Map?)?['line9_weekend_reference.json'];
-      if (hasReference != (referencePin != null) ||
-          payload.containsKey('stationReference')) {
-        throw const FormatException('站图补充表与数据包清单不一致');
-      }
-      if (hasReference) {
-        final ref =
-            db.select('SELECT payload_json FROM station_reference WHERE id=1');
-        if (ref.length != 1) throw const FormatException('站图补充表缺失');
+      for (final (tableName, filename, property) in const [
+        (
+          'station_reference',
+          'line9_weekend_reference.json',
+          'stationReference'
+        ),
+        ('loop_reference', 'line10_loop_reference.json', 'loopReference'),
+        (
+          'transfer_reference',
+          'network_transfer_reference.json',
+          'transferReference'
+        ),
+      ]) {
+        final hasReference = db.select(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name=?",
+            [tableName]).isNotEmpty;
+        final inputs = manifestJson['inputs'] as Map? ?? const {};
+        if (hasReference != inputs.containsKey(filename) ||
+            payload.containsKey(property)) {
+          throw const FormatException('站图补充表与数据包清单不一致');
+        }
+        if (!hasReference) continue;
+        final ref = db.select('SELECT id,payload_json FROM $tableName');
+        if (ref.length != 1 || ref.single['id'] != 1)
+          throw const FormatException('站图补充表缺失或重复');
         final raw = ref.single['payload_json'] as String;
-        if (sha256.convert(utf8.encode('$raw\n')).toString() != referencePin) {
+        if (sha256.convert(utf8.encode('$raw\n')).toString() !=
+            inputs[filename]) {
           throw const FormatException('站图补充表摘要不匹配');
         }
-        payload['stationReference'] = jsonDecode(raw);
+        final extension = jsonDecode(raw);
+        if (extension is! Map<String, dynamic>)
+          throw const FormatException('站图补充表格式错误');
+        payload[property] = extension;
       }
       return payload;
     } finally {

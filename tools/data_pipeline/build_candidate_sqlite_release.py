@@ -10,7 +10,7 @@ from pathlib import Path
 
 
 def build(network_path: Path, timetable_path: Path, output: Path, version: str, *,
-          schematic_path=None, station_reference_path=None) -> None:
+          schematic_path=None, station_reference_path=None, loop_reference_path=None, transfer_reference_path=None) -> None:
     network = json.loads(network_path.read_text(encoding="utf8"))
     timetable = json.loads(timetable_path.read_text(encoding="utf8"))
     if timetable.get("productionPromotionAllowed") or timetable.get("routingEligible"):
@@ -21,13 +21,34 @@ def build(network_path: Path, timetable_path: Path, output: Path, version: str, 
         raise ValueError("时刻表和线路图版本不一致")
     sources=[network_path,timetable_path]
     reference=None
+    supplements=[]
     if station_reference_path is not None:
         if not __package__:
             raise ValueError("带站图补充表时请使用 python -m tools.data_pipeline.build_candidate_sqlite_release")
         from .line9_weekend import reference_view
         reference=json.loads(station_reference_path.read_bytes())
-        reference_view(timetable,reference)
-        sources.append(station_reference_path)
+        if loop_reference_path is None:
+            reference_view(timetable,reference)
+        supplements.append(("station_reference","stationReferenceSha256",station_reference_path,reference))
+    if loop_reference_path is not None:
+        from .line10_loop import ASSET, line10_view
+        if loop_reference_path.name!=ASSET:
+            raise ValueError("10 号线补充表文件名错误")
+        loop=json.loads(loop_reference_path.read_bytes())
+        line10_view(timetable,loop,station_reference=reference)
+        supplements.append(("loop_reference","loopReferenceSha256",loop_reference_path,loop))
+    if transfer_reference_path is not None:
+        from .transfer_profile import ASSET as TRANSFER_ASSET,validate_reference
+        if transfer_reference_path.name!=TRANSFER_ASSET:
+            raise ValueError("换乘补充表文件名错误")
+        walk=json.loads(transfer_reference_path.read_bytes())
+        validate_reference(timetable,walk)
+        supplements.append(("transfer_reference","transferReferenceSha256",transfer_reference_path,walk))
+    for _,_,path,document in supplements:
+        expected=(json.dumps(document,ensure_ascii=False,separators=(",",":"))+"\n").encode("utf8")
+        if path.read_bytes()!=expected:
+            raise ValueError(f"站图补充表不是规范的 UTF-8 文件 {path.name}")
+        sources.append(path)
     coordinates,colors={},{}
     if schematic_path:
         if __package__:
@@ -107,12 +128,11 @@ def build(network_path: Path, timetable_path: Path, output: Path, version: str, 
                    (json.dumps(network, ensure_ascii=False, separators=(",", ":")),))
         db.execute("INSERT INTO timetable_package VALUES (1, ?)",
                    (json.dumps(timetable, ensure_ascii=False, separators=(",", ":")),))
-        if reference is not None:
-            db.execute("CREATE TABLE station_reference (id INTEGER PRIMARY KEY CHECK (id=1), payload_json TEXT NOT NULL)")
-            db.execute("INSERT INTO station_reference VALUES (1,?)",
-                       (json.dumps(reference,ensure_ascii=False,separators=(",",":")),))
-            db.execute("INSERT INTO meta VALUES ('stationReferenceSha256',?)",
-                       (hashlib.sha256(station_reference_path.read_bytes()).hexdigest(),))
+        for table,key,path,document in supplements:
+            db.execute(f"CREATE TABLE {table} (id INTEGER PRIMARY KEY CHECK (id=1), payload_json TEXT NOT NULL)")
+            db.execute(f"INSERT INTO {table} VALUES (1,?)",
+                       (json.dumps(document,ensure_ascii=False,separators=(",",":")),))
+            db.execute("INSERT INTO meta VALUES (?,?)",(key,hashlib.sha256(path.read_bytes()).hexdigest()))
         db.execute("INSERT INTO meta VALUES (?, ?)", ("cityId", "beijing"))
         db.execute("INSERT INTO meta VALUES (?, ?)", ("version", version))
         db.execute("INSERT INTO meta VALUES (?, ?)", ("schemaVersion", "1.1"))
@@ -150,10 +170,13 @@ def main() -> int:
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--schematic",type=Path)
     parser.add_argument("--station-reference",type=Path)
+    parser.add_argument("--loop-reference",type=Path)
+    parser.add_argument("--transfer-reference",type=Path)
     parser.add_argument("--version", default="beijing-candidate-2026-12-27")
     args = parser.parse_args()
     build(args.network, args.timetable, args.output, args.version,schematic_path=args.schematic,
-          station_reference_path=args.station_reference)
+          station_reference_path=args.station_reference,loop_reference_path=args.loop_reference,
+          transfer_reference_path=args.transfer_reference)
     return 0
 
 

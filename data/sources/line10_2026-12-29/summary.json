@@ -1,0 +1,127 @@
+{
+  "asOf": "2026-12-29",
+  "observationMonth": "2026-12",
+  "serviceMonth": null,
+  "baseTimetableSha256": "78943fddade9899706b7dbd41c260a5e59f4ca4f3748abc2258be85fc5edbbb2",
+  "referenceSha256": "f13552808e45d69b262a68dfa97c51eb957c89b3a9de56bdbe510d5591b46fab",
+  "receiptsSha256": "f11342fb46da8556d3fc1132724eb76fc4e347bdb4e93e21cdcb2bea047a3336",
+  "peerCommit": "17a3c350518d4acc848331bf575179cbe836f035",
+  "historyCommit": "974a979d8a522cb657be9c8c17796030d075fd3b",
+  "stations": 45,
+  "posters": 180,
+  "scopes": [
+    {
+      "direction": "内环",
+      "dateGroup": "工作日",
+      "posters": 45,
+      "boardings": 12933,
+      "reviewed": 3,
+      "joins": 280,
+      "gaps": {
+        "3": 154,
+        "4": 66,
+        "7": 8,
+        "5": 38,
+        "6": 14
+      },
+      "outgoingRoutes": {
+        "环行": 205,
+        "成寿寺回库车": 31,
+        "巴沟回库车": 44
+      }
+    },
+    {
+      "direction": "内环",
+      "dateGroup": "双休日",
+      "posters": 45,
+      "boardings": 7708,
+      "reviewed": 1,
+      "joins": 171,
+      "gaps": {
+        "3": 61,
+        "4": 73,
+        "5": 20,
+        "6": 13,
+        "7": 3,
+        "8": 1
+      },
+      "outgoingRoutes": {
+        "环行": 149,
+        "成寿寺回库车": 6,
+        "巴沟回库车": 16
+      }
+    },
+    {
+      "direction": "外环",
+      "dateGroup": "工作日",
+      "posters": 45,
+      "boardings": 12864,
+      "reviewed": 3,
+      "joins": 278,
+      "gaps": {
+        "3": 105,
+        "4": 158,
+        "5": 14,
+        "2": 1
+      },
+      "outgoingRoutes": {
+        "环行": 203,
+        "车道沟回库车": 52,
+        "宋家庄回库车": 22,
+        "巴沟回库车": 1
+      }
+    },
+    {
+      "direction": "外环",
+      "dateGroup": "双休日",
+      "posters": 45,
+      "boardings": 8203,
+      "reviewed": 0,
+      "joins": 182,
+      "gaps": {
+        "3": 107,
+        "4": 72,
+        "5": 3
+      },
+      "outgoingRoutes": {
+        "环行": 159,
+        "宋家庄回库车": 7,
+        "巴沟回库车": 1,
+        "车道沟回库车": 15
+      }
+    }
+  ],
+  "unchangedSinceOctober": 83,
+  "networkTimetableFiles": 29,
+  "printedMinutes": 41713,
+  "boardings": 41708,
+  "printedMarkers": 8579,
+  "terminalConflicts": 3,
+  "firstMatched": 180,
+  "lastMatched": 177,
+  "fullMinuteAbsent": 23,
+  "shortBoundaryConflicts": 4,
+  "shortBoundaries": 264,
+  "candidateMinuteChanges": 1,
+  "withheldExtraMinutes": 5,
+  "rowWraps": 2,
+  "shortRuns": 195,
+  "inferredJoins": 911,
+  "runs": 1106,
+  "routes": {
+    "宋家庄出库车": 30,
+    "巴沟回库车": 62,
+    "成寿寺回库车": 37,
+    "环行": 716,
+    "车道沟出库车": 67,
+    "宋家庄回库车": 29,
+    "巴沟出库车": 61,
+    "成寿寺出库车": 36,
+    "车道沟回库车": 67,
+    "双井始发空车": 1
+  },
+  "physicalTripIdentity": "not_proven",
+  "timePrecision": "minute",
+  "productionPromotionAllowed": false,
+  "routingEligible": false
+}

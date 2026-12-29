@@ -9,7 +9,7 @@
       "day": 1,
       "minute": 1320,
       "reachable": true,
-      "optionCount": 2,
+      "optionCount": 3,
       "firstEndSeconds": 84840
     },
     {
@@ -45,7 +45,7 @@
       "day": 5,
       "minute": 1320,
       "reachable": true,
-      "optionCount": 2,
+      "optionCount": 3,
       "firstEndSeconds": 84840
     },
     {
@@ -81,7 +81,7 @@
       "day": 6,
       "minute": 1320,
       "reachable": true,
-      "optionCount": 2,
+      "optionCount": 3,
       "firstEndSeconds": 84420
     },
     {
@@ -117,7 +117,7 @@
       "day": 7,
       "minute": 1320,
       "reachable": true,
-      "optionCount": 2,
+      "optionCount": 3,
       "firstEndSeconds": 84420
     },
     {
@@ -153,7 +153,7 @@
       "day": 1,
       "minute": 1320,
       "reachable": true,
-      "optionCount": 2,
+      "optionCount": 3,
       "firstEndSeconds": 81060
     },
     {
@@ -162,7 +162,7 @@
       "day": 1,
       "minute": 1350,
       "reachable": true,
-      "optionCount": 2,
+      "optionCount": 3,
       "firstEndSeconds": 82740
     },
     {
@@ -171,7 +171,7 @@
       "day": 1,
       "minute": 1380,
       "reachable": true,
-      "optionCount": 2,
+      "optionCount": 3,
       "firstEndSeconds": 84780
     },
     {
@@ -189,7 +189,7 @@
       "day": 5,
       "minute": 1320,
       "reachable": true,
-      "optionCount": 2,
+      "optionCount": 3,
       "firstEndSeconds": 81060
     },
     {
@@ -198,7 +198,7 @@
       "day": 5,
       "minute": 1350,
       "reachable": true,
-      "optionCount": 2,
+      "optionCount": 3,
       "firstEndSeconds": 82740
     },
     {
@@ -207,7 +207,7 @@
       "day": 5,
       "minute": 1380,
       "reachable": true,
-      "optionCount": 2,
+      "optionCount": 3,
       "firstEndSeconds": 84780
     },
     {
@@ -225,7 +225,7 @@
       "day": 6,
       "minute": 1320,
       "reachable": true,
-      "optionCount": 2,
+      "optionCount": 3,
       "firstEndSeconds": 80820
     },
     {
@@ -234,7 +234,7 @@
       "day": 6,
       "minute": 1350,
       "reachable": true,
-      "optionCount": 2,
+      "optionCount": 3,
       "firstEndSeconds": 82920
     },
     {
@@ -243,7 +243,7 @@
       "day": 6,
       "minute": 1380,
       "reachable": true,
-      "optionCount": 2,
+      "optionCount": 3,
       "firstEndSeconds": 84600
     },
     {
@@ -261,7 +261,7 @@
       "day": 7,
       "minute": 1320,
       "reachable": true,
-      "optionCount": 2,
+      "optionCount": 3,
       "firstEndSeconds": 80820
     },
     {
@@ -270,7 +270,7 @@
       "day": 7,
       "minute": 1350,
       "reachable": true,
-      "optionCount": 2,
+      "optionCount": 3,
       "firstEndSeconds": 82920
     },
     {
@@ -279,7 +279,7 @@
       "day": 7,
       "minute": 1380,
       "reachable": true,
-      "optionCount": 2,
+      "optionCount": 3,
       "firstEndSeconds": 84600
     },
     {
@@ -441,7 +441,7 @@
       "day": 1,
       "minute": 1320,
       "reachable": true,
-      "optionCount": 2,
+      "optionCount": 3,
       "firstEndSeconds": 83100
     },
     {
@@ -477,7 +477,7 @@
       "day": 5,
       "minute": 1320,
       "reachable": true,
-      "optionCount": 2,
+      "optionCount": 3,
       "firstEndSeconds": 83100
     },
     {
@@ -513,7 +513,7 @@
       "day": 6,
       "minute": 1320,
       "reachable": true,
-      "optionCount": 2,
+      "optionCount": 3,
       "firstEndSeconds": 83100
     },
     {
@@ -549,7 +549,7 @@
       "day": 7,
       "minute": 1320,
       "reachable": true,
-      "optionCount": 2,
+      "optionCount": 3,
       "firstEndSeconds": 83100
     },
     {
@@ -11342,5 +11342,6 @@
       "avoidDisputed": true
     }
   ],
-  "stationReferenceSha256": "2285ec6c7af6f9476cb7ba51543a0851de797cf02e629d785b76872654663702"
+  "stationReferenceSha256": "2285ec6c7af6f9476cb7ba51543a0851de797cf02e629d785b76872654663702",
+  "loopReferenceSha256": "f13552808e45d69b262a68dfa97c51eb957c89b3a9de56bdbe510d5591b46fab"
 }

@@ -1,0 +1,266 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MetroMind · 可选的分时换乘估值",
+  "$defs": {
+    "sha": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "window": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "weekdays",
+        "startMinute",
+        "endMinute"
+      ],
+      "properties": {
+        "weekdays": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 7
+          },
+          "uniqueItems": true,
+          "maxItems": 7
+        },
+        "startMinute": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2879
+        },
+        "endMinute": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2880
+        }
+      }
+    },
+    "platform": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "seconds",
+        "sourceRowId"
+      ],
+      "properties": {
+        "fromDirection": {
+          "enum": [
+            "东行",
+            "西行"
+          ]
+        },
+        "toDirection": {
+          "enum": [
+            "东行",
+            "西行"
+          ]
+        },
+        "seconds": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "sourceRowId": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "fromDirection"
+          ]
+        },
+        {
+          "required": [
+            "toDirection"
+          ]
+        }
+      ]
+    },
+    "entry": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "fromNode",
+            "toNode",
+            "station",
+            "baseSeconds",
+            "seconds",
+            "sourceRowId",
+            "kind",
+            "reverse",
+            "intervals"
+          ],
+          "properties": {
+            "fromNode": {
+              "type": "string",
+              "minLength": 1
+            },
+            "toNode": {
+              "type": "string",
+              "minLength": 1
+            },
+            "station": {
+              "type": "string",
+              "minLength": 1
+            },
+            "baseSeconds": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "seconds": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "sourceRowId": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "kind": {
+              "const": "time_limited"
+            },
+            "reverse": {
+              "const": false
+            },
+            "intervals": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/window"
+              },
+              "uniqueItems": true
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "fromNode",
+            "toNode",
+            "station",
+            "baseSeconds",
+            "seconds",
+            "sourceRowId",
+            "kind",
+            "reverse"
+          ],
+          "properties": {
+            "fromNode": {
+              "type": "string",
+              "minLength": 1
+            },
+            "toNode": {
+              "type": "string",
+              "minLength": 1
+            },
+            "station": {
+              "type": "string",
+              "minLength": 1
+            },
+            "baseSeconds": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "seconds": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "sourceRowId": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "kind": {
+              "const": "direction_revision"
+            },
+            "reverse": {
+              "type": "boolean"
+            },
+            "directionEstimates": {
+              "type": "array",
+              "minItems": 2,
+              "items": {
+                "$ref": "#/$defs/platform"
+              },
+              "uniqueItems": true,
+              "maxItems": 2
+            }
+          }
+        }
+      ]
+    }
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "asOf",
+    "measured",
+    "defaultEnabled",
+    "routingEligible",
+    "productionPromotionAllowed",
+    "sourceId",
+    "peerCommit",
+    "sourceRevision",
+    "serviceMonth",
+    "licenseStatus",
+    "sourceSha256",
+    "baseTimetableSha256",
+    "entries"
+  ],
+  "properties": {
+    "schema": {
+      "const": "metromind.transfer_reference.v1"
+    },
+    "asOf": {
+      "const": "2026-12-29"
+    },
+    "measured": {
+      "const": false
+    },
+    "defaultEnabled": {
+      "const": false
+    },
+    "routingEligible": {
+      "const": false
+    },
+    "productionPromotionAllowed": {
+      "const": false
+    },
+    "sourceId": {
+      "const": "beijing_subway_tools_transfers_20261229"
+    },
+    "peerCommit": {
+      "const": "17a3c350518d4acc848331bf575179cbe836f035"
+    },
+    "sourceRevision": {
+      "const": "0916b740fde17ad9b9acbaf7b449c62e8ff3260f"
+    },
+    "serviceMonth": {
+      "const": null
+    },
+    "licenseStatus": {
+      "const": "MIT_upstream_third_party_rights_pending_review"
+    },
+    "sourceSha256": {
+      "const": "d1d73437ed30ac5a45d5d6cf1e591e42d70ec0976c3763cbbb1c22a3d84f3186"
+    },
+    "baseTimetableSha256": {
+      "$ref": "#/$defs/sha"
+    },
+    "entries": {
+      "type": "array",
+      "minItems": 14,
+      "items": {
+        "$ref": "#/$defs/entry"
+      },
+      "uniqueItems": true,
+      "maxItems": 14
+    }
+  }
+}

@@ -309,9 +309,14 @@ class _JourneyDetail extends StatelessWidget {
                             Padding(
                               padding: const EdgeInsets.only(bottom: 12),
                               child: MistNote(
-                                '9号线按双休日站图发车分钟试算，终点到达时间为估算。'
-                                '${trip!.noSlackAt.isEmpty ? "" : "\n${trip.noSlackAt.join('、')}换乘无余量，建议提前出发。"}',
+                                '${trip!.postedMinuteScope}按双休日站图发车分钟试算，终点到达时间为估算。'
+                                '${trip.noSlackAt.isEmpty ? "" : "\n${trip.noSlackAt.join('、')}换乘无余量，建议提前出发。"}',
                               ),
+                            ),
+                          if (trip?.usesInferredLoop == true)
+                            const Padding(
+                              padding: EdgeInsets.only(bottom: 12),
+                              child: MistNote('环线首尾按站图班序推定接续，请核对列车终点。'),
                             ),
                           if (trip != null)
                             for (final warning in trip.boardingWarnings)
@@ -400,7 +405,12 @@ class _TransferRow extends StatelessWidget {
         ? '官方拓扑已确认，步行时间暂缺'
         : s?.walkBasis == 'unknown'
         ? '步行假设'
-        : s?.walkBasis == 'github_spec_reverse'
+        : s?.walkBasis == 'time_limited_estimate'
+        ? '分时步行估值'
+        : s?.walkBasis == 'updated_estimate'
+        ? '开源步行估值'
+        : s?.walkBasis == 'github_spec_reverse' ||
+              s?.walkBasis == 'updated_reverse_estimate'
         ? '反向估算'
         : '步行约';
     return Padding(
@@ -555,7 +565,9 @@ class _RideRowState extends State<_RideRow> {
                     const SizedBox(width: 9),
                     Expanded(
                       child: Text(
-                        s.direction,
+                        s.limitedTo == null
+                            ? s.direction
+                            : '${s.direction} · 预计到${s.limitedTo}',
                         style: const TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,

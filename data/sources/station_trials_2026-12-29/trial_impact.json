@@ -1,0 +1,30 @@
+{
+  "asOf": "2026-12-29",
+  "serviceMonth": null,
+  "defaultApplied": false,
+  "productionPromotionAllowed": false,
+  "physicalTripIdentity": "not_proven",
+  "directionalPosters": 78,
+  "historicalFiles": 62,
+  "boardingCount": 12256,
+  "manuallyRead": 707,
+  "differences": {
+    "CAE": 136,
+    "L13": 275
+  },
+  "datePairs": 772640,
+  "changedOD": 51,
+  "changedDatePairs": 176,
+  "forwardBoundaryChecks": 352,
+  "deltas": {
+    "8": 8,
+    "1": 168
+  },
+  "byDay": {
+    "1": 51,
+    "5": 51,
+    "6": 37,
+    "7": 37
+  },
+  "changesSha256": "93219c9caf59e37c211c05e4657ecb0a78ef71e1fae463586906a473d6f9d80c"
+}

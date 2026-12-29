@@ -2,7 +2,11 @@
 
 ## Offline network timetable comparison
 
-`NetworkTimetable.fromJson(network, data)` loads the local V11 timetable. Pass two station groups, weekday (1–7), and minute at the origin platform (0–1439) to `compare`. Optional buffer and missing-walk assumptions are in seconds. `maxRoutes` controls K route deviations, while `paretoOnly` retains only non-dominated time, transfer and walking profiles. The default keeps the UI's three-route slice. An empty list means the data cannot support a connection under those inputs.
+`NetworkTimetable.fromJson(network, data)` validates the V11 timetable and any version-bound `stationReference`, `loopReference` and `transferReference` entries. Pass two station groups, weekday (1–7), and service minute at the origin platform to `compare`. Use `serviceMinuteOf` to map a Beijing wall clock before 03:00 into the preceding service day's overnight tail. Buffer and missing-walk assumptions use seconds.
+
+`frontier` returns one representative for every non-dominated triple of arrival time, transfer count and walking seconds. Labels distinguish on-arrival, walk-ready and direction-sensitive platforms. Changing trains on the same line requires a later departure. Verified through-service links preserve the original transfer count. The destination set is filtered before applying a display limit. With `paretoOnly` enabled, `compare` returns at most `maxRoutes` of those profiles. Its normal three-card result combines early arrivals with an available fewest-change plan and alternatives partitioned by directed interchange prefixes. The three-card view is not an enumeration of all trains or all equal-cost paths.
+
+`avoidDisputedBoardings` excludes only flagged boarding node and first-event pairs. `useTransferEstimates` enables optional conditional and revised walking estimates when the pinned reference is present. The ordinary passage and a later-opening shortcut are evaluated independently. An empty list means the data cannot support a connection under those inputs. [Regression evidence](../../data/sources/network_2026-12-29/README.md)
 
 The experiment uses candidate departure clocks and keeps both event keys for inferred loop joins. It does not instantiate production scheduled connections. The V10 corridor fixture remains for historical regression tests and is excluded from the app bundle.
 

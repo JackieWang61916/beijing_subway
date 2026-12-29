@@ -1,0 +1,283 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MetroMind · 10 号线站图补充表",
+  "$defs": {
+    "sha": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "marker": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "node",
+        "direction",
+        "dateGroup",
+        "sourceKey",
+        "imageSha256",
+        "message",
+        "firstEventId",
+        "minute",
+        "printedTerminal",
+        "candidateTerminal",
+        "corroboratingKeys",
+        "status"
+      ],
+      "properties": {
+        "node": {
+          "type": "string",
+          "pattern": "^L10:code:[0-9]+$"
+        },
+        "direction": {
+          "enum": [
+            "内环",
+            "外环"
+          ]
+        },
+        "dateGroup": {
+          "enum": [
+            "工作日",
+            "双休日"
+          ]
+        },
+        "sourceKey": {
+          "type": "string",
+          "pattern": "^images/[0-9]+[.]jpg$"
+        },
+        "imageSha256": {
+          "$ref": "#/$defs/sha"
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "firstEventId": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "minute": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2879
+        },
+        "printedTerminal": {
+          "enum": [
+            null,
+            "车道沟"
+          ]
+        },
+        "candidateTerminal": {
+          "enum": [
+            "巴沟",
+            "宋家庄",
+            "成寿寺"
+          ]
+        },
+        "corroboratingKeys": {
+          "type": "array",
+          "minItems": 3,
+          "items": {
+            "type": "string",
+            "pattern": "^images/[0-9]+[.]jpg$"
+          },
+          "uniqueItems": true
+        },
+        "status": {
+          "const": "conflicting_terminus_marker"
+        }
+      }
+    },
+    "boundary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "node",
+        "direction",
+        "dateGroup",
+        "sourceKey",
+        "imageSha256",
+        "message",
+        "kind",
+        "to",
+        "summaryMinute",
+        "posterLastTo"
+      ],
+      "properties": {
+        "node": {
+          "type": "string",
+          "pattern": "^L10:code:[0-9]+$"
+        },
+        "direction": {
+          "enum": [
+            "内环",
+            "外环"
+          ]
+        },
+        "dateGroup": {
+          "enum": [
+            "工作日",
+            "双休日"
+          ]
+        },
+        "sourceKey": {
+          "type": "string",
+          "pattern": "^images/[0-9]+[.]jpg$"
+        },
+        "imageSha256": {
+          "$ref": "#/$defs/sha"
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "full",
+            "short"
+          ]
+        },
+        "to": {
+          "type": "string",
+          "minLength": 1
+        },
+        "summaryMinute": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2879
+        },
+        "posterLastTo": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 2879
+        }
+      }
+    }
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "asOf",
+    "lineId",
+    "sourceId",
+    "observationMonth",
+    "operatorTripId",
+    "serviceMonth",
+    "timePrecision",
+    "clockBasis",
+    "arrivalSemantics",
+    "physicalTripIdentity",
+    "loopContinuity",
+    "productionPromotionAllowed",
+    "routingEligible",
+    "licenseStatus",
+    "peerCommit",
+    "peerSha256",
+    "baseTimetableSha256",
+    "receiptsSha256",
+    "change",
+    "terminalConflicts",
+    "boundaryIssues"
+  ],
+  "properties": {
+    "schema": {
+      "const": "metromind.line10_loop_reference.v1"
+    },
+    "asOf": {
+      "const": "2026-12-29"
+    },
+    "lineId": {
+      "const": "L10"
+    },
+    "sourceId": {
+      "const": "bjsubway_line10_station_charts_20261229"
+    },
+    "observationMonth": {
+      "const": "2026-12"
+    },
+    "operatorTripId": {
+      "const": null
+    },
+    "serviceMonth": {
+      "const": null
+    },
+    "timePrecision": {
+      "const": "minute"
+    },
+    "clockBasis": {
+      "const": "posted_departure"
+    },
+    "arrivalSemantics": {
+      "const": "not_proven"
+    },
+    "physicalTripIdentity": {
+      "const": "not_proven"
+    },
+    "loopContinuity": {
+      "const": "inferred"
+    },
+    "productionPromotionAllowed": {
+      "const": false
+    },
+    "routingEligible": {
+      "const": false
+    },
+    "licenseStatus": {
+      "const": "local_research_pending_review"
+    },
+    "peerCommit": {
+      "const": "17a3c350518d4acc848331bf575179cbe836f035"
+    },
+    "peerSha256": {
+      "const": "c3d359a2d45e930b4b4b58e6ca173ad1847a88e4c162fde5ed2d287e31da8a28"
+    },
+    "baseTimetableSha256": {
+      "$ref": "#/$defs/sha"
+    },
+    "receiptsSha256": {
+      "$ref": "#/$defs/sha"
+    },
+    "change": {
+      "const": {
+        "firstEventId": 102445,
+        "node": "L10:code:1047",
+        "station": "十里河",
+        "direction": "内环",
+        "dateGroup": "双休日",
+        "oldMinute": 370,
+        "newMinute": 371,
+        "sourceKey": "images/2060.jpg",
+        "imageSha256": "b64d174b18105bb56a7570a5086347d87446e3171cdfdd9843ba8bb88a15b61f",
+        "adjacentSourceKeys": [
+          "images/2057.jpg",
+          "images/2036.jpg"
+        ],
+        "adjacentMinutes": [
+          368,
+          373
+        ]
+      }
+    },
+    "terminalConflicts": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "$ref": "#/$defs/marker"
+      },
+      "uniqueItems": true,
+      "maxItems": 3
+    },
+    "boundaryIssues": {
+      "type": "array",
+      "minItems": 27,
+      "items": {
+        "$ref": "#/$defs/boundary"
+      },
+      "uniqueItems": true,
+      "maxItems": 27
+    }
+  }
+}

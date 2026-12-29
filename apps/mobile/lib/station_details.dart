@@ -369,6 +369,13 @@ class _LineServices extends StatelessWidget {
               padding: const EdgeInsets.only(top: 9),
               child: MistNote(warning),
             ),
+          if (station.lineId == 'L10' &&
+              assets.preview != null &&
+              !assets.preview!.hasLoopReference)
+            const Padding(
+              padding: EdgeInsets.only(top: 9),
+              child: MistNote('10号线站图未通过校验，暂按原底表试算。'),
+            ),
           if (station.lineId == 'L9' && day >= 6 && assets.preview != null)
             Padding(
               padding: const EdgeInsets.only(top: 9),

@@ -16,7 +16,8 @@ void main() {
       ...read('apps/mobile/assets/network_timetable.json')
           as Map<String, dynamic>,
       'stationReference':
-          read('apps/mobile/assets/line9_weekend_reference.json')
+          read('apps/mobile/assets/line9_weekend_reference.json'),
+      'loopReference': read('apps/mobile/assets/line10_loop_reference.json')
     },
   );
   final matrix =

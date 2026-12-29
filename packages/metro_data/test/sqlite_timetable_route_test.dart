@@ -25,10 +25,19 @@ void main() {
       final frozen = Map<String, dynamic>.of(payload!);
       final charts = frozen.remove('stationReference');
       expect(charts != null, hasCharts);
+      final hasLoop =
+          manifest['inputs'].containsKey('line10_loop_reference.json') as bool;
+      final loop = frozen.remove('loopReference');
+      final estimates = frozen.remove('transferReference');
+      expect(estimates != null,
+          manifest['inputs'].containsKey('network_transfer_reference.json'));
+      expect(loop != null, hasLoop);
       for (final (name, document) in [
         ('beijing_route_candidate', graph),
         ('network_timetable', frozen),
-        if (hasCharts) ('line9_weekend_reference', charts!)
+        if (hasCharts) ('line9_weekend_reference', charts!),
+        if (hasLoop) ('line10_loop_reference', loop!),
+        if (estimates != null) ('network_transfer_reference', estimates)
       ]) {
         final asset = File('../../apps/mobile/assets/$name.json');
         expect(
@@ -44,6 +53,20 @@ void main() {
       final planner = NetworkTimetable.fromJson(network, payload);
       CandidateStationGroup group(String name) =>
           network.stationGroups.singleWhere((g) => g.name == name);
+      if (estimates != null) {
+        final query = planner
+            .compare(group('天安门西'), group('阜成门'), 1, 700,
+                useTransferEstimates: true)
+            .first;
+        expect(query.walkSeconds, 60);
+        expect(query.usesTransferEstimate, true);
+        expect(
+            planner
+                .compare(group('天安门西'), group('阜成门'), 1, 700)
+                .first
+                .walkSeconds,
+            210);
+      }
       final direct =
           planner.compare(group('阎村东'), group('国家图书馆'), 1, 439).first;
       expect(direct.transfers, 0);
@@ -54,6 +77,14 @@ void main() {
       expect(trial.usesPostedMinutes, hasCharts);
       expect(
           trial.steps.single.posterSource, hasCharts ? 'images/288.jpg' : null);
+      for (final day in [6, 7]) {
+        final train =
+            planner.compare(group('十里河'), group('分钟寺'), day, 370).first;
+        expect(train.steps.single.startSeconds, (hasLoop ? 371 : 370) * 60);
+        expect(train.steps.single.posterSource,
+            hasLoop ? 'images/2060.jpg' : null);
+        expect(train.endSeconds, 373 * 60);
+      }
       final db = sqlite3.open('${directory.path}/beijing.sqlite',
           mode: OpenMode.readOnly);
       try {
@@ -211,6 +242,13 @@ void main() {
       );
       expect(result, isNotEmpty);
       expect(result.first.steps.last.to, '乙');
+      final manifestFile = File('${directory.path}/manifest.json');
+      final stale = jsonDecode(await manifestFile.readAsString());
+      stale['inputs'] = {'line10_loop_reference.json': 'a' * 64};
+      await manifestFile.writeAsString(jsonEncode(stale));
+      await expectLater(
+          SqliteCandidateNetworkAdapter.loadTimetableDirectory(directory),
+          throwsFormatException);
     } finally {
       await directory.delete(recursive: true);
     }

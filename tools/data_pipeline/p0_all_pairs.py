@@ -13,7 +13,8 @@ import json
 from pathlib import Path
 
 from .last_train_reference import reverse_reachability
-from .line9_weekend import ASSET, read_view
+from .line9_weekend import ASSET
+from .line10_loop import ASSET as LOOP_ASSET, DATE as LOOP_DATE, active_view
 from .p0_refresh import ARCHIVE, DATE, digest, encode
 from .p0_report import DAYS, _format, _run_engine
 
@@ -45,11 +46,13 @@ def compute(table, groups, day, unknown, margin, strict):
     raise ValueError(f"日组 {day} 中即使回溯至首班仍有不可达站对，需单独核验")
 
 
-def verify_day(assets, work, scenario, day, groups, table, base):
+def verify_day(assets, work, scenario, day, groups, table, base, *, estimates=False):
     name, unknown, margin, strict = SCENARIOS[scenario]
     names = [g["name"] for g in groups]
     matrix = compute(table, groups, day, unknown, margin, strict)
     probe = dict(names=names, rows=matrix, day=day, unknown=unknown, buffer=margin, avoidDisputed=strict)
+    if estimates:
+        probe['estimates']=True
     stem = f"{scenario}-{day}"
     reply = _run_engine(assets, work, [], [], stem, certify=[probe])
     (certificate,) = reply["certificates"]
@@ -90,10 +93,9 @@ def verify_day(assets, work, scenario, day, groups, table, base):
 
 def load_schedules(assets):
     files = ["network_timetable.json", "beijing_route_candidate.json"]
-    if (assets / ASSET).is_file():
-        files.append(ASSET)
+    files.extend(name for name in (ASSET,LOOP_ASSET) if (assets/name).is_file())
     signatures = {name: digest(assets / name) for name in files}
-    return read_view(assets), signatures
+    return active_view(assets), signatures
 
 
 def run(assets, work):
@@ -111,7 +113,7 @@ def run(assets, work):
             matrix, info = verify_day(assets, work, scenario, day, groups, table, base)
             matrices[scenario, day] = matrix
             reports.append(info)
-    if (assets / ASSET).exists() != (ASSET in signatures) or any(
+    if any((assets / name).exists() != (name in signatures) for name in (ASSET,LOOP_ASSET)) or any(
         digest(assets / name) != value for name, value in signatures.items()
     ):
         raise ValueError("核验过程中时刻版本发生改变，取消输出")
@@ -127,7 +129,7 @@ def run(assets, work):
                     writer.writerow([a, b, *[_format(matrix[i][j]) for matrix in matrices.values()]])
     totals = dict(
         schema="metromind.latest_departure_checks.v1",
-        asOf=DATE,
+        asOf=LOOP_DATE if LOOP_ASSET in signatures else DATE,
         sourceSha256=signatures,
         productionPromotionAllowed=False,
         physicalTripIdentity="not_proven",

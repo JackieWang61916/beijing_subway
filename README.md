@@ -12,6 +12,21 @@
   &nbsp;·&nbsp; <a href="#项目结构">项目结构</a>
 </p>
 
+## 10 号线与全网路线核验 · 2026-12-29
+
+开发版覆盖 **29 条线路、440 个站点组、561 个可上下车站位**。起终点可任选。按时间比较会同时考虑候车、乘车、步行、换乘次数和通道开放时段。较晚到达换乘站的路线如果少走路或少换车，也有机会保留。
+
+| 下一班发车 | 发现终点冲突 | 避开争议上车 | 跨线直达 |
+| :---: | :---: | :---: | :---: |
+| [![十里河周六 06:10 到站，06:11 上车](docs/screenshots/line10-shilihe.png)](docs/screenshots/line10-shilihe.png) | [![三元桥外环 23:14 提示核对终点](docs/screenshots/line10-before-strict.png)](docs/screenshots/line10-before-strict.png) | [![跳过争议班次后改乘 23:18](docs/screenshots/line10-after-strict.png)](docs/screenshots/line10-after-strict.png) | [![阎村东到国家图书馆可选 75 分钟直达](docs/screenshots/pareto-direct-map.png)](docs/screenshots/pareto-direct-map.png) |
+
+- **10 号线**按内外环、工作日和双休日核对 45 站共 180 张官网站图。7 张分钟差异图已逐项处理。十里河内环双休日按 06:11 试算。911 条首尾接续保留推定标记，195 条回库交路到终点即停止。[逐站核验与原始资料](data/sources/line10_2026-12-29/README.md)
+- **换乘与寻路**可在「出行设置」选择「避开争议上车」和「使用分时换乘估值」。后者默认关闭。1,992 次查询的到达时间、换乘次数和步行耗时组合与独立逐轮算法一致。[算法、分时规则与验证](data/sources/network_2026-12-29/README.md)
+- **末班接续**对 193,160 个有向站对，逐一检查 4 个日期组、5 种单独条件的最晚站台分钟和下一分钟，共 7,726,400 次边界检查。两种算法使用同一批候选资料。官网查询没有返回实际可达结论。[末班核验](data/sources/line10_2026-12-29/impact.json) · [可选分时模式](data/sources/network_2026-12-29/estimated_cutoffs.json)
+- **另行复核**了 13 号线和首都机场线的 78 张站图。6 张图的 411 处发车差异只用于独立对照，保留 App 默认警告。[分站核验与限制](data/sources/station_trials_2026-12-29/README.md)
+
+目前能核实的是站图发车分钟。运行图适用月份、物理车次、秒级到发、节假日和临时调整仍需运营证据。请预留进站及换乘时间。[复核队列](data/sources/network_timetable_review_queue.md) · [构建与测试](creativelog/2026-12-29-network.md) · [来源清单](data/sources/source_manifest_2026-12-29.jsonl)
+
 ## 9 号线双休日发车分钟复核
 
 开发版现按 2026 年 12 月 27 日核验的官方双休日站图试算。北行、南行各 12 个发车站位，每处 151 班。与冻结底表相比，3,624 个发车分钟中有 1,414 处变化。工作日和房山线跨线规则不变。
@@ -40,7 +55,7 @@
 
 **[下载 MetroMind 0.3.3 内测 APK](https://github.com/JackieWang61916/beijing_subway/releases/download/v0.3.3/app-release.apk)**　·　[已发布版本说明](https://github.com/JackieWang61916/beijing_subway/releases/tag/v0.3.3)
 
-已发布的 0.3.3 包含 28 条线路、439 个可选站点组，沿用 Android 调试证书。上方 P0 变更仍在本地验证，尚未随 GitHub Release 分发。搜索、地图与路线计算均在本机完成。
+已发布的 0.3.3 包含 28 条线路、439 个可选站点组，沿用 Android 调试证书。上方 29 线 P0 更新已在本地和模拟器验证，尚未随 GitHub Release 分发。搜索、地图与路线计算均在本机完成。
 
 | 线网首页 | 按线选站 | 车站首末班 |
 | :---: | :---: | :---: |
@@ -105,7 +120,7 @@ python -m pytest -q tests/test_p0_evidence.py tests/test_p0_regression_artifacts
 <details>
 <summary><strong>运行 Flutter 内测版</strong></summary>
 
-从有权使用的同一版本本地数据包恢复以下四个文件。核验和同步步骤见 [P0 开发记录](creativelog/2026-12-27-p0-verification.md)与[双休日站图补充说明](data/sources/line9_weekends_2026-12-27/README.md)。
+从有权使用的同一版本本地研究包恢复以下六个文件。核验和同步步骤见[开发版复现说明](creativelog/2026-12-29-network.md)。
 
 | 文件 | 用途 |
 | --- | --- |
@@ -113,6 +128,8 @@ python -m pytest -q tests/test_p0_evidence.py tests/test_p0_regression_artifacts
 | `apps/mobile/assets/official_operator_map.json` | 线网示意图、线路颜色与站点坐标 |
 | `apps/mobile/assets/network_timetable.json` | 日期组、停站模式、候选发车链与换乘估值 |
 | `apps/mobile/assets/line9_weekend_reference.json` | 独立的 9 号线双休日逐站发车分钟和终点估算依据 |
+| `apps/mobile/assets/line10_loop_reference.json` | 十里河发车分钟、终点色标与首末班冲突提示 |
+| `apps/mobile/assets/network_transfer_reference.json` | 分时与站台方向步行估值，默认关闭 |
 
 在 Android 设备或模拟器就绪后运行以下命令。项目已在 Flutter 3.50.2、Dart 3.14.2 环境验证，iOS 尚未完成真机验证。
 
@@ -155,6 +172,6 @@ node design/preview/check.mjs
 
 全网内测使用北京地铁、京港地铁和北京市交通委员会的公开资料，以及 [Beijing-Subway-Tools 固定快照](https://github.com/Mick235711/Beijing-Subway-Tools/tree/629ce448f5b749e6d7e318af3cb57ec705a4402e)。本次内测包随附[数据来源及第三方声明](apps/mobile/assets/credits.txt)，各原始资料的权利归相应权利人。参见[来源登记](data/sources/sources.yaml)、[许可台账](data/sources/licenses.yaml)和[字段映射](data/sources/field_mapping.md)。
 
-[最新全网末班复算](data/sources/line9_weekends_2026-12-27/all_station_cutoffs.json)覆盖 772,640 个有向站对与日期组合。实际车次身份、秒级到发、四条有向换乘的步行耗时仍待核验。[早期可达性记录](creativelog/2026-12-17-v11-network-timetable.md)保留原版本的站点和统计口径。
+[最新全网末班复算](data/sources/line10_2026-12-29/all_station_cutoffs.json)覆盖 772,640 个有向站对与日期组合。实际车次身份、秒级到发、四条有向换乘的步行耗时仍待核验。[早期可达性记录](creativelog/2026-12-17-v11-network-timetable.md)保留原版本的站点和统计口径。
 
 更多资料见[开发记录](creativelog/)、[P0 全网时刻与换乘审计](creativelog/2026-12-19-p0-network-accuracy-audit.md)、[站点与地图交互](creativelog/2026-12-17-v12-station-map.md)和[项目协作规则](AGENTS.md)。界面与交通应用参考项目包括 [beijing-subway-map](https://github.com/next-beijing-prism/beijing-subway-map) 和 [Trufi Core](https://github.com/trufi-association/trufi-core)。

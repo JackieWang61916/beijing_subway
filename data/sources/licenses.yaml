@@ -19,6 +19,8 @@ licenses:
       - beijing_subway_tools_github
       - beijing_subway_tools_2094b51
       - beijing_subway_tools_4a2dcec
+      - beijing_subway_tools_17a3c350
+      - beijing_subway_tools_transfers_20261229
     terms_url: "https://github.com/Mick235711/Beijing-Subway-Tools"
     summary: "仓库声明 MIT；作者说明数据来自官方及其他公开来源，并提示可能存在错误。"
     obligations:
@@ -34,6 +36,8 @@ licenses:
       - beijing_p0_mtr_20261227
       - beijing_p0_moa_20261227
       - bjsubway_line9_station_charts_20261227
+      - bjsubway_line10_station_charts_20261229
+      - bjsubway_station_trials_20261229
     summary: "运营方站图和查询结果仅用于本地研究和事实核验。来源、页面日期、文件摘要及限制见 p0_2026-12-27/README.md。"
     obligations:
       - "不提交原图、完整逐站时刻、原始接口响应或含全量数据的离线包"

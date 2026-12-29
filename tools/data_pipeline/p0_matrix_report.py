@@ -58,8 +58,56 @@ def build_lookup(path, summary):
     )
 
 
-def render(csv_path, metadata, output):
-    data = build_lookup(csv_path, json.loads(metadata.read_bytes()))
+def add_estimates(data, path, report, baseline):
+    n = len(data["stations"])
+    if (
+        report["mismatches"]
+        or report["productionPromotionAllowed"] is not False
+        or report["sourceSha256"] != baseline["sourceSha256"]
+        or report["measured"] is not False
+        or report["defaultEnabled"] is not False
+        or report["checks"] != 8 * n * (n - 1)
+        or digest(path) != report["csvSha256"]
+    ):
+        raise ValueError("分时估值与基准版本不匹配")
+    lookup = {name: i for i, name in enumerate(data["stations"])}
+    changes = {}
+    with path.open(encoding="utf-8-sig", newline="") as f:
+        reader = csv.reader(f)
+        if next(reader) != [
+            "日期组",
+            "起点",
+            "终点",
+            "默认最晚站台时间",
+            "分时估算最晚站台时间",
+            "差值（分）",
+        ]:
+            raise ValueError("分时差异列不完整")
+        for group, a, b, x, y, delta in reader:
+            idx = lookup[a] * n + lookup[b]
+            day = data["days"].index(group)
+            position = 4 * idx + day
+            before, after = service_minute(x), service_minute(y)
+            if (
+                a == b
+                or position in changes
+                or after <= before
+                or int(delta) != after - before
+                or data["profiles"][data["index"][idx]][day] != before
+            ):
+                raise ValueError("分时估值对应的日期或末班基准错误")
+            changes[position] = after
+    if len(changes) != report["changedDatePairs"] or len({k // 4 for k in changes}) != report["changedOD"]:
+        raise ValueError("分时估值覆盖数不符合核验结果")
+    return changes
+
+
+def render(csv_path, metadata, output, *, estimates=None):
+    summary = json.loads(metadata.read_bytes())
+    data = build_lookup(csv_path, summary)
+    if estimates is not None:
+        delta, cert = estimates
+        data["estimates"] = add_estimates(data, delta, json.loads(cert.read_bytes()), summary)
     template = Path(__file__).with_name("p0_matrix_report.html").read_text(encoding="utf8")
     text = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
     output.write_text(template.replace("__PAYLOAD__", text), encoding="utf8", newline="\n")
@@ -69,8 +117,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path, help="p0_all_pairs 输出目录")
     args = parser.parse_args()
+    estimates = (args.directory / "transfer_cutoff_changes.csv", args.directory / "estimated_cutoffs.json")
     render(
         args.directory / "latest_departures.csv",
         args.directory / "all_station_cutoffs.json",
         args.directory / "last_train.html",
+        estimates=estimates if any(f.exists() for f in estimates) else None,
     )

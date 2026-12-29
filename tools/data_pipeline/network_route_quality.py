@@ -1,0 +1,279 @@
+"""Differential checks for the optional transfer profile, never changing the base timetable."""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+from pathlib import Path
+
+from .line10_loop import DATE, RAW
+from .p0_all_pairs import DATES, load_schedules, verify_day
+from .p0_matrix_report import build_lookup
+from .p0_refresh import digest, encode, rows
+from .p0_report import _format, _run_engine
+from .transfer_profile import ASSET, REPORTS, PIN, expand_walks, validate_reference
+
+
+def cutoff_delta(names, before, after):
+    changes = []
+    for a, x, y in zip(names, before, after, strict=True):
+        for b, t, u in zip(names, x, y, strict=True):
+            if a == b and t is None and u is None:
+                continue
+            if a == b or t is None or u is None or u < t:
+                raise ValueError(f"仅增加通道或缩短估值不应减少可达性 {a} → {b} {t} {u}")
+            if u > t:
+                changes.append((a, b, t, u))
+    return changes
+
+
+def _inputs(assets):
+    table, pins = load_schedules(assets)
+    base = json.loads((assets / "network_timetable.json").read_bytes())
+    profile = json.loads((assets / ASSET).read_bytes())
+    validate_reference(base, profile)
+    if digest(assets / ASSET) != PIN:
+        raise ValueError("换乘估值文件变更")
+    return table, pins, profile
+
+
+def certify(assets, work, standard):
+    table, pins, profile = _inputs(assets)
+    work.mkdir(exist_ok=True, parents=True)
+    groups = _run_engine(assets, work, [], [], "groups")["groups"]
+    names = [g["name"] for g in groups]
+    base = json.loads((standard / "all_station_cutoffs.json").read_bytes())
+    if base["sourceSha256"] != pins:
+        raise ValueError("全网末班对照包版本错误")
+    reference = build_lookup(standard / "latest_departures.csv", base)
+    if names != reference["stations"]:
+        raise ValueError("对照包的站组不符")
+    records = []
+    summary = []
+    for index, day in enumerate(DATES):
+        active = {**table, "walks": expand_walks(table, profile, day)}
+        matrix, cert = verify_day(assets, work, "standard", day, groups, active, None, estimates=True)
+        prior = [
+            [
+                None if i == j else reference["profiles"][reference["index"][i * len(names) + j]][index]
+                for j in range(len(names))
+            ]
+            for i in range(len(names))
+        ]
+        delta = cutoff_delta(names, prior, matrix)
+        records.extend((day, *row) for row in delta)
+        summary.append(
+            dict(
+                day=day,
+                earlier=0,
+                later=len(delta),
+                same=cert["originDestinationPairs"] - len(delta),
+                maxDelay=max((y - x for _, _, x, y in delta), default=0),
+                checks=cert["checks"],
+                forwardSearches=cert["forwardSearches"],
+                matrixSha256=cert["matrixSha256"],
+            )
+        )
+    if any(digest(assets / k) != v for k, v in {**pins, ASSET: PIN}.items()):
+        raise ValueError("试算版本已变化")
+    with (work / "transfer_cutoff_changes.csv").open("w", encoding="utf-8-sig", newline="") as f:
+        wr = csv.writer(f)
+        wr.writerow(["日期组", "起点", "终点", "默认最晚站台时间", "分时估算最晚站台时间", "差值（分）"])
+        wr.writerows([DATES[day], a, b, _format(t), _format(u), u - t] for day, a, b, t, u in records)
+    totals = dict(
+        asOf=DATE,
+        defaultEnabled=False,
+        measured=False,
+        sourceSha256=pins,
+        transferReferenceSha256=PIN,
+        comparisons=len(groups) * (len(groups) - 1) * len(DATES),
+        checks=sum(r["checks"] for r in summary),
+        mismatches=0,
+        changedDatePairs=len(records),
+        changedOD=len({(r[1], r[2]) for r in records}),
+        rows=summary,
+        csvSha256=digest(work / "transfer_cutoff_changes.csv"),
+        productionPromotionAllowed=False,
+    )
+    (REPORTS / "estimated_cutoffs.json").write_text(
+        json.dumps(totals, ensure_ascii=False, indent=2) + "\n", encoding="utf8", newline="\n"
+    )
+    return totals
+
+
+def _scenarios(graph, table, profile):
+    from .line10_loop import CHECKS
+
+    plan = [
+        {k: r[k] for k in ("from", "to", "day", "minute")} for r in rows(CHECKS / "route_comparison.jsonl")
+    ]
+    label = {n["id"]: n["name"] for n in graph["nodes"]}
+    pairs = set()
+    for entry in profile["entries"]:
+        left, right = entry["fromNode"], entry["toNode"]
+        incoming, outgoing = set(), set()
+        for p in table["patterns"]:
+            stops = [n for i, n in enumerate(p["nodes"]) if i not in p["passing"]]
+            for k, n in enumerate(stops):
+                if n == left and k:
+                    incoming.add(label[stops[k - 1]])
+                if n == right and k + 1 < len(stops):
+                    outgoing.add(label[stops[k + 1]])
+        for a in incoming:
+            for b in outgoing:
+                if a != b:
+                    pairs.add((a, b))
+    for a, b in sorted(pairs):
+        for day, m in [(1, 700), (6, 465)]:
+            plan.append({"from": a, "to": b, "day": day, "minute": m})
+    for a, b, m in [
+        ("阎村东", "国家图书馆", 465),
+        ("大兴机场", "3号航站楼", 947),
+        ("天安门西", "阜成门", 700),
+        ("十里河", "分钟寺", 370),
+        ("三元桥", "巴沟", 1394),
+        ("长春桥", "宋家庄", 1135),
+        ("三元桥", "成寿寺", 1187),
+        ("阎村东", "紫草坞", 1350),
+        ("首经贸", "丰台站", 1425),
+        ("沙河", "九龙山", 465),
+        ("良乡大学城", "大红门", 700),
+        ("俸伯", "天宫院", 470),
+    ]:
+        for day in DATES:
+            plan.append({"from": a, "to": b, "day": day, "minute": m})
+            plan.append(
+                {
+                    "from": a,
+                    "to": b,
+                    "day": day,
+                    "minute": m,
+                    "avoidDisputed": True,
+                    "buffer": 120,
+                    "unknown": 900,
+                }
+            )
+    return plan
+
+
+def _metrics(option):
+    walks = [s for s in option["steps"] if s["walkBasis"]]
+    return dict(
+        end=option["steps"][-1]["end"],
+        changes=option["transfers"],
+        walk=option["walk"],
+        wait=sum(s["wait"] for s in option["steps"]),
+        ride=sum(s["end"] - s["start"] for s in option["steps"] if not s["walkBasis"]),
+        buffer=sum(s["buffer"] for s in option["steps"]),
+        overrides=[
+            s["sourceRow"]
+            for s in walks
+            if s["walkBasis"] in ("time_limited_estimate", "updated_reverse_estimate", "updated_estimate")
+        ],
+    )
+
+
+def compare(assets, work):
+    from .pareto_reference import RoundReference
+
+    table, pins, profile = _inputs(assets)
+    plan = _scenarios(json.loads((assets / "beijing_route_candidate.json").read_bytes()), table, profile)
+    probes = [{**q, "frontier": True, "estimates": e} for q in plan for e in (False, True)]
+    print(f"Pareto verification for {len(probes)} queries", flush=True)
+    work.mkdir(parents=True, exist_ok=True)
+    result = _run_engine(assets, work, probes, [], "round-checks")
+    groups = {g["name"]: g["ids"] for g in result["groups"]}
+    records = [{**q, "baseline": None, "estimated": None} for q in plan]
+    covered = set()
+    total = 0
+    maximum = 0
+    improvements = []
+    for day in DATES:
+        by_mode = {False: table, True: {**table, "walks": expand_walks(table, profile, day)}}
+        for mode, schedules in by_mode.items():
+            for strict in (False, True):
+                oracle = RoundReference(schedules, day, strict=strict)
+                for i, r in enumerate(result["cases"]):
+                    if r["day"] != day or r["estimates"] != mode or r.get("avoidDisputed", False) != strict:
+                        continue
+                    expected = oracle.frontier(
+                        groups[r["from"]],
+                        groups[r["to"]],
+                        r["minute"],
+                        margin=r.get("buffer", 0),
+                        unknown=r.get("unknown", 300),
+                    )
+                    seen = []
+                    for p in r["options"]:
+                        v = _metrics(p)
+                        if (
+                            v["end"] - r["minute"] * 60 != v["walk"] + v["wait"] + v["ride"] + v["buffer"]
+                            or (strict and p["boardingWarnings"])
+                            or (not mode and v["overrides"])
+                            or any(s["wait"] < 0 or s["end"] <= s["start"] for s in p["steps"])
+                        ):
+                            raise ValueError(f"行程分项耗时或争议过滤错误 {i}")
+                        seen.append((v["end"], v["changes"], v["walk"]))
+                        covered.update(
+                            tuple(s["nodes"])
+                            for s in p["steps"]
+                            if s["walkBasis"]
+                            in ("time_limited_estimate", "updated_reverse_estimate", "updated_estimate")
+                        )
+                    if seen != expected:
+                        raise ValueError(f"帕累托前沿不符 {i} {probes[i]} {seen} != {expected}")
+                    record = records[i // 2]
+                    if any(r[k] != v for k, v in plan[i // 2].items()):
+                        raise ValueError("查询顺序不符")
+                    field = "estimated" if mode else "baseline"
+                    record[field] = _metrics(r["options"][0]) if seen else None
+                    record[field + "Frontier"] = seen
+                    maximum = max(maximum, len(seen))
+                    total += 1
+                del oracle
+            print(day, mode, total, flush=True)
+    for record in records:
+        a, b = record["baseline"], record["estimated"]
+        if a:
+            if not b or b["end"] > a["end"]:
+                raise ValueError("引入可选捷径不应恶化最快到达时间")
+            if b["end"] < a["end"]:
+                improvements.append(a["end"] - b["end"])
+    required = {(e["fromNode"], e["toNode"]) for e in profile["entries"]}
+    if covered != required or total != len(probes):
+        raise ValueError(f"分时估值方向未覆盖 {required-covered}")
+    summary = dict(
+        asOf=DATE,
+        profilesCompared=total,
+        differences=0,
+        maximumFrontierSize=maximum,
+        requestPairs=len(plan),
+        directedWalkEstimatesCovered=len(covered),
+        estimatedEarlier=len(improvements),
+        maximumEarlierSeconds=max(improvements, default=0),
+        estimatedNewlyReachable=sum(q["baseline"] is None and q["estimated"] is not None for q in records),
+        defaultEnabled=False,
+        measured=False,
+        productionPromotionAllowed=False,
+        sourceSha256=pins,
+        transferReferenceSha256=PIN,
+    )
+    (REPORTS / "profile_checks.jsonl").write_bytes(b"".join(map(encode, records)))
+    (REPORTS / "route_quality.json").write_text(
+        json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf8", newline="\n"
+    )
+    return summary
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--assets", type=Path, default=Path("apps/mobile/assets"))
+    parser.add_argument("--before", type=Path, default=RAW / "all-pairs")
+    parser.add_argument("--work", type=Path, default=RAW / "optional-checks")
+    parser.add_argument("--mode", choices=["profiles", "cutoffs", "all"], default="all")
+    opts = parser.parse_args()
+    if opts.mode != "profiles":
+        print(certify(opts.assets, opts.work, opts.before))
+    if opts.mode != "cutoffs":
+        print(compare(opts.assets, opts.work))
