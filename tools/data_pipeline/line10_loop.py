@@ -89,20 +89,20 @@ def normalize_poster(key, clocks):
     return result
 
 
-def inspect_seams(patterns, names, order):
+def inspect_seams(patterns, names, order, *, line_id="L10"):
     """Replay the cut bijection by rank, checking both sides independently.
 
     Originating services may approach the cut. Returning services may be
     joined *into*, but may not depart again from their named terminal.
     """
-    if len(set(order)) != len(order) or not order:
+    if line_id not in ("L2", "L10") or len(set(order)) != len(order) or not order:
         raise ValueError("环线站序重复")
     entrants, departures = defaultdict(list), defaultdict(list)
     seen = set()
     for p in patterns:
         direction, group = p["direction"], p["dateGroup"]
         if (
-            p["lineId"] != "L10"
+            p["lineId"] != line_id
             or direction not in ("内环", "外环")
             or group not in DAYS
             or p["weekdays"] != DAYS[group]
@@ -130,9 +130,11 @@ def inspect_seams(patterns, names, order):
             if route == "环行":
                 if start:
                     raise ValueError("全圈交路起点错误")
-            elif not start or (
-                route != names[own[0]] + "出库车"
-                and not (route == "双井始发空车" and names[own[0]] == "双井" and scope == ("外环", "工作日"))
+            elif not start or not (
+                (line_id == "L2" and route == "北京站始发空车" and names[own[0]] == "北京站")
+                or (line_id == "L10" and route == names[own[0]] + "出库车")
+                or (line_id == "L10" and route == "双井始发空车" and names[own[0]] == "双井"
+                    and scope == ("外环", "工作日"))
             ):
                 raise ValueError("非乘客区间或未知始发交路")
         for r in p["runs"]:
@@ -156,10 +158,16 @@ def inspect_seams(patterns, names, order):
     result = []
     for scope in sorted(entrants):
         left, right = sorted(entrants[scope]), sorted(departures[scope])
-        if len(left) != len(right) or any(
-            len(set(e[0] for e in side)) != len(side) for side in (left, right)
-        ):
-            raise ValueError("首尾事件数量不等或同分钟接续存在歧义")
+        if any(len(set(e[0] for e in side)) != len(side) for side in (left, right)):
+            raise ValueError("首尾同分钟接续存在歧义")
+        if line_id == "L2":
+            # There are additional starts at Jishuitan/Xizhimen throughout
+            # the day. Check an injective, ordered subset, never zip the
+            # first N departures or join a return service past its depot.
+            referenced = {item[3][1] for item in left}
+            right = [r for r in right if r[1] in referenced]
+        if len(left) != len(right):
+            raise ValueError("首尾可接续事件数量不等")
         for rank, (a, b) in enumerate(zip(left, right, strict=True), 1):
             minute, eid, p, r = a
             next_minute, tid, q, other = b
@@ -170,7 +178,7 @@ def inspect_seams(patterns, names, order):
                 tid != r[1]
                 or p["nodes"][n:] != q["nodes"][:m]
                 or r[n + 2 :] != other[2 : m + 2]
-                or not 2 <= gap <= 8
+                or not ((1 <= gap <= 7) if line_id == "L2" else (2 <= gap <= 8))
             ):
                 raise ValueError("首尾班序、引用、复制区间或间隔不符")
             result.append(

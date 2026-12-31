@@ -374,6 +374,23 @@ class _LineServices extends StatelessWidget {
               padding: const EdgeInsets.only(top: 9),
               child: MistNote(warning),
             ),
+          if (assets.preview != null &&
+              !assets.preview!.hasMinuteReference &&
+              const {
+                'L1-BT',
+                'L2',
+                'L4-DX',
+                'L6',
+                'L9',
+                'L15',
+                'L16',
+                'CP',
+                'YZ',
+              }.contains(station.lineId))
+            const Padding(
+              padding: EdgeInsets.only(top: 9),
+              child: MistNote('全网发车分钟补充表未加载，暂按可用时刻试算。'),
+            ),
           if ((station.lineId == 'L13' || station.lineId == 'CAE') &&
               assets.preview != null &&
               !assets.preview!.hasDepartureReference)

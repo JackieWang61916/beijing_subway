@@ -1,7 +1,7 @@
 name: metromind_mobile
 description: "MetroMind 北京地铁离线导航内测版"
 publish_to: 'none'
-version: 0.3.3+3006
+version: 0.3.3+3007
 
 environment:
   sdk: ^3.14.2
@@ -31,5 +31,6 @@ flutter:
     - assets/line10_loop_reference.json
     - assets/network_transfer_reference.json
     - assets/line13_airport_reference.json
+    - assets/network_minute_reference.json
     - assets/credits.txt
 

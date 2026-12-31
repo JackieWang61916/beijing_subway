@@ -60,6 +60,7 @@ class _NetworkAssets {
         ('loopReference', 'line10_loop_reference.json'),
         ('transferReference', 'network_transfer_reference.json'),
         ('departureReference', 'line13_airport_reference.json'),
+        ('minuteReference', 'network_minute_reference.json'),
       ]) {
         try {
           extras[key] = jsonDecode(
@@ -69,7 +70,7 @@ class _NetworkAssets {
           debugPrint('无法读取站图 $file，保留其他可用来源 $error');
         }
       }
-      // The happy path validates the four supplements together. On failure
+      // The happy path validates the research supplements together. On failure
       // replay them incrementally, so two broken files do not hide two good ones.
       try {
         preview = NetworkTimetable.fromJson(network, {...fixture, ...extras});

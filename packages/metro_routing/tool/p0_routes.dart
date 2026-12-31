@@ -23,6 +23,8 @@ void main(List<String> args) {
   final departures = File('${args[0]}/line13_airport_reference.json');
   if (departures.existsSync())
     payload['departureReference'] = read(departures.path);
+  final minutes = File('${args[0]}/network_minute_reference.json');
+  if (minutes.existsSync()) payload['minuteReference'] = read(minutes.path);
   final timetable = NetworkTimetable.fromJson(network, payload);
   final groups = network.stationGroups;
   final indices = {for (final (i, g) in groups.indexed) g: i};

@@ -160,7 +160,22 @@ def test_forward_and_reverse_reports_pin_the_same_weekend_reference(verified):
 
         if (ASSETS / DEPARTURES).is_file():
             assert signatures[DEPARTURES] == digest(ASSETS / DEPARTURES)
-            assert view == apply_reference(base, json.loads((ASSETS / DEPARTURES).read_bytes()), before)
+            previous = apply_reference(base, json.loads((ASSETS / DEPARTURES).read_bytes()), before)
+            from tools.data_pipeline.minute_review import ASSET as MINUTES, apply_minutes
+
+            if (ASSETS / MINUTES).is_file():
+                assert signatures[MINUTES] == digest(ASSETS / MINUTES)
+                expected = apply_minutes(previous, json.loads((ASSETS / MINUTES).read_bytes()))
+                # Later reviews may revise weekday cross-line rides but must preserve both weekend diagrams.
+                def weekend(doc):
+                    return [
+                        p for p in doc["patterns"] if p["lineId"] == "L9" and p["dateGroup"] == "双休日"
+                    ]
+
+                assert weekend(expected) == weekend(before)
+                assert view == expected
+            else:
+                assert view == previous
         else:
             assert view == before
     else:

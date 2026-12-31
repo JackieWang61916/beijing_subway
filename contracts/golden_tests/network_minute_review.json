@@ -1,0 +1,422 @@
+[
+  {
+    "from": "昌平西山口",
+    "to": "蓟门桥",
+    "day": 1,
+    "minute": 1371,
+    "avoidDisputed": false,
+    "unknown": 300,
+    "reachable": true,
+    "board": 1371,
+    "end": 1431,
+    "events": [
+      8924
+    ],
+    "transfers": 0,
+    "warning": false,
+    "walk": 0,
+    "limitedTo": null
+  },
+  {
+    "from": "昌平西山口",
+    "to": "朱辛庄",
+    "day": 6,
+    "minute": 1416,
+    "avoidDisputed": false,
+    "unknown": 300,
+    "reachable": true,
+    "board": 1416,
+    "end": 1445,
+    "events": [
+      8768
+    ],
+    "transfers": 0,
+    "warning": false,
+    "walk": 0,
+    "limitedTo": "朱辛庄"
+  },
+  {
+    "from": "昌平西山口",
+    "to": "朱辛庄",
+    "day": 7,
+    "minute": 1417,
+    "avoidDisputed": false,
+    "unknown": 300,
+    "reachable": false
+  },
+  {
+    "from": "北京站",
+    "to": "崇文门",
+    "day": 6,
+    "minute": 313,
+    "avoidDisputed": false,
+    "unknown": 300,
+    "reachable": true,
+    "board": 313,
+    "end": 319,
+    "events": [
+      212878
+    ],
+    "transfers": 0,
+    "warning": false,
+    "walk": 0,
+    "limitedTo": null
+  },
+  {
+    "from": "北京站",
+    "to": "建国门",
+    "day": 7,
+    "minute": 320,
+    "avoidDisputed": false,
+    "unknown": 300,
+    "reachable": true,
+    "board": 320,
+    "end": 324,
+    "events": [
+      213229
+    ],
+    "transfers": 0,
+    "warning": false,
+    "walk": 0,
+    "limitedTo": null
+  },
+  {
+    "from": "西直门",
+    "to": "积水潭",
+    "day": 5,
+    "minute": 333,
+    "avoidDisputed": false,
+    "unknown": 300,
+    "reachable": true,
+    "board": 333,
+    "end": 336,
+    "events": [
+      213022
+    ],
+    "transfers": 0,
+    "warning": false,
+    "walk": 0,
+    "limitedTo": null
+  },
+  {
+    "from": "西直门",
+    "to": "大钟寺",
+    "day": 1,
+    "minute": 334,
+    "avoidDisputed": false,
+    "unknown": 300,
+    "reachable": true,
+    "board": 334,
+    "end": 338,
+    "events": [
+      131323
+    ],
+    "transfers": 0,
+    "warning": true,
+    "walk": 0,
+    "limitedTo": null
+  },
+  {
+    "from": "西直门",
+    "to": "大钟寺",
+    "day": 6,
+    "minute": 334,
+    "avoidDisputed": true,
+    "unknown": 300,
+    "reachable": true,
+    "board": 343,
+    "end": 346,
+    "events": [
+      131187
+    ],
+    "transfers": 0,
+    "warning": false,
+    "walk": 0,
+    "limitedTo": null
+  },
+  {
+    "from": "天宫院",
+    "to": "生物医药基地",
+    "day": 1,
+    "minute": 963,
+    "avoidDisputed": false,
+    "unknown": 300,
+    "reachable": true,
+    "board": 963,
+    "end": 966,
+    "events": [
+      241528
+    ],
+    "transfers": 0,
+    "warning": false,
+    "walk": 0,
+    "limitedTo": null
+  },
+  {
+    "from": "天宫院",
+    "to": "生物医药基地",
+    "day": 5,
+    "minute": 964,
+    "avoidDisputed": false,
+    "unknown": 300,
+    "reachable": true,
+    "board": 964,
+    "end": 970,
+    "events": [
+      241529
+    ],
+    "transfers": 0,
+    "warning": false,
+    "walk": 0,
+    "limitedTo": null
+  },
+  {
+    "from": "角门西",
+    "to": "公益西桥",
+    "day": 1,
+    "minute": 1264,
+    "avoidDisputed": false,
+    "unknown": 300,
+    "reachable": true,
+    "board": 1264,
+    "end": 1266,
+    "events": [
+      243119
+    ],
+    "transfers": 0,
+    "warning": false,
+    "walk": 0,
+    "limitedTo": "公益西桥"
+  },
+  {
+    "from": "公益西桥",
+    "to": "新宫",
+    "day": 5,
+    "minute": 1266,
+    "avoidDisputed": false,
+    "unknown": 300,
+    "reachable": true,
+    "board": 1269,
+    "end": 1273,
+    "events": [
+      243120
+    ],
+    "transfers": 0,
+    "warning": false,
+    "walk": 0,
+    "limitedTo": null
+  },
+  {
+    "from": "黄村西大街",
+    "to": "清源路",
+    "day": 1,
+    "minute": 405,
+    "avoidDisputed": false,
+    "unknown": 300,
+    "reachable": true,
+    "board": 405,
+    "end": 408,
+    "events": [
+      266896
+    ],
+    "transfers": 0,
+    "warning": true,
+    "walk": 0,
+    "limitedTo": "中关村"
+  },
+  {
+    "from": "黄村西大街",
+    "to": "清源路",
+    "day": 1,
+    "minute": 405,
+    "avoidDisputed": true,
+    "unknown": 300,
+    "reachable": true,
+    "board": 408,
+    "end": 410,
+    "events": [
+      241419
+    ],
+    "transfers": 0,
+    "warning": false,
+    "walk": 0,
+    "limitedTo": null
+  },
+  {
+    "from": "丰台科技园",
+    "to": "阎村东",
+    "day": 5,
+    "minute": 1108,
+    "avoidDisputed": false,
+    "unknown": 300,
+    "reachable": true,
+    "board": 1108,
+    "end": 1147,
+    "events": [
+      369922,
+      27322
+    ],
+    "transfers": 0,
+    "warning": false,
+    "walk": 0,
+    "limitedTo": null
+  },
+  {
+    "from": "白堆子",
+    "to": "阎村东",
+    "day": 1,
+    "minute": 1071,
+    "avoidDisputed": false,
+    "unknown": 300,
+    "reachable": true,
+    "board": 1071,
+    "end": 1135,
+    "events": [
+      369918,
+      27317
+    ],
+    "transfers": 0,
+    "warning": false,
+    "walk": 0,
+    "limitedTo": null
+  },
+  {
+    "from": "苏庄",
+    "to": "紫草坞",
+    "day": 6,
+    "minute": 1336,
+    "avoidDisputed": false,
+    "unknown": 300,
+    "reachable": true,
+    "board": 1336,
+    "end": 1352,
+    "events": [
+      19270,
+      383976
+    ],
+    "transfers": 1,
+    "warning": true,
+    "walk": 300,
+    "limitedTo": null
+  },
+  {
+    "from": "苏庄",
+    "to": "紫草坞",
+    "day": 6,
+    "minute": 1336,
+    "avoidDisputed": true,
+    "unknown": 300,
+    "reachable": false
+  },
+  {
+    "from": "荣京东街",
+    "to": "亦创会展中心",
+    "day": 5,
+    "minute": 1325,
+    "avoidDisputed": false,
+    "unknown": 300,
+    "reachable": true,
+    "board": 1330,
+    "end": 1345,
+    "events": [
+      388539,
+      394419
+    ],
+    "transfers": 1,
+    "warning": false,
+    "walk": 300,
+    "limitedTo": null
+  },
+  {
+    "from": "荣京东街",
+    "to": "亦创会展中心",
+    "day": 5,
+    "minute": 1325,
+    "avoidDisputed": false,
+    "unknown": 900,
+    "reachable": true,
+    "board": 1330,
+    "end": 1360,
+    "events": [
+      388539,
+      394420
+    ],
+    "transfers": 1,
+    "warning": false,
+    "walk": 900,
+    "limitedTo": null
+  },
+  {
+    "from": "车公庄",
+    "to": "车公庄西",
+    "day": 1,
+    "minute": 1272,
+    "avoidDisputed": false,
+    "unknown": 300,
+    "reachable": true,
+    "board": 1272,
+    "end": 1274,
+    "events": [
+      303838
+    ],
+    "transfers": 0,
+    "warning": false,
+    "walk": 0,
+    "limitedTo": null
+  },
+  {
+    "from": "管庄",
+    "to": "双桥",
+    "day": 7,
+    "minute": 796,
+    "avoidDisputed": false,
+    "unknown": 300,
+    "reachable": true,
+    "board": 796,
+    "end": 799,
+    "events": [
+      53581
+    ],
+    "transfers": 0,
+    "warning": false,
+    "walk": 0,
+    "limitedTo": "公主坟"
+  },
+  {
+    "from": "望京西",
+    "to": "望京",
+    "day": 7,
+    "minute": 686,
+    "avoidDisputed": false,
+    "unknown": 300,
+    "reachable": true,
+    "board": 686,
+    "end": 689,
+    "events": [
+      167841
+    ],
+    "transfers": 0,
+    "warning": true,
+    "walk": 0,
+    "limitedTo": null
+  },
+  {
+    "from": "望京西",
+    "to": "望京",
+    "day": 7,
+    "minute": 686,
+    "avoidDisputed": true,
+    "unknown": 300,
+    "reachable": true,
+    "board": 700,
+    "end": 713,
+    "events": [
+      157543,
+      167844
+    ],
+    "transfers": 1,
+    "warning": false,
+    "walk": 0,
+    "limitedTo": null
+  }
+]

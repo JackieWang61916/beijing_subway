@@ -14,7 +14,8 @@ from urllib.parse import parse_qs, urlsplit
 from .last_train_reference import reverse_reachability
 from .line9_weekend import ASSET
 from .line10_loop import ASSET as LOOP_ASSET, DATE as LOOP_DATE
-from .departure_review import ASSET as DEPARTURE_ASSET, network_view
+from .departure_review import ASSET as DEPARTURE_ASSET
+from .minute_review import ASSET as MINUTE_ASSET, REVIEW_DATE, network_view
 from .official_crosscheck import (
     DAYS,
     LINES,
@@ -371,6 +372,7 @@ def run(directory, assets, work, out):
         receipts[r["key"]] = r
     graph = json.loads((assets / "beijing_route_candidate.json").read_bytes())
     table = network_view(assets)
+    minute_sha = digest(assets / MINUTE_ASSET) if (assets / MINUTE_ASSET).is_file() else None
     departure_sha = digest(assets/DEPARTURE_ASSET) if (assets/DEPARTURE_ASSET).is_file() else None
     loop_sha = digest(assets / LOOP_ASSET) if (assets / LOOP_ASSET).is_file() else None
     reference_sha = digest(assets / ASSET) if (assets / ASSET).is_file() else None
@@ -432,6 +434,8 @@ def run(directory, assets, work, out):
         matrix["stationReferenceSha256"] = reference_sha
     if loop_sha:
         matrix["loopReferenceSha256"] = loop_sha
+    if minute_sha:
+        matrix["minuteReferenceSha256"] = minute_sha
     if departure_sha:
         matrix["departureReferenceSha256"] = departure_sha
     (out / "last_train_reachability_matrix.json").write_text(
@@ -477,7 +481,7 @@ def run(directory, assets, work, out):
             medianAbsoluteDeltaSec=statistics.median(map(abs, deltas)) if deltas else None,
         )
     summary = dict(
-        checkedOn=LOOP_DATE if loop_sha else DATE,
+        checkedOn=REVIEW_DATE if minute_sha else LOOP_DATE if loop_sha else DATE,
         boundaryStatus=Counter(r["status"] for r in checks),
         earliestArrivalChecks=checked_arrivals,
         operatorLineCount=len({line for r in comparisons for line in r["plannerLines"]}),
@@ -502,6 +506,10 @@ def run(directory, assets, work, out):
         sensitivityChanged=sum(c["minute"] != c["baselineMinute"] for c in sensitivity),
         **checks_detail,
     )
+    if minute_sha:
+        if digest(assets / MINUTE_ASSET) != minute_sha:
+            raise ValueError("核验期间全网分钟补充表发生变化")
+        summary["minuteReferenceSha256"] = minute_sha
     if departure_sha:
         if digest(assets/DEPARTURE_ASSET)!=departure_sha:
             raise ValueError("核验期间发车补充表发生变化")

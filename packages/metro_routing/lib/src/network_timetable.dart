@@ -1,6 +1,7 @@
 import 'candidate_metro_network.dart';
 import 'line10_loop_reference.dart';
 import 'departure_review.dart';
+import 'minute_review.dart';
 import 'priority_queue.dart';
 
 import 'transfer_reference.dart';
@@ -18,6 +19,7 @@ class TimetableStep {
   final int? sourceRowId, firstEventId, loopContinuationId;
   final bool reboard, through;
   final String? posterSource;
+  final String? _minuteLabel;
 
   /// Candidate short-turn terminus on this ride, never a physical train identifier.
   final String? limitedTo;
@@ -50,6 +52,7 @@ class TimetableStep {
       this.reboard,
       this.through,
       this.posterSource,
+      this._minuteLabel,
       this.limitedTo,
       this.passing);
 }
@@ -82,7 +85,9 @@ class TimetableOption {
   bool get usesInferredLoop => steps.any((s) => s.loopContinuationId != null);
   String get postedMinuteScope => steps
       .where((s) => s.posterSource != null)
-      .map((s) => switch (s.lineId) {
+      .map((s) =>
+          s._minuteLabel ??
+          switch (s.lineId) {
             'L10' => '10号线十里河',
             'L13' => '13号线西直门',
             'CAE' => '首都机场线进城',
@@ -92,7 +97,8 @@ class TimetableOption {
       .join('、');
 
   String get posterPeriod => steps.any((s) =>
-          s.posterSource != null && (s.lineId == 'L13' || s.lineId == 'CAE'))
+          s.posterSource != null &&
+          (s._minuteLabel != null || s.lineId == 'L13' || s.lineId == 'CAE'))
       ? '核验站图'
       : '双休日站图';
 
@@ -260,6 +266,9 @@ class NetworkTimetable {
   final bool hasLoopReference;
   final bool hasTransferReference;
   final bool hasDepartureReference;
+  final bool hasMinuteReference;
+  late final String? minutesReviewedOn;
+  final _minuteEvidence = <(int, int), ({String key, String label})>{};
   late final String? departuresReviewedOn;
   late final String? loopReviewedOn, transfersReviewedOn;
   final _reviewedClocks = <int, Map<String, String>>{};
@@ -304,6 +313,7 @@ class NetworkTimetable {
         hasLoopReference = data.containsKey('loopReference'),
         hasTransferReference = data.containsKey('transferReference'),
         hasDepartureReference = data.containsKey('departureReference'),
+        hasMinuteReference = data.containsKey('minuteReference'),
         baseAsOf = data['baseAsOf'] as String? {
     if (data['schema'] != 'metromind.network_timetable.v11' ||
         data['routingEligible'] != false ||
@@ -314,6 +324,14 @@ class NetworkTimetable {
     }
     final nodes = network.stationById;
     final base = Map<String, dynamic>.of(data);
+    final minutes = base.remove('minuteReference');
+    if (hasMinuteReference &&
+        !(hasDepartureReference &&
+            hasLoopReference &&
+            hasWeekendReference &&
+            hasTransferReference)) {
+      throw const FormatException('全网发车分钟与配套数据不完整');
+    }
     final transfer = base.remove('transferReference');
     final ref = base.remove('departureReference');
     final loopRef = base['loopReference'];
@@ -327,6 +345,16 @@ class NetworkTimetable {
       _reviewedClocks.addAll(review.sources);
       _stationWarnings.addAll(review.messages);
       _boundaryDifferences.addAll(review.boundaries);
+    }
+    final update =
+        hasMinuteReference ? MinuteReview(network, data, minutes) : null;
+    minutesReviewedOn = update?.checkedOn;
+    if (update != null) {
+      data = update.data;
+      _minuteEvidence.addAll(update.evidence);
+      for (final e in update.messages.entries) {
+        (_stationWarnings[e.key] ??= []).addAll(e.value);
+      }
     }
     loopReviewedOn = hasLoopReference ? loopRef['asOf'] as String : null;
     final profile =
@@ -430,9 +458,13 @@ class NetworkTimetable {
         throw const FormatException('交路与线网不符');
       }
       loops.add(network, line!, item, pattern);
-      if (line == 'L13' &&
-          (item['routeNames'] as List).singleOrNull ==
-              '${nodes[pattern.nodes.last]!.name}回库车') {
+      final terminal = nodes[pattern.nodes.last]!.name;
+      if ((line == 'L13' &&
+              (item['routeNames'] as List).singleOrNull == '${terminal}回库车') ||
+          (hasMinuteReference &&
+              (line == 'CP' || line == 'L1-BT' || line == 'L4-DX') &&
+              (item['routeNames'] as List).any((role) =>
+                  role == '${terminal}回库车' || role == '${terminal}小交路'))) {
         pattern.terminalEvents.addAll(pattern.rows.map((r) => r.first));
       }
       if (disputed.isNotEmpty) {
@@ -784,6 +816,12 @@ class NetworkTimetable {
       final reboard = ride != null && prev.ride != null && !x.through;
       final buffer = reboard || (walk != null && x != end) ? margin : 0;
       final review = _reviewedClocks[ride?.run.first];
+      // A change strictly inside the ride does not alter the passenger's
+      // boarding or exit minute. Keep evidence attached to the exact end.
+      final minute = ride == null
+          ? null
+          : _minuteEvidence[(ride.run.first, at!)] ??
+              _minuteEvidence[(ride.run.first, ride.end)];
       reversed.add(TimetableStep._(
           names[prev.id]!.name,
           names[x.id]!.name,
@@ -802,9 +840,14 @@ class NetworkTimetable {
           p != null && ride!.end >= p.boardLimit ? ride.run[1] : null,
           reboard,
           x.through,
-          review == null
-              ? (p?.posterKeys?[at!])
-              : ids.map((id) => review[id]).whereType<String>().firstOrNull,
+          minute?.key ??
+              (review == null
+                  ? (p?.posterKeys?[at!])
+                  : ids
+                      .map((id) => review[id])
+                      .whereType<String>()
+                      .firstOrNull),
+          minute?.label,
           p != null &&
                   p.terminalEvents.contains(ride!.run.first) &&
                   p.nodes.indexOf(ids.first, at! + 1) == -1

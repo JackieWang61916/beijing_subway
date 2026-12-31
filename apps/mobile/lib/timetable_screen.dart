@@ -106,6 +106,7 @@ class _RouteResultsState extends State<_RouteResults> {
             .join('、') ??
         '';
     final extra = departureLines.isEmpty ? null : service?.departuresReviewedOn;
+    final minuteReview = timed ? service?.minutesReviewedOn : null;
     final walking = query?.usesTransferEstimate == true
         ? service?.transfersReviewedOn
         : null;
@@ -114,6 +115,7 @@ class _RouteResultsState extends State<_RouteResults> {
       '线网核验 ${evidenceTime ?? '未知'}'
       '${ring == null ? "" : "\n10号线站图核验 $ring"}'
       '${extra == null ? "" : "\n$departureLines站图核验 $extra"}'
+      '${minuteReview == null ? "" : "\n上车与接续复核 $minuteReview"}'
       '${walking == null ? "" : "\n换乘估值核验 $walking"}'
       ' · 请以站台信息为准',
     );

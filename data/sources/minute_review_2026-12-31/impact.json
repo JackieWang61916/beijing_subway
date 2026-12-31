@@ -1,0 +1,142 @@
+{
+  "asOf": "2026-12-31",
+  "minuteReferenceSha256": "f8f59051d0ff277b77d93e870d9780bc925b59e155a75c41b9f9fae71112a21e",
+  "productionPromotionAllowed": false,
+  "physicalTripIdentity": "not_proven",
+  "frozenV11Changed": false,
+  "activeWarnings": 250,
+  "retainedOriginalWarnings": 6,
+  "unknownTransfers": 4,
+  "focusedOperatorRequests": 114,
+  "focusedOperatorPairs": 31,
+  "focusedReachKnown": 0,
+  "focusedLocalChecks": 456,
+  "focusedLocalReachable": 428,
+  "focusedLineSequenceMatches": 428,
+  "directDepartureChecks": 9390,
+  "directDepartureWarnings": 12,
+  "directDepartureMismatches": 0,
+  "baseCutoffsCompared": 772640,
+  "cutoffChanges": {
+    "standard": {
+      "1": {
+        "same": 193119,
+        "earlier": 0,
+        "later": 41
+      },
+      "5": {
+        "same": 193119,
+        "earlier": 0,
+        "later": 41
+      },
+      "6": {
+        "same": 193125,
+        "earlier": 0,
+        "later": 35
+      },
+      "7": {
+        "same": 193125,
+        "earlier": 0,
+        "later": 35
+      }
+    },
+    "cautious": {
+      "1": {
+        "same": 193112,
+        "earlier": 7,
+        "later": 41
+      },
+      "5": {
+        "same": 193112,
+        "earlier": 7,
+        "later": 41
+      },
+      "6": {
+        "same": 193116,
+        "earlier": 9,
+        "later": 35
+      },
+      "7": {
+        "same": 193116,
+        "earlier": 9,
+        "later": 35
+      }
+    },
+    "margin": {
+      "1": {
+        "same": 193127,
+        "earlier": 0,
+        "later": 33
+      },
+      "5": {
+        "same": 193127,
+        "earlier": 0,
+        "later": 33
+      },
+      "6": {
+        "same": 193127,
+        "earlier": 0,
+        "later": 33
+      },
+      "7": {
+        "same": 193127,
+        "earlier": 0,
+        "later": 33
+      }
+    },
+    "slow_walk": {
+      "1": {
+        "same": 193127,
+        "earlier": 0,
+        "later": 33
+      },
+      "5": {
+        "same": 193127,
+        "earlier": 0,
+        "later": 33
+      },
+      "6": {
+        "same": 193125,
+        "earlier": 0,
+        "later": 35
+      },
+      "7": {
+        "same": 193125,
+        "earlier": 0,
+        "later": 35
+      }
+    },
+    "estimates": {
+      "1": {
+        "earlier": 0,
+        "later": 41,
+        "same": 193119
+      },
+      "5": {
+        "earlier": 0,
+        "later": 41,
+        "same": 193119
+      },
+      "6": {
+        "earlier": 0,
+        "later": 35,
+        "same": 193125
+      },
+      "7": {
+        "earlier": 0,
+        "later": 35,
+        "same": 193125
+      }
+    }
+  },
+  "changedDatePairs": 152,
+  "changedOD": 43,
+  "defaultEarlier": 0,
+  "maxDefaultDifference": 1,
+  "cutoffChecks": 7726400,
+  "allModeDeltas": 756,
+  "beforeDigest": "6b02d036ea7929661ff099f5de1921b6c67c467f97452531cb196162d5ce2e9d",
+  "afterDigest": "41045164b43377fa9178a46eb170fb97a7c14c76bf1aa613ffbc537719e501e2",
+  "earliestArrivalChecks": 800,
+  "directedChecks": 5408480
+}

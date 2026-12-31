@@ -118,6 +118,7 @@ The current network.schema.json does not yet model all these entities. Any futur
 | `line9_weekend_reference.json` | `station_reference` | `stationReference` | Weekend station departures and estimated terminals. |
 | `line10_loop_reference.json` | `loop_reference` | `loopReference` | A single checked poster departure, three terminal marker warnings, 27 boundary discrepancies. |
 | `line13_airport_reference.json` | `departure_reference` | `departureReference` | 405 checked candidate minutes for Line 13 and Capital Airport Express. Six published boundaries remain flagged. |
+| `network_minute_reference.json` | `minute_reference` | `minuteReference` | 28 verified boarding minutes, one restricted Line 4 tail, 3 restored through-service candidates, 244 precise additional warnings. |
 | `network_transfer_reference.json` | `transfer_reference` | `transferReference` | Ten time-limited transfer directions and four revised platform directions. Opt-in only. |
 
 Each reference binds the same original V11 bytes. A temporary timetable view can use
@@ -126,3 +127,19 @@ auditable. Loop suffix copies do not introduce new boarding events. The interval
 for the upstream shortcut is an inclusive minute. Its normalized counterpart is
 exclusive. An operator gate restricts both ordinary and optional transfers.
 The earlier all-411 comparison remains archived. Only the reviewed 405-minute subset is applied through a supplemental view. See [replay instructions](../../creativelog/2026-12-29-line13-airport.md).
+
+## 31 December minute review
+
+The full direction audit groups passenger boardings by line-station node, direction and date group. Each review entry retains the upstream image key and SHA-256. `firstEventId` identifies a candidate chain. The operator trip ID remains unconfirmed. A single chain can have several station-specific decisions. The key for a warning is `(node, firstEventId)`.
+
+| Field | Semantics |
+| --- | --- |
+| `previous`, `posted`, `disposition` | Original candidate, independently reviewed station departure, and whether that minute can be used in the candidate view. A retained boundary keeps the earlier value with a warning. |
+| `linkedPanels`, `loopCopies` | Supplemental publication panels and repeated ring-suffix positions. They do not create extra boardings. |
+| `turnback` | Removes the unsupported Gongyixiqiao–Xingong passenger segment from one weekday chain. Its final clock is not a new boarding or a measured arrival. |
+| `additionalCautions` | Exact boarding positions unmatched by the full direction review. These rows never retime a service. |
+| `withoutStationCharts` | Lines with no independent station poster. Retain a visible evidence limitation. |
+| `plannerGapSeconds`, `estimateSeconds`, `seconds` | Respectively a planning difference, a non-default upstream estimate when directly available, and verified walking seconds. The latter stays null on all four reviewed edges. |
+| `serviceDate`, `applied` in the special-service register | A dated exception is not repeated or merged into regular calendars. |
+
+See the [assessment](minute_review_2026-12-31/README.md), [runtime schema](../../contracts/schemas/network_minute_reference.schema.json) and [golden journeys](../../contracts/golden_tests/network_minute_review.json).

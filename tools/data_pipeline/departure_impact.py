@@ -235,7 +235,7 @@ def verify_events(work, assets):
     return dict(verifiedStationEvents=len(checked), eventQueries=len(queries), perEventCheckCounts=counts)
 
 
-def compare_optional(before, latest, folder):
+def compare_optional(before, latest, folder, *, reports=REPORTS):
     """Reconstruct the optional profile only from verified baseline and delta rows."""
 
     def load(base, changed, certificate):
@@ -245,7 +245,7 @@ def compare_optional(before, latest, folder):
         return db, delta
 
     a, left = load(before, before / "transfer_cutoff_changes.csv", before / "estimated_cutoffs.json")
-    b, right = load(latest, folder / "transfer_cutoff_changes.csv", REPORTS / "estimated_cutoffs.json")
+    b, right = load(latest, folder / "transfer_cutoff_changes.csv", reports / "estimated_cutoffs.json")
     if a["stations"] != b["stations"]:
         raise ValueError("分时对照站序变化")
     names = a["stations"]
@@ -273,7 +273,9 @@ def compare_optional(before, latest, folder):
     return counts, result
 
 
-def assemble_results(work, assets, before, release, results):
+def assemble_results(work, assets, before, release, results, *, reviewed_asset=ASSET, pin=PIN,
+                     reports=REPORTS, signature_field="departureReferenceSha256", change_file=None):
+    """Compare exactly one additional signed-off research asset, preserving prior reports."""
     from .p0_all_pairs import SCENARIOS
 
     current = work / "all-pairs"
@@ -281,18 +283,20 @@ def assemble_results(work, assets, before, release, results):
     after = _read(current / "all_station_cutoffs.json")
     pins = after["sourceSha256"]
     if (
-        pins[ASSET] != PIN
+        pins[reviewed_asset] != pin
         or pins["network_timetable.json"] != BASE
-        or {k: v for k, v in pins.items() if k != ASSET} != prior["sourceSha256"]
+        or {k: v for k, v in pins.items() if k != reviewed_asset} != prior["sourceSha256"]
         or any(digest(assets / k) != v or digest(release / "assets" / k) != v for k, v in pins.items())
     ):
         raise ValueError("复算版本与发布包或基准版本不同")
     base = build_lookup(before / "latest_departures.csv", prior)
     curr = build_lookup(current / "latest_departures.csv", after)
     summary, changes = compare_profiles(base, curr)
-    extra, additional = compare_optional(before, current, work / "optional-checks")
+    extra, additional = compare_optional(before, current, work / "optional-checks", reports=reports)
     summary["estimates"] = extra
     changes += additional
+    if change_file is not None:
+        change_file.write_bytes(b"".join(map(encode, changes)))
     default = [r for r in changes if r["mode"] == "standard"]
     results.update(
         baseCutoffsCompared=after["baselineDatePairs"],
@@ -301,36 +305,36 @@ def assemble_results(work, assets, before, release, results):
         changedOD=len({(q["origin"], q["destination"]) for q in default}),
         defaultEarlier=sum(r["after"] < r["before"] for r in default),
         maxDefaultDifference=max((abs(r["after"] - r["before"]) for r in default), default=0),
-        cutoffChecks=after["checks"] + _read(REPORTS / "estimated_cutoffs.json")["checks"],
+        cutoffChecks=after["checks"] + _read(reports / "estimated_cutoffs.json")["checks"],
         allModeDeltas=len(changes),
         beforeDigest=prior["csvSha256"],
         afterDigest=after["csvSha256"],
     )
     stats = _read(work / "reports/summary.json")
-    if stats["departureReferenceSha256"] != PIN:
+    if stats[signature_field] != pin:
         raise ValueError("抽样核验引用了旧表")
     results.update(
         earliestArrivalChecks=stats["earliestArrivalChecks"], directedChecks=stats["directedChecks"]
     )
     for name in ("latest_departures.csv", "all_station_cutoffs.json"):
         shutil.copyfile(current / name, release / name)
-    shutil.copyfile(current / "all_station_cutoffs.json", REPORTS / "all_station_cutoffs.json")
-    shutil.copyfile(work / "reports/summary.json", REPORTS / "network_summary.json")
-    shutil.copyfile(work / "reports/route_comparison.jsonl", REPORTS / "route_comparison.jsonl")
+    shutil.copyfile(current / "all_station_cutoffs.json", reports / "all_station_cutoffs.json")
+    shutil.copyfile(work / "reports/summary.json", reports / "network_summary.json")
+    shutil.copyfile(work / "reports/route_comparison.jsonl", reports / "route_comparison.jsonl")
     shutil.copyfile(
         work / "reports/last_train_reachability_matrix.json",
         Path("contracts/golden_tests/last_train_reachability_matrix.json"),
     )
     shutil.copyfile(
         work / "reports/last_train_reachability_matrix.md",
-        REPORTS.parent / "last_train_reachability_matrix.md",
+        reports.parent / "last_train_reachability_matrix.md",
     )
     for name in ("estimated_cutoffs.json", "route_quality.json"):
-        shutil.copyfile(REPORTS / name, release / name)
+        shutil.copyfile(reports / name, release / name)
     shutil.copyfile(
         work / "optional-checks/transfer_cutoff_changes.csv", release / "transfer_cutoff_changes.csv"
     )
-    _write(REPORTS, "default_cutoff_changes", default)
+    _write(reports, "default_cutoff_changes", default)
     with (release / "changed_cutoffs.csv").open("w", encoding="utf-8-sig", newline="") as stream:
         wr = csv.writer(stream)
         wr.writerow(["查询条件", "日期组", "起点", "终点", "上版站台分钟", "本版站台分钟", "变动分钟"])
@@ -347,10 +351,10 @@ def assemble_results(work, assets, before, release, results):
                     r["after"] - r["before"],
                 ]
             )
-    (REPORTS / "impact.json").write_text(
+    (reports / "impact.json").write_text(
         json.dumps(results, ensure_ascii=False, indent=2) + "\n", encoding="utf8", newline="\n"
     )
-    shutil.copyfile(REPORTS / "impact.json", release / "impact.json")
+    shutil.copyfile(reports / "impact.json", release / "impact.json")
     return results
 
 

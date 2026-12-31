@@ -305,6 +305,18 @@ class _JourneyDetail extends StatelessWidget {
                       padding: const EdgeInsets.fromLTRB(20, 19, 20, 12),
                       child: Column(
                         children: [
+                          if (trip != null &&
+                              assets.preview?.minutesReviewedOn != null)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 10),
+                              child: Text(
+                                '上车与接续复核 ${assets.preview!.minutesReviewedOn} · 离线候选',
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  color: transitMuted,
+                                ),
+                              ),
+                            ),
                           if (trip?.usesPostedMinutes == true)
                             Padding(
                               padding: const EdgeInsets.only(bottom: 12),
@@ -400,11 +412,17 @@ class _TransferRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = step;
-    final basis =
-        s?.walkBasis == 'unknown' && s?.topologyStatus == 'official_confirmed'
-        ? '官方拓扑已确认，步行时间暂缺'
-        : s?.walkBasis == 'unknown'
-        ? '步行假设'
+    final verified =
+        s?.walkBasis == 'unknown' && s?.topologyStatus == 'official_confirmed';
+    final hint = verified
+        ? switch ((from, to, kind)) {
+            ('阎村东', '阎村东', 'in_station') => '阎村东站内同台换乘',
+            ('荣昌东街', '荣昌东街', 'out_of_station') => '荣昌东街出站后经天桥换乘',
+            _ => null,
+          }
+        : null;
+    final basis = s?.walkBasis == 'unknown'
+        ? '步行用时待核实，暂按'
         : s?.walkBasis == 'time_limited_estimate'
         ? '分时步行估值'
         : s?.walkBasis == 'updated_estimate'
@@ -442,12 +460,13 @@ class _TransferRow extends StatelessWidget {
                   spacing: 6,
                   children: [
                     Text(
-                      '${kind == "in_station" ? "站内换乘" : "出站换乘"}${from == to ? "" : " · $from → $to"}',
+                      hint ??
+                          '${kind == "in_station" ? "站内换乘" : "出站换乘"}${from == to ? "" : " · $from → $to"}',
                     ),
                     if (s != null)
                       Text(
                         '${s.waitSeconds > 0 ? '等通道开放 ${_duration(s.waitSeconds)} · ' : ''}'
-                        '$basis ${_duration(s.durationSeconds)}${s.bufferSeconds > 0 ? ' · 预留 ${_duration(s.bufferSeconds)}' : ''}',
+                        '$basis ${_duration(s.durationSeconds)}${s.walkBasis == 'unknown' ? '估算' : ''}${s.bufferSeconds > 0 ? ' · 预留 ${_duration(s.bufferSeconds)}' : ''}',
                       ),
                   ],
                 ),

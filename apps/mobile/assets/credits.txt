@@ -25,6 +25,18 @@ https://github.com/Mick235711/Beijing-Subway-Tools/pull/31
 https://github.com/Mick235711/Beijing-Subway-Tools/blob/4a2dcec6f3a7f74e781a26691f22a65d3e1ede1f/data/beijing/line9.json5
 逐站原图来源和核验记录
 https://github.com/JackieWang61916/beijing_subway/tree/main/data/sources/line9_weekends_2026-12-27
+全网发车分钟与换乘核验 · 2026 年 12 月 31 日
+按站图及相邻站核对 28 处发车分钟，恢复 3 组房山线与 9 号线贯通候选。13 号线西直门东行仍有 6 处边界冲突。阎村东、荣昌东街的双向步行用时待核实，按设置中的假设试算。核验日期不代表运行图生效日期。
+4 号线工作日安河桥北 20:13 候选车的终点色标有分歧，试算仅保留至公益西桥。另有 244 个站位发车分钟附加提示，可在设置中避开。请留意节假日与临时加车公告。
+https://github.com/JackieWang61916/beijing_subway/tree/main/data/sources/minute_review_2026-12-31
+https://github.com/Mick235711/Beijing-Subway-Tools/issues/32
+https://github.com/Mick235711/Beijing-Subway-Tools/issues/34
+https://www.mtr.bj.cn/service/line/line-4.html
+https://www.bjmoa.cn/newsInfo_7278.html
+https://www.beijing.gov.cn/fuwu/bmfw/sy/jrts/202612/t20261231_5030639.html
+https://www.bjmoa.cn/trainTimeList_363.html?sline=24
+https://jtw.beijing.gov.cn/xxgk/dtxx/202005/t20200508_1892343.html
+
 13 号线和首都机场线发车分钟 · 2026 年 12 月 29 日
 核对 78 张现行站图和对应历史文件。西直门东行试算采用 269 处站图发车分钟。首班、东直门末班和霍营末班仍按较早值试算并提示差异。首都机场线只调整进城方向的 136 个站图时刻，周五单列。出城到达和入城发车分开核对。
 北京地铁方向站图与首末班

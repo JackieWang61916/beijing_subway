@@ -15,7 +15,8 @@ from pathlib import Path
 from .last_train_reference import reverse_reachability
 from .line9_weekend import ASSET
 from .line10_loop import ASSET as LOOP_ASSET, DATE as LOOP_DATE
-from .departure_review import ASSET as DEPARTURE_ASSET, network_view
+from .departure_review import ASSET as DEPARTURE_ASSET
+from .minute_review import ASSET as MINUTE_ASSET, REVIEW_DATE, network_view
 from .p0_refresh import ARCHIVE, DATE, digest, encode
 from .p0_report import DAYS, _format, _run_engine
 
@@ -94,7 +95,7 @@ def verify_day(assets, work, scenario, day, groups, table, base, *, estimates=Fa
 
 def load_schedules(assets):
     files = ["network_timetable.json", "beijing_route_candidate.json"]
-    files.extend(name for name in (ASSET, LOOP_ASSET, DEPARTURE_ASSET) if (assets / name).is_file())
+    files.extend(name for name in (ASSET, LOOP_ASSET, DEPARTURE_ASSET, MINUTE_ASSET) if (assets / name).is_file())
     signatures = {name: digest(assets / name) for name in files}
     return network_view(assets), signatures
 
@@ -115,7 +116,7 @@ def run(assets, work):
             matrices[scenario, day] = matrix
             reports.append(info)
     if any(
-        (assets / name).exists() != (name in signatures) for name in (ASSET, LOOP_ASSET, DEPARTURE_ASSET)
+        (assets / name).exists() != (name in signatures) for name in (ASSET, LOOP_ASSET, DEPARTURE_ASSET, MINUTE_ASSET)
     ) or any(digest(assets / name) != value for name, value in signatures.items()):
         raise ValueError("核验过程中时刻版本发生改变，取消输出")
     out = work / "latest_departures.csv"
@@ -128,7 +129,7 @@ def run(assets, work):
                     writer.writerow([a, b, *[_format(matrix[i][j]) for matrix in matrices.values()]])
     totals = dict(
         schema="metromind.latest_departure_checks.v1",
-        asOf=LOOP_DATE if LOOP_ASSET in signatures else DATE,
+        asOf=REVIEW_DATE if MINUTE_ASSET in signatures else LOOP_DATE if LOOP_ASSET in signatures else DATE,
         sourceSha256=signatures,
         productionPromotionAllowed=False,
         physicalTripIdentity="not_proven",

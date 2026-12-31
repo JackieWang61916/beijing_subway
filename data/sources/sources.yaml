@@ -300,6 +300,71 @@ sources:
     license_status: "公开页面只用于交叉核对"
     notes: "只核对车站及首末时刻，未用于推算具体发车间隔或秒级到发。"
 
+  - id: metromind_station_review_20261231
+    name: "北京地铁十二月站图、首末班和线路详情复查"
+    provider: "北京市地铁运营有限公司"
+    source_url: "https://www.bjsubway.com/api/guanwang/v2/getTimeinfos"
+    collected_at: "2026-12-29"
+    verified_at: "2026-12-31"
+    evidence_level: "A"
+    fields: ["方向", "运营日组", "旅客发车分钟", "公布的首末班", "短交路终点"]
+    retrieval_status: "rechecked_current_station_files_and_content_digests"
+    license_status: "公开查询，原表与原图的再发布权待确认"
+    notes: "逐文件及逐方向证据见 minute_review_2026-12-31。查阅日不能证明生效月份，站图不能证明秒级到发。"
+
+  - id: mtr_line4_passenger_scope_20261231
+    name: "京港地铁 4 号线工作日南行交路色标及逐站图"
+    provider: "北京京港地铁有限公司"
+    source_url: "https://www.mtr.bj.cn/service/line/line-4.html"
+    collected_at: "2026-12-31"
+    verified_at: "2026-12-31"
+    evidence_level: "A"
+    license_status: "公开查询，原图不分发"
+    retrieval_status: "25_direction_panels_checked_with_previous_and_current_versions"
+    notes: "核对 20:13 始发链的 25 张站图。前两站色标冲突，试算保留至公益西桥。各图 URL 和摘要见 line4_receipts.jsonl。"
+
+  - id: bjmoa_terminal_check_20261231
+    name: "燕房线双休日阎村东站图及首末班"
+    provider: "北京市轨道交通运营管理有限公司"
+    source_url: "https://www.bjmoa.cn/trainTimeList_363.html?sline=24"
+    collected_at: "2026-12-31"
+    evidence_level: "A"
+    license_status: "公开查询，原图不分发"
+    retrieval_status: "station_chart_disagrees_with_summary"
+    notes: "阎村东双休日图列至 22:19，汇总为 22:30。下游站列车不能反推起点允许登乘。"
+
+  - id: bjsubway_transfer_checks_20261231
+    name: "阎村东与荣昌东街分方向换乘核验"
+    provider: "北京地铁、北京轨道运营、北京市交通委员会、北京经济技术开发区"
+    source_url: "https://map.bjsubway.com/"
+    collected_at: "2026-12-29"
+    verified_at: "2026-12-31"
+    evidence_level: "B"
+    retrieval_status: "60_transfer_probes_and_72_single_leg_controls"
+    license_status: "公开查询，原始响应不分发"
+    notes: "十种来向与去向。站内与站外依据、历史说明、当前车站详情和各时段查询地址见 walking_evidence.jsonl、walking_receipts.jsonl 和 receipts.jsonl。四个方向实测秒数仍为空。"
+
+  - id: beijing_special_service_20261231
+    name: "跨年夜 4 条地铁加开列车"
+    provider: "北京市人民政府门户网站"
+    source_url: "https://www.beijing.gov.cn/fuwu/bmfw/sy/jrts/202612/t20261231_5030639.html"
+    collected_at: "2026-12-31"
+    evidence_level: "A"
+    retrieval_status: "temporary_service_only"
+    license_status: "公开公告，仅记录事实及来源"
+    notes: "仅标记 2026-12-31 特殊服务。没有完整逐站行车表，不并入常规工作日或法定节假日。"
+
+  - id: bst_minute_review_20261231
+    name: "Beijing-Subway-Tools 北京 29 条线路文件、换乘配置与勘误"
+    provider: "Mick235711"
+    source_url: "https://github.com/Mick235711/Beijing-Subway-Tools/tree/17a3c350518d4acc848331bf575179cbe836f035/data/beijing"
+    collected_at: "2026-12-29"
+    verified_at: "2026-12-31"
+    evidence_level: "C"
+    retrieval_status: "line_files_and_transfer_metadata_compared_by_blob_and_sha256"
+    license_status: "MIT，第三方资料单独核验"
+    notes: "比对 629ce448f5b749e6d7e318af3cb57ec705a4402e 和 17a3c350518d4acc848331bf575179cbe836f035 及逐线版本。#30 至 #34 作为勘误线索。历史对照另见 beijing_muning_974a979，不能据 GitHub 更新日期认定运营月份。"
+
 references:
   - id: trufi_core
     url: "https://github.com/trufi-association/trufi-core"

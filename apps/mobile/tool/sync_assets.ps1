@@ -3,7 +3,7 @@ $ErrorActionPreference = 'Stop'
 $mobile = Split-Path -Parent $PSScriptRoot
 $repo = (Resolve-Path -LiteralPath (Join-Path $mobile '..\..')).ProviderPath
 if (-not $BundleDirectory) {
-    $BundleDirectory = Join-Path $repo 'data\releases\beijing-p0-2026-12-29-13-airport'
+    $BundleDirectory = Join-Path $repo 'data\releases\beijing-p0-2026-12-31-minutes'
 }
 $source = (Resolve-Path -LiteralPath $BundleDirectory).ProviderPath
 Push-Location -LiteralPath $repo

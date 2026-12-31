@@ -11,6 +11,7 @@ REFERENCE = "line9_weekend_reference.json"
 LOOP_REFERENCE = "line10_loop_reference.json"
 TRANSFER_REFERENCE = "network_transfer_reference.json"
 DEPARTURE_REFERENCE = "line13_airport_reference.json"
+MINUTE_REFERENCE = "network_minute_reference.json"
 
 
 def sha(blob):
@@ -21,7 +22,7 @@ def sync(bundle: Path, assets: Path):
     manifest = json.loads((bundle / "bundle.json").read_bytes())
     blobs = {}
     extras = []
-    for name in (REFERENCE, LOOP_REFERENCE, TRANSFER_REFERENCE, DEPARTURE_REFERENCE):
+    for name in (REFERENCE, LOOP_REFERENCE, TRANSFER_REFERENCE, DEPARTURE_REFERENCE, MINUTE_REFERENCE):
         if ("assets/" + name) in manifest["files"]:
             if not (bundle / "assets" / name).is_file():
                 raise ValueError(f"站图补充表缺失 {name}")
@@ -62,11 +63,18 @@ def sync(bundle: Path, assets: Path):
     if DEPARTURE_REFERENCE in blobs:
         from .departure_review import apply_reference
 
-        apply_reference(table, json.loads(blobs[DEPARTURE_REFERENCE]), active)
+        active = apply_reference(table, json.loads(blobs[DEPARTURE_REFERENCE]), active)
     if TRANSFER_REFERENCE in blobs:
         from .transfer_profile import validate_reference
 
         validate_reference(table, json.loads(blobs[TRANSFER_REFERENCE]))
+
+    if MINUTE_REFERENCE in blobs:
+        from .minute_review import apply_minutes
+
+        if len(extras) != 5:
+            raise ValueError("全网分钟补充表缺少配套数据")
+        apply_minutes(active, json.loads(blobs[MINUTE_REFERENCE]))
 
     assets.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=assets.parent, prefix=".metro-incoming-") as tmp:

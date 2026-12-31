@@ -1,9 +1,9 @@
-{"path":"apps/mobile/assets/credits.txt","bytes":6533,"sha256":"785e7b9f99ad849dc287faf6efb202259ef964af8d01438cb93f6bc63601feaa","licenseStatus":"MIT_and_third_party_notices"}
-{"path":"contracts/golden_tests/last_train_reachability_matrix.json","bytes":227551,"sha256":"27aa93bd93adb45901bfe6bf3b018d39958706f68cbb735fbc0029b06361c5f1","licenseStatus":"project_review_metadata"}
+{"path":"apps/mobile/assets/credits.txt","bytes":7596,"sha256":"6804418e54585350597e7402eac55d1ae747513f57abba78e52d1ebe4eaad58b","licenseStatus":"MIT_and_third_party_notices"}
+{"path":"contracts/golden_tests/last_train_reachability_matrix.json","bytes":227646,"sha256":"f66a352254ee7acdef1279e787d8668fd091335ff0c2a98156026dbc9055de14","licenseStatus":"project_review_metadata"}
 {"path":"contracts/golden_tests/line9_weekend.json","bytes":869,"sha256":"d00e0d766cdea69d935b7e1ed84e5ddfa2c34176eb60cf9f89f079fb74620398","licenseStatus":"project_review_metadata"}
 {"path":"contracts/golden_tests/network_timetable.json","bytes":1029,"sha256":"ed051add78b3eea2c4b64356705ab8195fc1b65132d577be2a7a2087a8609e32","licenseStatus":"project_review_metadata"}
 {"path":"contracts/schemas/line9_weekend_reference.schema.json","bytes":3820,"sha256":"c8754735730000f22caa25422062383f46ace56a39148488bd592ef946c8a1a4","licenseStatus":"project_review_metadata"}
-{"path":"data/sources/last_train_reachability_matrix.md","bytes":5702,"sha256":"69e77322b288083e2135108cee7694ff2f13d6f2472ce233ed367915baf384dc","licenseStatus":"project_review_metadata"}
+{"path":"data/sources/last_train_reachability_matrix.md","bytes":5253,"sha256":"76b2661981dfbcdcdcda9f646fe16f6fa8895dc7a232d25f0244deceaa5672fd","licenseStatus":"project_review_metadata"}
 {"path":"data/sources/line9_package_manifest_2026-12-27.jsonl","bytes":5510,"sha256":"fd4db9ba02592cc2ed46bdff1e19f91b4234d8f0fe2a635ac793dc6ee6a7a445","licenseStatus":"project_review_metadata"}
 {"path":"data/sources/line9_weekends_2026-12-27/all_station_cutoffs.json","bytes":7490,"sha256":"bfafc58adbed7a795ec2cede9d2b76d4efabf56aefbc8a792c959ab957f114a2","licenseStatus":"project_review_metadata"}
 {"path":"data/sources/line9_weekends_2026-12-27/impact.json","bytes":2943,"sha256":"2a79634c0559a2e039803e6be970f8fea16dd4eea2e94923901b679b25d66b91","licenseStatus":"project_review_metadata"}
@@ -16,9 +16,9 @@
 {"path":"data/sources/line9_weekends_2026-12-27/station_checks.jsonl","bytes":35137,"sha256":"c3314268b5b6abbb5f6f0d89b801e9ad0f81e20f50b171d5d95579f649979ceb","licenseStatus":"operator_references_reuse_pending"}
 {"path":"data/sources/line9_weekends_2026-12-27/summary.json","bytes":1282,"sha256":"fb1b74c523b30cdf4a943f499eed32acde926373786de9e4b36894db9256b210","licenseStatus":"project_review_metadata"}
 {"path":"data/sources/local_package_manifest_2026-12-27.jsonl","bytes":4483,"sha256":"16a67e1fb837a6cd673e6e15694bfa0f11adcb357b50d8485bc55bca568c2f9e","licenseStatus":"project_review_metadata"}
-{"path":"data/sources/network_timetable_review_queue.jsonl","bytes":596699,"sha256":"07ffa23d80931c4caa668514ee3ed3212beafbabe2c84e8f26c02a2bc34d55c5","licenseStatus":"project_review_metadata"}
-{"path":"data/sources/network_timetable_review_queue.md","bytes":36756,"sha256":"78d9d1bee23b39e09b7b0026ad19380724cd2091724c2b072835530ebe43d2b3","licenseStatus":"project_review_metadata"}
-{"path":"data/sources/network_transfer_review_queue.jsonl","bytes":8691,"sha256":"84366e95457b68e7cca0d4245620546c3832b9ac99a3ec4b780395e7fb76c6a1","licenseStatus":"project_review_metadata"}
+{"path":"data/sources/network_timetable_review_queue.jsonl","bytes":742422,"sha256":"86e9f3e39012c5e300c0641d182519466df428c501b7e1c035f413b60343b013","licenseStatus":"project_review_metadata"}
+{"path":"data/sources/network_timetable_review_queue.md","bytes":39841,"sha256":"0b256560168e8a74885c82651661f48f7f447b67c3feea6835cd9cb89cd90969","licenseStatus":"project_review_metadata"}
+{"path":"data/sources/network_transfer_review_queue.jsonl","bytes":29379,"sha256":"3e92089c1ce7251e14651bf73b83b241894979b5d51368610b44e16b0bdd9ed5","licenseStatus":"project_review_metadata"}
 {"path":"data/sources/p0_2026-12-27/additional_queries.jsonl","bytes":26110,"sha256":"61822b2fbd3e41a3082fe45485a05d0c193af982d8bfdfb87fd1c8ffbccacc37","licenseStatus":"operator_references_reuse_pending"}
 {"path":"data/sources/p0_2026-12-27/all_station_cutoffs.json","bytes":7386,"sha256":"d2eb77f6772bc35049b3dfadcc5d406c7d5e426487001bf321917fc6da1bdeef","licenseStatus":"project_review_metadata"}
 {"path":"data/sources/p0_2026-12-27/boarding_disputes.jsonl","bytes":400,"sha256":"79499259e4d37fc4b62c665f16d6cc43eab6c21a45d8397023b86546eeedd78a","licenseStatus":"project_review_metadata"}

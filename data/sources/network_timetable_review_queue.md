@@ -1,17 +1,22 @@
 # P0 全网时刻与换乘复核队列
 
+2026 年 12 月 31 日复核。原 33 处预警有 27 处得到发车分钟依据，另联动修正天宫院 1 处。13 号线西直门 6 个边界保留预警。
+核对 414 个跨线色标后，房山线与 9 号线工作日恢复 3 组贯通试算，双向共 18 组。2 号线 645 条接续保留推定，46 班独立起始未强行接续。
+4 号线工作日安河桥北 20:13 仅试算至公益西桥。全网另有 244 个候选上车分钟待核对，开启避开争议可跳过相应站位。
+阎村东和荣昌东街共 4 个方向仍缺实测步行时间。另有 5 条开源站外连接单列。跨年夜加车公告不套用到常规日期组。
+[查看逐站核验、换乘对照及验收限制](minute_review_2026-12-31/README.md)
+
 13 号线和首都机场线 411 处差异已核对。西直门东行采用 269 个非边界发车分钟，6 个边界仍预警。机场线进城采用 136 个发车分钟，出城终点不变。龙泽西行 05:58 始发色标另列两项。[按站位查看复核依据](line13_airport_2026-12-29/README.md)
 
 10 号线 7 张差异图已复核。十里河双休日内环按 06:11 试算，两张跨行图沿用原值，另五个额外印次暂扣。三处终点色标保留上车提示。按四个方向与日期组合汇总 911 条推定接续，逐条结果见[专项台账](line10_2026-12-29/README.md)。
 
-9 号线双休日已复核 24 个站位，按独立的站图发车分钟试算。事件列保留历史编号，工作日跨线暂扣项不变。[逐站结果](line9_weekends_2026-12-27/README.md)
+9 号线双休日已复核 24 个站位，按独立的站图发车分钟试算。事件列保留历史编号，工作日跨线另按站图核验。[逐站结果](line9_weekends_2026-12-27/README.md)
 
-共 235 个复核项。日期编号 1、5、6、7 对应周一至周四、周五、周六、周日。
+共 250 个复核项。日期编号 1、5、6、7 对应周一至周四、周五、周六、周日。
 保留原始事件与来源指纹。站点边界汇总没有单一车次 ID，具体差值见同名 JSONL。规划累计秒差不作为步行秒数。
 8 号线 18 组原图均可见同一分钟。服务分钟 1401 对应 23:21。1 号线 38 条完整链恢复，缺派生终点的 4 条仍暂扣。
 22 号线 2 条工作日东行链与逐站图冲突，整链暂扣。首末车不同口径或资料缺失另列复核。
 燕房线阎村东双休日站图 22:19 与汇总 22:30 不一致。仅在该站上车时提示风险，见[排除争议班次后的末班复算](last_train_reachability_matrix.md)。
-房山线与 9 号线工作日跨线标识共 414 个。15 对候选可接续，另 3 对各有一站相差 1 分钟，保留分段记录、暂扣直通。
 
 站图项按图片计数，可与同站的首末班、直通或暂扣项重叠。事件列给出受影响候选链的首事件编号。原始证据见[逐图指纹](p0_2026-12-27/poster_inventory.jsonl)。
 
@@ -45,11 +50,11 @@
 | p0-transfer-026 | YZ-T1↔YZ | 亦庄T1线→亦庄线 | 全日期组 | 荣昌东街 → 荣昌东街 | transfer_direction_and_type | — | verified_topology_withheld_time |
 | p0-l22-027 | L22 | 东行 | 工作日 | 红庙 → 平谷 | official_chart_conflict | 2000096 … 2008915（20 项） | withheld_official_image_disagreement |
 | p0-l22-028 | L22 | 东行 | 工作日 | 红庙 → 平谷 | official_chart_conflict | 2000132 … 2008932（20 项） | withheld_official_image_disagreement |
-| p0-through-364550 | L9→FS | 南行→出城 | 工作日 | 丰台东大街 → 阎村东 | through_station_minute_conflict | 369912 … 27309（3 项） | withheld_through_link |
-| p0-through-370684 | L9→FS | 南行→出城 | 工作日 | 白堆子 → 阎村东 | through_station_minute_conflict | 369918 … 27317（3 项） | withheld_through_link |
-| p0-through-366092 | L9→FS | 南行→出城 | 工作日 | 丰台科技园 → 阎村东 | through_station_minute_conflict | 369922 … 27322（3 项） | withheld_through_link |
+| p0-through-364550 | L9→FS | 南行→出城 | 工作日 | 丰台东大街 → 阎村东 | through_station_minute_conflict | 369912 … 27309（3 项） | restored_poster_through_candidate |
+| p0-through-370684 | L9→FS | 南行→出城 | 工作日 | 白堆子 → 阎村东 | through_station_minute_conflict | 369918 … 27317（3 项） | restored_poster_through_candidate |
+| p0-through-366092 | L9→FS | 南行→出城 | 工作日 | 丰台科技园 → 阎村东 | through_station_minute_conflict | 369922 … 27322（3 项） | restored_poster_through_candidate |
 | p0-boarding-383976 | YF | 出城 | 双休日 | 阎村东 → 燕山 | official_boarding_dispute | 383976 | warning_candidate_only |
-| p0-boundary-001 | CP | 进城 | 1,5,6,7 | 昌平西山口 → 蓟门桥 | station_boundary_discrepancy | — | withheld_boundary_difference |
+| p0-boundary-001 | CP | 进城 | 1,5,6,7 | 昌平西山口 → 蓟门桥 | station_boundary_discrepancy | 8924 … 8768（4 项） | confirmed_station_boundary |
 | p0-boundary-002 | CP | 出城 | 1,5,6,7 | 清河站 → 昌平西山口 | station_boundary_discrepancy | — | withheld_boundary_difference |
 | p0-boundary-003 | DAE | 进城 | 1,5,6,7 | 大兴机场 → 草桥 | station_boundary_discrepancy | — | withheld_boundary_difference |
 | p0-boundary-004 | FS | 进城 | 1,5,6,7 | 阎村东 → 东管头南 | station_boundary_discrepancy | — | withheld_boundary_difference |
@@ -79,7 +84,7 @@
 | p0-boundary-028 | L10 | 外环 | 工作日 | 首经贸 → 车道沟 | station_boundary_discrepancy | — | withheld_boundary_difference |
 | p0-boundary-029 | L15 | 西行 | 1,5,6,7 | 望京西 → 清华东路西口 | station_boundary_discrepancy | — | withheld_boundary_difference |
 | p0-boundary-030 | L2 | 内环 | 1,5 | 北京站 → 积水潭 | station_boundary_discrepancy | — | withheld_boundary_difference |
-| p0-boundary-031 | L2 | 内环 | 1,5 | 西直门 → 积水潭 | station_boundary_discrepancy | — | withheld_boundary_difference |
+| p0-boundary-031 | L2 | 内环 | 1,5 | 西直门 → 积水潭 | station_boundary_discrepancy | 213022 | confirmed_station_boundary |
 | p0-boundary-032 | L7 | 东行 | 1,5,6,7 | 群芳 → 环球度假区 | station_boundary_discrepancy | — | withheld_boundary_difference |
 | p0-boundary-033 | L8 | 北行 | 1,5,6,7 | 中国美术馆 → 朱辛庄 | station_boundary_discrepancy | — | withheld_boundary_difference |
 | p0-boundary-034 | XJ | 出城 | 1,5,6,7 | 万安 → 香山 | station_boundary_discrepancy | — | withheld_boundary_difference |
@@ -126,7 +131,7 @@
 | p0-poster-1155 | L7 | 东行 | 双休日 | 双合 → 双合 | poster_sequence_difference | — | withheld_clock_update |
 | p0-poster-1158 | L7 | 东行 | 双休日 | 湾子 → 湾子 | poster_sequence_difference | — | withheld_clock_update |
 | p0-poster-1165 | L10 | 内环 | 工作日 | 火器营 → 火器营 | poster_sequence_difference | — | extra_print_withheld |
-| p0-poster-1206 | L2 | 内环 | 双休日 | 北京站 → 北京站 | poster_sequence_difference | 212878 | warning_candidate_only |
+| p0-poster-1206 | L2 | 内环 | 双休日 | 北京站 → 北京站 | poster_sequence_difference | 212878 | reviewed_departure_minutes |
 | p0-poster-1270 | L9 | 南行 | 双休日 | 白堆子 → 白堆子 | poster_sequence_difference | 369617 … 369749（8 项） | verified_weekend_station_minutes |
 | p0-poster-1271 | L9 | 南行 | 双休日 | 白石桥南 → 白石桥南 | poster_sequence_difference | 369613 … 369754（11 项） | verified_weekend_station_minutes |
 | p0-poster-1272 | L9 | 南行 | 双休日 | 北京西站 → 北京西站 | poster_sequence_difference | 369613 … 369752（7 项） | verified_weekend_station_minutes |
@@ -141,63 +146,63 @@
 | p0-poster-1281 | L9 | 南行 | 双休日 | 六里桥东 → 六里桥东 | poster_sequence_difference | 369608 … 369756（115 项） | verified_weekend_station_minutes |
 | p0-poster-1282 | L9 | 南行 | 双休日 | 六里桥 → 六里桥 | poster_sequence_difference | 369608 … 369754（134 项） | verified_weekend_station_minutes |
 | p0-poster-1283 | L9 | 南行 | 双休日 | 七里庄 → 七里庄 | poster_sequence_difference | 369608 … 369754（135 项） | verified_weekend_station_minutes |
-| p0-poster-1364 | CP | 出城 | 工作日 | 朱辛庄 → 朱辛庄 | poster_sequence_difference | 14833 | warning_candidate_only |
+| p0-poster-1364 | CP | 出城 | 工作日 | 朱辛庄 → 朱辛庄 | poster_sequence_difference | 14833 | reviewed_departure_minutes |
 | p0-poster-1389 | L10 | 内环 | 工作日 | 双井 → 双井 | poster_sequence_difference | — | extra_print_withheld |
 | p0-poster-1399 | L8 | 南行 | 双休日 | 朱辛庄 → 朱辛庄 | poster_sequence_difference | — | withheld_clock_update |
-| p0-poster-1527 | CP | 进城 | 工作日 | 昌平西山口 → 昌平西山口 | poster_sequence_difference | 8811 … 8929（3 项） | warning_candidate_only |
-| p0-poster-1528 | CP | 进城 | 双休日 | 昌平西山口 → 昌平西山口 | poster_sequence_difference | 8763, 8768 | warning_candidate_only |
-| p0-poster-1530 | CP | 进城 | 工作日 | 昌平东关 → 昌平东关 | poster_sequence_difference | 8811 | warning_candidate_only |
-| p0-poster-1550 | CP | 进城 | 双休日 | 十三陵景区 → 十三陵景区 | poster_sequence_difference | 8679 | warning_candidate_only |
-| p0-poster-1557 | CP | 进城 | 工作日 | 学知园 → 学知园 | poster_sequence_difference | 8784 | warning_candidate_only |
+| p0-poster-1527 | CP | 进城 | 工作日 | 昌平西山口 → 昌平西山口 | poster_sequence_difference | 8811 … 8929（3 项） | reviewed_departure_minutes |
+| p0-poster-1528 | CP | 进城 | 双休日 | 昌平西山口 → 昌平西山口 | poster_sequence_difference | 8763, 8768 | reviewed_departure_minutes |
+| p0-poster-1530 | CP | 进城 | 工作日 | 昌平东关 → 昌平东关 | poster_sequence_difference | 8811 | reviewed_departure_minutes |
+| p0-poster-1550 | CP | 进城 | 双休日 | 十三陵景区 → 十三陵景区 | poster_sequence_difference | 8679 | reviewed_departure_minutes |
+| p0-poster-1557 | CP | 进城 | 工作日 | 学知园 → 学知园 | poster_sequence_difference | 8784 | reviewed_departure_minutes |
 | p0-poster-1566 | L10 | 外环 | 工作日 | 丰台站 → 丰台站 | poster_sequence_difference | — | row_wrap_confirmed |
 | p0-poster-1690 | L8 | 南行 | 工作日 | 大红门 → 大红门 | poster_sequence_difference | — | withheld_clock_update |
 | p0-poster-1691 | L8 | 北行 | 工作日 | 大红门 → 大红门 | poster_sequence_difference | — | withheld_clock_update |
 | p0-poster-1692 | L8 | 南行 | 双休日 | 大红门 → 大红门 | poster_sequence_difference | — | withheld_clock_update |
 | p0-poster-1693 | L8 | 北行 | 双休日 | 大红门 → 大红门 | poster_sequence_difference | — | withheld_clock_update |
-| p0-poster-1715 | L6 | 西行 | 工作日 | 常营 → 常营 | dwell_supplement_scope | — | withheld_clock_update |
-| p0-poster-1717 | L6 | 东行 | 工作日 | 常营 → 常营 | dwell_supplement_scope | — | withheld_clock_update |
+| p0-poster-1715 | L6 | 西行 | 工作日 | 常营 → 常营 | dwell_supplement_scope | 303086 … 303845（15 项） | warn_unmatched_boarding |
+| p0-poster-1717 | L6 | 东行 | 工作日 | 常营 → 常营 | dwell_supplement_scope | 315737 … 315825（6 项） | warn_unmatched_boarding |
 | p0-poster-1721 | L6 | 西行 | 工作日 | 朝阳门 → 朝阳门 | poster_sequence_difference | — | withheld_clock_update |
-| p0-poster-1726 | L6 | 西行 | 工作日 | 车公庄 → 车公庄 | poster_sequence_difference | 303838, 303839 | warning_candidate_only |
+| p0-poster-1726 | L6 | 西行 | 工作日 | 车公庄 → 车公庄 | poster_sequence_difference | 303838, 303839 | reviewed_departure_minutes |
 | p0-poster-1744 | L6 | 东行 | 双休日 | 东大桥 → 东大桥 | poster_sequence_difference | — | withheld_clock_update |
-| p0-poster-1863 | L15 | 西行 | 双休日 | 望京西 → 望京西 | poster_sequence_difference | — | withheld_clock_update |
-| p0-poster-1864 | L15 | 西行 | 双休日 | 奥林匹克公园 → 奥林匹克公园 | poster_sequence_difference | — | withheld_clock_update |
+| p0-poster-1863 | L15 | 西行 | 双休日 | 望京西 → 望京西 | poster_sequence_difference | 157537 … 157627（48 项） | warn_unmatched_boarding |
+| p0-poster-1864 | L15 | 西行 | 双休日 | 奥林匹克公园 → 奥林匹克公园 | poster_sequence_difference | 157537 … 157627（48 项） | warn_unmatched_boarding |
 | p0-poster-2018 | CAE | 进城 | 星期五 | 三元桥 → 三元桥 | poster_sequence_difference | 629 … 693（36 项） | adopted_station_minutes |
 | p0-poster-2019 | CAE | 进城 | 星期五 | 2号航站楼 → 2号航站楼 | poster_sequence_difference | 629 … 693（36 项） | adopted_station_minutes |
 | p0-poster-2060 | L10 | 内环 | 双休日 | 十里河 → 十里河 | poster_sequence_difference | 102445 | candidate_minute |
 | p0-poster-2073 | CAE | 进城 | 平常日 | 2号航站楼 → 2号航站楼 | poster_sequence_difference | 541 … 602（32 项） | adopted_station_minutes |
 | p0-poster-2074 | CAE | 进城 | 平常日 | 三元桥 → 三元桥 | poster_sequence_difference | 541 … 602（32 项） | adopted_station_minutes |
-| p0-poster-2182 | L1-BT | 西行 | 双休日 | 管庄 → 管庄 | poster_sequence_difference | 53581 | warning_candidate_only |
-| p0-poster-2212 | L1-BT | 西行 | 双休日 | 通州北苑 → 通州北苑 | poster_sequence_difference | 53617 | warning_candidate_only |
-| p0-poster-2222 | L6 | 东行 | 工作日 | 通运门 → 通运门 | dwell_supplement_scope | — | withheld_clock_update |
+| p0-poster-2182 | L1-BT | 西行 | 双休日 | 管庄 → 管庄 | poster_sequence_difference | 53581 | reviewed_departure_minutes |
+| p0-poster-2212 | L1-BT | 西行 | 双休日 | 通州北苑 → 通州北苑 | poster_sequence_difference | 53617 | reviewed_departure_minutes |
+| p0-poster-2222 | L6 | 东行 | 工作日 | 通运门 → 通运门 | dwell_supplement_scope | 315742 … 315748（3 项） | warn_unmatched_boarding |
 | p0-poster-288 | L9 | 北行 | 双休日 | 郭公庄 → 郭公庄 | poster_sequence_difference | 372296 … 372431（21 项） | verified_weekend_station_minutes |
 | p0-poster-321 | L9 | 北行 | 双休日 | 科怡路 → 科怡路 | poster_sequence_difference | 372295 … 372435（9 项） | verified_weekend_station_minutes |
 | p0-poster-339 | L10 | 外环 | 工作日 | 长春桥 → 长春桥 | poster_sequence_difference | — | extra_print_withheld |
-| p0-poster-343 | L15 | 东行 | 工作日 | 崔各庄 → 崔各庄 | poster_sequence_difference | 168090 | warning_candidate_only |
+| p0-poster-343 | L15 | 东行 | 工作日 | 崔各庄 → 崔各庄 | poster_sequence_difference | 168090 | reviewed_departure_minutes |
 | p0-poster-436 | L9 | 北行 | 双休日 | 白堆子 → 白堆子 | poster_sequence_difference | 372289 … 372437（146 项） | verified_weekend_station_minutes |
 | p0-poster-477 | L9 | 北行 | 双休日 | 白石桥南 → 白石桥南 | poster_sequence_difference | 372289 … 372437（148 项） | verified_weekend_station_minutes |
-| p0-poster-481 | YZ | 出城 | 工作日 | 宋家庄 → 宋家庄 | poster_sequence_difference | 388403 | warning_candidate_only |
-| p0-poster-486 | L15 | 东行 | 双休日 | 奥林匹克公园 → 奥林匹克公园 | poster_sequence_difference | — | withheld_clock_update |
+| p0-poster-481 | YZ | 出城 | 工作日 | 宋家庄 → 宋家庄 | poster_sequence_difference | 388403 | reviewed_departure_minutes |
+| p0-poster-486 | L15 | 东行 | 双休日 | 奥林匹克公园 → 奥林匹克公园 | poster_sequence_difference | 167841 … 167930（48 项） | warn_unmatched_boarding |
 | p0-poster-490 | L9 | 北行 | 双休日 | 六里桥 → 六里桥 | poster_sequence_difference | 372295 … 372431（18 项） | verified_weekend_station_minutes |
 | p0-poster-494 | L10 | 外环 | 工作日 | 团结湖 → 团结湖 | poster_sequence_difference | — | row_wrap_confirmed |
-| p0-poster-497 | L2 | 外环 | 双休日 | 北京站 → 北京站 | poster_sequence_difference | 213229 | warning_candidate_only |
+| p0-poster-497 | L2 | 外环 | 双休日 | 北京站 → 北京站 | poster_sequence_difference | 213229 | reviewed_departure_minutes |
 | p0-poster-514 | L13 | 东行 | 工作日 | 西直门 → 西直门 | poster_sequence_difference | 131323 … 131536（144 项） | held_published_boundaries |
-| p0-poster-535 | L15 | 东行 | 双休日 | 望京西 → 望京西 | poster_sequence_difference | — | withheld_clock_update |
-| p0-poster-545 | L2 | 外环 | 双休日 | 崇文门 → 崇文门 | poster_sequence_difference | 219617, 219618 | warning_candidate_only |
+| p0-poster-535 | L15 | 东行 | 双休日 | 望京西 → 望京西 | poster_sequence_difference | 167841 … 167930（48 项） | warn_unmatched_boarding |
+| p0-poster-545 | L2 | 外环 | 双休日 | 崇文门 → 崇文门 | poster_sequence_difference | 219617, 219618 | reviewed_departure_minutes |
 | p0-poster-580 | L7 | 西行 | 双休日 | 菜市口 → 菜市口 | poster_sequence_difference | — | withheld_clock_update |
 | p0-poster-586 | L9 | 北行 | 双休日 | 六里桥东 → 六里桥东 | poster_sequence_difference | 372295 … 372435（10 项） | verified_weekend_station_minutes |
 | p0-poster-587 | L9 | 北行 | 双休日 | 丰台科技园 → 丰台科技园 | poster_sequence_difference | 372295 … 372435（19 项） | verified_weekend_station_minutes |
 | p0-poster-59 | L7 | 西行 | 双休日 | 万盛东 → 万盛东 | poster_sequence_difference | — | withheld_clock_update |
-| p0-poster-595 | L7 | 西行 | 双休日 | 南楼梓庄 → 南楼梓庄 | poster_sequence_difference | — | withheld_clock_update |
+| p0-poster-595 | L7 | 西行 | 双休日 | 南楼梓庄 → 南楼梓庄 | poster_sequence_difference | 329547 | warn_unmatched_boarding |
 | p0-poster-620 | L10 | 内环 | 工作日 | 惠新西街南口 → 惠新西街南口 | poster_sequence_difference | — | extra_print_withheld |
 | p0-poster-659 | L9 | 北行 | 双休日 | 七里庄 → 七里庄 | poster_sequence_difference | 372296 … 372431（17 项） | verified_weekend_station_minutes |
 | p0-poster-675 | L9 | 北行 | 双休日 | 丰台东大街 → 丰台东大街 | poster_sequence_difference | 372295 … 372435（19 项） | verified_weekend_station_minutes |
 | p0-poster-732 | L9 | 北行 | 双休日 | 北京西站 → 北京西站 | poster_sequence_difference | 372289 … 372436（121 项） | verified_weekend_station_minutes |
 | p0-poster-80 | L13 | 东行 | 双休日 | 西直门 → 西直门 | poster_sequence_difference | 131186 … 131322（131 项） | held_published_boundaries |
-| p0-poster-800 | L9 | 南行 | 工作日 | 白堆子 → 白堆子 | poster_sequence_difference | 369918 | warning_candidate_only |
-| p0-poster-836 | L9 | 南行 | 工作日 | 丰台东大街 → 丰台东大街 | poster_sequence_difference | 369912 | warning_candidate_only |
-| p0-poster-844 | L2 | 内环 | 工作日 | 西直门 → 西直门 | poster_sequence_difference | 213022 | warning_candidate_only |
-| p0-poster-856 | L9 | 南行 | 工作日 | 丰台科技园 → 丰台科技园 | poster_sequence_difference | 369922 | warning_candidate_only |
-| p0-poster-86 | L2 | 外环 | 双休日 | 东四十条 → 东四十条 | poster_sequence_difference | 219617 | warning_candidate_only |
+| p0-poster-800 | L9 | 南行 | 工作日 | 白堆子 → 白堆子 | poster_sequence_difference | 369918 | reviewed_departure_minutes |
+| p0-poster-836 | L9 | 南行 | 工作日 | 丰台东大街 → 丰台东大街 | poster_sequence_difference | 369912 | reviewed_departure_minutes |
+| p0-poster-844 | L2 | 内环 | 工作日 | 西直门 → 西直门 | poster_sequence_difference | 213022 | reviewed_departure_minutes |
+| p0-poster-856 | L9 | 南行 | 工作日 | 丰台科技园 → 丰台科技园 | poster_sequence_difference | 369922 | reviewed_departure_minutes |
+| p0-poster-86 | L2 | 外环 | 双休日 | 东四十条 → 东四十条 | poster_sequence_difference | 219617 | reviewed_departure_minutes |
 | p0-poster-m24-31 | YF | 出城 | 双休日 | 阎村东 → 阎村东 | poster_sequence_difference | — | withheld_clock_update |
 | p0-poster-m26-6 | DAE | 进城 | 双休日及周日加开 | 大兴机场 → 大兴机场 | poster_sequence_difference | — | withheld_clock_update |
 | p0-poster-m26-7 | DAE | 进城 | 工作日 | 大兴机场 → 大兴机场 | poster_sequence_difference | — | withheld_clock_update |
@@ -209,15 +214,15 @@
 | p0-poster-m31-62 | L22 | 东行 | 工作日 | 马坊物流港 → 马坊物流港 | poster_sequence_difference | — | withheld_clock_update |
 | p0-poster-m31-66 | L22 | 东行 | 工作日 | 马昌营 → 马昌营 | poster_sequence_difference | — | withheld_clock_update |
 | p0-poster-m31-70 | L22 | 东行 | 工作日 | 国农港 → 国农港 | poster_sequence_difference | — | withheld_clock_update |
-| p0-poster-mtr-84EiBnxj-4JoEPGiE9sWo | L4-DX | 南行 | 工作日 | 西直门 → 西直门 | poster_sequence_difference | 242902 | warning_candidate_only |
-| p0-poster-mtr-DQHo_KMJQeU9bONV9Savp | L4-DX | 南行 | 工作日 | 角门西 → 角门西 | poster_sequence_difference | — | withheld_clock_update |
-| p0-poster-mtr-DQfomBJO_6AOKJpdVneH6 | L4-DX | 南行 | 工作日 | 安河桥北 → 安河桥北 | poster_sequence_difference | — | withheld_clock_update |
-| p0-poster-mtr-EubpZkd_ZTziea-wJ7sDQ | L4-DX | 南行 | 工作日 | 公益西桥 → 公益西桥 | poster_sequence_difference | — | withheld_clock_update |
-| p0-poster-mtr-RQhzrhGj71EhNzq4kynhG | L4-DX | 南行 | 工作日 | 中关村 → 中关村 | poster_sequence_difference | — | withheld_clock_update |
-| p0-poster-mtr-mKWVBbOfsNxPpM8muubfb | L4-DX | 北行 | 工作日 | 黄村西大街 → 黄村西大街 | poster_sequence_difference | — | withheld_clock_update |
-| p0-poster-mtr-plP9w_WUlcxgHOtL-jAt2 | L16 | 北行 | 工作日 | 国家图书馆 → 国家图书馆 | poster_sequence_difference | 177035 | warning_candidate_only |
-| p0-poster-mtr-qV1rkh61sMzJUgB7dJGHb | L14 | 西南行 | 工作日 | 园博园 → 园博园 | poster_sequence_difference | — | withheld_clock_update |
-| p0-poster-mtr-z_wxKWFnl5u4_RJEBE1Pd | L4-DX | 北行 | 工作日 | 天宫院 → 天宫院 | poster_sequence_difference | 241529 | warning_candidate_only |
+| p0-poster-mtr-84EiBnxj-4JoEPGiE9sWo | L4-DX | 南行 | 工作日 | 西直门 → 西直门 | poster_sequence_difference | 242902 | reviewed_departure_minutes |
+| p0-poster-mtr-DQHo_KMJQeU9bONV9Savp | L4-DX | 南行 | 工作日 | 角门西 → 角门西 | poster_sequence_difference | 242939 | warn_unmatched_boarding |
+| p0-poster-mtr-DQfomBJO_6AOKJpdVneH6 | L4-DX | 南行 | 工作日 | 安河桥北 → 安河桥北 | poster_sequence_difference | 242917 | warn_unmatched_boarding |
+| p0-poster-mtr-EubpZkd_ZTziea-wJ7sDQ | L4-DX | 南行 | 工作日 | 公益西桥 → 公益西桥 | poster_sequence_difference | 243119 | restrict_unproven_tail |
+| p0-poster-mtr-RQhzrhGj71EhNzq4kynhG | L4-DX | 南行 | 工作日 | 中关村 → 中关村 | poster_sequence_difference | 230895 … 230933（20 项） | warn_unmatched_boarding |
+| p0-poster-mtr-mKWVBbOfsNxPpM8muubfb | L4-DX | 北行 | 工作日 | 黄村西大街 → 黄村西大街 | poster_sequence_difference | 266896 … 266918（4 项） | warn_unmatched_boarding |
+| p0-poster-mtr-plP9w_WUlcxgHOtL-jAt2 | L16 | 北行 | 工作日 | 国家图书馆 → 国家图书馆 | poster_sequence_difference | 177035 | reviewed_departure_minutes |
+| p0-poster-mtr-qV1rkh61sMzJUgB7dJGHb | L14 | 西南行 | 工作日 | 园博园 → 园博园 | poster_sequence_difference | 140371 | warn_unmatched_boarding |
+| p0-poster-mtr-z_wxKWFnl5u4_RJEBE1Pd | L4-DX | 北行 | 工作日 | 天宫院 → 天宫院 | poster_sequence_difference | 241528, 241529 | reviewed_departure_minutes |
 | p0-l10-full-1163 | L10 | 内环 | 工作日 | 潘家园 → 车道沟 | published_full_minute_absent | — | withheld_boundary_difference |
 | p0-l10-full-1171 | L10 | 内环 | 工作日 | 角门东 → 车道沟 | published_full_minute_absent | — | withheld_boundary_difference |
 | p0-l10-full-1389 | L10 | 内环 | 工作日 | 双井 → 车道沟 | published_full_minute_absent | — | withheld_boundary_difference |
@@ -252,6 +257,21 @@
 | p0-l10-first-75310 | L10 | 外环 | 工作日 | 双井 → 双井 | passenger_start | 75310 | restricted_origin |
 | p0-l13-origin-132258 | L13 | 西行 | 双休日 | 龙泽 → 西直门 | missing_train_origin_marker | 132258 | inferred_origin_no_time_change |
 | p0-l13-origin-132402 | L13 | 西行 | 工作日 | 龙泽 → 西直门 | missing_train_origin_marker | 132402 | inferred_origin_no_time_change |
+| p0-l2-seam-01 | L2 | 内环 | 双休日 | 西直门 → 积水潭 | loop_seam_inference | 212877 … 218578（139 项） | inferred_ordered_seam |
+| p0-l2-seam-02 | L2 | 内环 | 工作日 | 西直门 → 积水潭 | loop_seam_inference | 213022 … 218782（185 项） | inferred_ordered_seam |
+| p0-l2-seam-03 | L2 | 外环 | 双休日 | 积水潭 → 西直门 | loop_seam_inference | 213228 … 219623（138 项） | inferred_ordered_seam |
+| p0-l2-seam-04 | L2 | 外环 | 工作日 | 积水潭 → 西直门 | loop_seam_inference | 213372 … 219825（183 项） | inferred_ordered_seam |
+| p0-coverage-yz-t1 | YZ-T1 | 双向 | 全日期组 | 全线 → 全线 | no_operator_station_chart | — | source_missing |
+| p0-coverage-xj | XJ | 双向 | 全日期组 | 全线 → 全线 | no_operator_station_chart | — | source_missing |
+| p0-special-l1-bt | L1-BT | 按公告 | 2026-12-31 | 苹果园、环球度假区 → 按公告 | temporary_service | — | excluded_regular_schedule |
+| p0-special-l4-dx | L4-DX | 按公告 | 2026-12-31 | 国家图书馆、西红门 → 按公告 | temporary_service | — | excluded_regular_schedule |
+| p0-special-l6 | L6 | 按公告 | 2026-12-31 | 金安桥、潞阳 → 按公告 | temporary_service | — | excluded_regular_schedule |
+| p0-special-l12 | L12 | 按公告 | 2026-12-31 | 驼房营、高家园 → 按公告 | temporary_service | — | excluded_regular_schedule |
+| p0-virtual-01 | L1-BT→L16 | L1-BT→L16 | 全日期组 | 木樨地 → 木樨地 | candidate_walk_link | — | candidate_only |
+| p0-virtual-02 | L1-BT→L19 | L1-BT→L19 | 全日期组 | 复兴门 → 太平桥 | candidate_walk_link | — | candidate_only |
+| p0-virtual-03 | L12→L13 | L12→L13 | 全日期组 | 大钟寺 → 大钟寺 | candidate_walk_link | — | candidate_only |
+| p0-virtual-04 | L2→L19 | L2→L19 | 全日期组 | 复兴门 → 太平桥 | candidate_walk_link | — | candidate_only |
+| p0-virtual-05 | L7→L19 | L7→L19 | 全日期组 | 广安门内 → 牛街 | candidate_walk_link | — | candidate_only |
 
 ## 复核规则
 

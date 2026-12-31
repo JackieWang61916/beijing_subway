@@ -11,7 +11,7 @@ from pathlib import Path
 
 def build(network_path: Path, timetable_path: Path, output: Path, version: str, *,
           schematic_path=None, station_reference_path=None, loop_reference_path=None, transfer_reference_path=None,
-          departure_reference_path=None) -> None:
+          departure_reference_path=None, minute_reference_path=None) -> None:
     network = json.loads(network_path.read_text(encoding="utf8"))
     timetable = json.loads(timetable_path.read_text(encoding="utf8"))
     if timetable.get("productionPromotionAllowed") or timetable.get("routingEligible"):
@@ -36,7 +36,7 @@ def build(network_path: Path, timetable_path: Path, output: Path, version: str, 
         if loop_reference_path.name!=ASSET:
             raise ValueError("10 号线补充表文件名错误")
         loop=json.loads(loop_reference_path.read_bytes())
-        line10_view(timetable,loop,station_reference=reference)
+        active=line10_view(timetable,loop,station_reference=reference)
         supplements.append(("loop_reference","loopReferenceSha256",loop_reference_path,loop))
     if transfer_reference_path is not None:
         from .transfer_profile import ASSET as TRANSFER_ASSET,validate_reference
@@ -52,6 +52,13 @@ def build(network_path: Path, timetable_path: Path, output: Path, version: str, 
         departures=json.loads(departure_reference_path.read_bytes())
         apply_reference(timetable,departures,timetable)
         supplements.append(("departure_reference","departureReferenceSha256",departure_reference_path,departures))
+    if minute_reference_path is not None:
+        from .minute_review import ASSET as MINUTE_ASSET, apply_minutes
+        if minute_reference_path.name!=MINUTE_ASSET or len(supplements)!=4:
+            raise ValueError("全网分钟补充表缺少同版配套数据")
+        minutes=json.loads(minute_reference_path.read_bytes())
+        apply_minutes(apply_reference(timetable,departures,active), minutes)
+        supplements.append(("minute_reference","minuteReferenceSha256",minute_reference_path,minutes))
     for _,_,path,document in supplements:
         expected=(json.dumps(document,ensure_ascii=False,separators=(",",":"))+"\n").encode("utf8")
         if path.read_bytes()!=expected:
@@ -181,11 +188,13 @@ def main() -> int:
     parser.add_argument("--loop-reference",type=Path)
     parser.add_argument("--transfer-reference",type=Path)
     parser.add_argument("--departure-reference",type=Path)
+    parser.add_argument("--minute-reference",type=Path)
     parser.add_argument("--version", default="beijing-candidate-2026-12-27")
     args = parser.parse_args()
     build(args.network, args.timetable, args.output, args.version,schematic_path=args.schematic,
           station_reference_path=args.station_reference,loop_reference_path=args.loop_reference,
-          transfer_reference_path=args.transfer_reference,departure_reference_path=args.departure_reference)
+          transfer_reference_path=args.transfer_reference,departure_reference_path=args.departure_reference,
+          minute_reference_path=args.minute_reference)
     return 0
 
 

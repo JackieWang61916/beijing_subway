@@ -379,7 +379,7 @@ class _TravelSettingsPanelState extends State<_TravelSettingsPanel> {
                               padding: const EdgeInsets.only(top: 12),
                               child: Row(
                                 children: [
-                                  const Expanded(child: Text('缺少步行数据时，假设每次用时')),
+                                  const Expanded(child: Text('缺少步行数据时，每次暂按')),
                                   DropdownButton<int>(
                                     value: unknownMinutes,
                                     items: [

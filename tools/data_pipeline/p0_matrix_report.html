@@ -50,6 +50,16 @@ nav button[aria-pressed="true"]{color:#fff;background:#08776b}
 #samples{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 #samples button{font-size:12px;padding:5px 10px;min-height:32px;background:#edf6f3;color:#15594f}
 .case .same{color:#526579}
+#walkBox{background:#f0f8f6;padding:14px 16px;border-radius:16px;margin:8px 0 17px}
+#walkBox h2{color:#145b54;font-size:16px}
+#walkValues{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:12px 0}
+#walkValues button{padding:3px;background:#fff;color:#114c47;border:1px solid #bcdcd4}
+#walkValues button[aria-pressed=true]{background:#096b60;color:white;border-color:#096b60}
+#walkBox .pair{display:flex;gap:12px}
+#walkBox .pair>div{flex:1}
+#walkBox b{font-size:22px;display:block}
+#walkBox small{font-size:12px}
+#walkBox .warning{color:#874709;background:#fff1dc;border-radius:8px;padding:9px 11px;margin-top:10px;font-size:13px}
 .case p{font-weight:650}
 .case small{display:block}
 .notes{margin-top:8px;font-size:14px;color:#526579;background:#f4f7fa;border-radius:12px;padding:14px;line-height:1.75}
@@ -91,6 +101,12 @@ footer{margin:18px 4px;flex-wrap:wrap}
     <div><small>最晚到达起点站台 · 默认试算</small><b id="time"></b></div>
   </div>
   <div id="connection" hidden></div>
+  <section id="walkBox" hidden>
+    <h2 id="walkTitle"></h2><small>选择假设的步行分钟数，比较最晚到站台时间。暂无实测数据。</small>
+    <div id="walkValues" role="group" aria-label="步行分钟假设"></div>
+    <div class="pair"><div><small>按所选用时</small><b id="normalWalk"></b></div><div><small>同时避开争议班次</small><b id="strictWalk"></b></div></div>
+    <p class="warning" id="walkWarning" hidden>阎村东往燕山的双休日站图列至 22:19，首末班汇总列至 22:30。建议提前一班。</p>
+  </section>
   <div id="compare"><h2>换乘条件会影响出发时间吗？</h2>
   <p class="muted">默认不额外预留，未知步行按 5 分钟。以下每次只改一个条件。</p></div>
   <div class="case"><div><p>避开争议上车</p><small>仅排除已标记的上车站与班次组合</small></div><b></b><strong></strong></div>
@@ -120,7 +136,9 @@ function clock(value){
 let day=data.estimates?0:2
 if(data.estimates){
   $('optional').hidden=false
-  const choices=data.notices?
+  const choices=data.walking?
+    [['昌平西山口','朱辛庄',0],['苏庄','紫草坞',2],['荣京东街','亦创会展中心',1],['沙河','九龙山',3]]:
+    data.notices?
     [['新街口','朱辛庄',0],['西直门','上地',2],['2号航站楼','三元桥',1],['沙河','九龙山',3]]:
     [['三元桥','俸伯',0],['七里庄','2号航站楼',1],['沙河','九龙山',2],['首经贸','丰台站',3]]
   fields[0].value=choices[0][0]
@@ -132,6 +150,14 @@ if(data.estimates){
     button.onclick=()=>{day=d;fields[0].value=a;fields[1].value=b;show()}
     $('samples').append(button)
   }
+}
+let walking=3
+for(const [i,m] of [1,2,3,5,8,10,15].entries()){
+  const button=document.createElement('button')
+  button.textContent=m
+  button.setAttribute('aria-label',m+' 分钟')
+  button.onclick=()=>{walking=i;show()}
+  $('walkValues').append(button)
 }
 function show(){
   const [a,b]=fields.map(f=>findStation(f.value))
@@ -147,14 +173,27 @@ function show(){
   $('route').textContent=data.stations[a]+' → '+data.stations[b]
   $('daylabel').textContent=data.days[day]+' · 按站台时间'
   $('time').textContent=clock(row[day])
-  const note=data.notices?.[4*(a*data.stations.length+b)+day]
+  const slot=4*(a*data.stations.length+b)+day
+  const note=data.notices?.[slot]
+  const walk=data.walking?.[slot]
+  $('walkBox').hidden=!walk
+  if(walk){
+    const yan=['苏庄','紫草坞'].includes(data.stations[a])
+    $('walkTitle').textContent=yan?'阎村东 · 站内同台换乘':'荣昌东街 · 出站经天桥换乘'
+    $('normalWalk').textContent=clock(walk[0][walking])
+    $('strictWalk').textContent=clock(walk[1][walking])
+    $('walkWarning').hidden=!(yan&&day>=2&&data.stations[a]==='苏庄')
+    for(const [i,button] of Array.from($('walkValues').children).entries()){
+      button.setAttribute('aria-pressed',String(i===walking))
+    }
+  }
   $('connection').hidden=!note
   if(note){
     const tight=note[1].length>0
     $('connection').classList.toggle('tight',tight)
     $('connection').textContent='上版试算 '+clock(note[0])+'。'+(tight?
       '在'+note[1].join('、')+'换乘没有时间余量，请提前一班出发。':
-      '采用 13 号线修订后的发车分钟，请为换乘留出余量。')
+      '已采用复核后的站图发车分钟，请为换乘留出余量。')
   }
   document.querySelectorAll('.case').forEach((section,i)=>{
     if(section.hidden)return

@@ -8,9 +8,11 @@ from .line10_loop import ASSET as LOOP_ASSET, RAW, line10_view
 from .p0_refresh import DATE, digest, encode
 from .transfer_profile import ASSET as TRANSFER_ASSET, validate_reference
 from .departure_review import ASSET as DEPARTURE_ASSET, apply_reference
+from .minute_review import ASSET as MINUTE_ASSET, apply_minutes
 
 
-def release(assets, output, ref, *, loop_reference=None, transfer_reference=None, departure_reference=None):
+def release(assets, output, ref, *, loop_reference=None, transfer_reference=None, departure_reference=None,
+            minute_reference=None):
     """Ship the three frozen assets unchanged with the independently checked supplements."""
     import tempfile
     import shutil
@@ -40,6 +42,11 @@ def release(assets, output, ref, *, loop_reference=None, transfer_reference=None
             raise ValueError("缺少本版配套换乘表")
         active = apply_reference(base, departure_reference, active)
         version = "beijing-p0-2026-12-29-13-airport"
+    if minute_reference is not None:
+        if departure_reference is None:
+            raise ValueError("全网分钟复核需要上版发车补充表")
+        active = apply_minutes(active, minute_reference)
+        version = "beijing-p0-2026-12-31-minutes"
     audit = audit_documents(graph, active)
     if audit["candidateStatus"] != "structurally_valid_withheld_evidence":
         raise ValueError(audit["structuralErrors"][:3] or audit["eventIntegrity"])
@@ -88,6 +95,19 @@ def release(assets, output, ref, *, loop_reference=None, transfer_reference=None
             baseTimetableSha256=departure_reference["baseTimetableSha256"],
             outboundTerminalChanged=False,
         )
+    if minute_reference is not None:
+        audit["minuteReference"] = dict(
+            asset=MINUTE_ASSET, checkedOn=minute_reference["asOf"], timePrecision="minute",
+            baseTimetableSha256=minute_reference["baseTimetableSha256"], serviceMonth=None,
+            correctedBoardings=sum(e["disposition"]=="use_departure"
+                                   for s in minute_reference["stations"] for e in s["decisions"]),
+            retainedWarnings=sum(len(r["firstEventIds"]) for r in active["boardingGaps"] if r["lineId"]=="L13"),
+            additionalCautions=sum(len(r["firstEventIds"]) for r in minute_reference["additionalCautions"]),
+            restrictedTailEvent=minute_reference["turnback"]["firstEventId"],
+            restoredThroughServices=len(minute_reference["connections"]),
+            throughServices=len(active["throughServices"]),
+            walkingSecondsConfirmed=False, physicalTripIdentity="not_proven",
+        )
     output.parent.mkdir(exist_ok=True, parents=True)
     with tempfile.TemporaryDirectory(dir=output.parent) as tmp:
         folder = Path(tmp) / "publish"
@@ -102,6 +122,8 @@ def release(assets, output, ref, *, loop_reference=None, transfer_reference=None
             (target / TRANSFER_ASSET).write_bytes(encode(transfer_reference))
         if departure_reference is not None:
             (target / DEPARTURE_ASSET).write_bytes(encode(departure_reference))
+        if minute_reference is not None:
+            (target / MINUTE_ASSET).write_bytes(encode(minute_reference))
         build(
             target / ASSET_NAMES[0],
             target / ASSET_NAMES[2],
@@ -112,6 +134,7 @@ def release(assets, output, ref, *, loop_reference=None, transfer_reference=None
             loop_reference_path=target / LOOP_ASSET if loop_reference is not None else None,
             transfer_reference_path=target / TRANSFER_ASSET if transfer_reference is not None else None,
             departure_reference_path=target / DEPARTURE_ASSET if departure_reference is not None else None,
+            minute_reference_path=target / MINUTE_ASSET if minute_reference is not None else None,
         )
         (folder / "audit.json").write_bytes(encode(audit))
         records = {
@@ -123,7 +146,7 @@ def release(assets, output, ref, *, loop_reference=None, transfer_reference=None
             encode(
                 dict(
                     files=records,
-                    asOf=loop_reference["asOf"] if loop_reference is not None else DATE,
+                    asOf=minute_reference["asOf"] if minute_reference is not None else loop_reference["asOf"] if loop_reference is not None else DATE,
                     baseAsOf=base["baseAsOf"],
                     productionPromotionAllowed=False,
                     routingEligible=False,
@@ -143,6 +166,7 @@ if __name__ == "__main__":
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--transfers", type=Path)
     parser.add_argument("--departures", type=Path)
+    parser.add_argument("--minutes", type=Path)
     args = parser.parse_args()
     report = release(
         args.assets,
@@ -151,5 +175,6 @@ if __name__ == "__main__":
         loop_reference=json.loads(args.reference.read_bytes()),
         transfer_reference=json.loads(args.transfers.read_bytes()) if args.transfers else None,
         departure_reference=json.loads(args.departures.read_bytes()) if args.departures else None,
+        minute_reference=json.loads(args.minutes.read_bytes()) if args.minutes else None,
     )
-    print(report["candidateStatus"], report.get("departureReference", report["loopReference"]))
+    print(report["candidateStatus"], report.get("minuteReference") or report.get("departureReference") or report["loopReference"])

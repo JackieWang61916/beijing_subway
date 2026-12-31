@@ -1,0 +1,636 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "北京地铁站图分钟复核与乘车范围",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "asOf",
+    "departureEvidenceDate",
+    "baseTimetableSha256",
+    "departureReferenceSha256",
+    "peerRevision",
+    "clockBasis",
+    "timePrecision",
+    "serviceMonth",
+    "operatorTripId",
+    "physicalTripIdentity",
+    "arrivalSemantics",
+    "walkingSecondsConfirmed",
+    "routingEligible",
+    "productionPromotionAllowed",
+    "previousViewSha256",
+    "receiptsSha256",
+    "readingsSha256",
+    "stations",
+    "connections",
+    "loopCopies",
+    "matchedBoundaries",
+    "turnback",
+    "additionalCautions",
+    "coverageSha256",
+    "withoutStationCharts",
+    "walkEvidenceSha256"
+  ],
+  "properties": {
+    "schema": {
+      "const": "metromind.network_minute_reference.v1"
+    },
+    "asOf": {
+      "const": "2026-12-31"
+    },
+    "departureEvidenceDate": {
+      "const": "2026-12-29"
+    },
+    "baseTimetableSha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "departureReferenceSha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "peerRevision": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "clockBasis": {
+      "const": "posted_departure"
+    },
+    "timePrecision": {
+      "const": "minute"
+    },
+    "serviceMonth": {
+      "type": "null"
+    },
+    "operatorTripId": {
+      "type": "null"
+    },
+    "physicalTripIdentity": {
+      "const": "not_proven"
+    },
+    "arrivalSemantics": {
+      "const": "not_proven"
+    },
+    "walkingSecondsConfirmed": {
+      "const": false
+    },
+    "routingEligible": {
+      "const": false
+    },
+    "productionPromotionAllowed": {
+      "const": false
+    },
+    "previousViewSha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "receiptsSha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "readingsSha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "stations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/station"
+      },
+      "minItems": 24,
+      "maxItems": 24,
+      "uniqueItems": true
+    },
+    "connections": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/connection"
+      },
+      "minItems": 3,
+      "maxItems": 3,
+      "uniqueItems": true
+    },
+    "loopCopies": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "minItems": 3,
+        "maxItems": 3,
+        "prefixItems": [
+          {
+            "$ref": "#/$defs/event"
+          },
+          {
+            "$ref": "#/$defs/event"
+          },
+          {
+            "$ref": "#/$defs/node"
+          }
+        ],
+        "items": false
+      },
+      "minItems": 3,
+      "maxItems": 3,
+      "uniqueItems": true
+    },
+    "matchedBoundaries": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/boundary"
+      },
+      "minItems": 2,
+      "maxItems": 2,
+      "uniqueItems": true
+    },
+    "turnback": {
+      "$ref": "#/$defs/turnback"
+    },
+    "additionalCautions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/caution"
+      },
+      "minItems": 13,
+      "maxItems": 13,
+      "uniqueItems": true
+    },
+    "coverageSha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "withoutStationCharts": {
+      "const": [
+        "XJ",
+        "YZ-T1"
+      ]
+    },
+    "walkEvidenceSha256": {
+      "$ref": "#/$defs/sha256"
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "minute": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2879
+    },
+    "node": {
+      "type": "string",
+      "pattern": "^[A-Z0-9-]+:code:[0-9]+$"
+    },
+    "photo": {
+      "type": "string",
+      "pattern": "^images/[a-zA-Z0-9_-]+[.]jpg$"
+    },
+    "event": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "firstEventId",
+        "ordinal",
+        "previous",
+        "posted",
+        "routeNames",
+        "flagged",
+        "boundary",
+        "summary",
+        "disposition",
+        "adjacentKeys",
+        "nextNode",
+        "terminalNode",
+        "position"
+      ],
+      "properties": {
+        "firstEventId": {
+          "$ref": "#/$defs/event"
+        },
+        "ordinal": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "previous": {
+          "$ref": "#/$defs/minute"
+        },
+        "posted": {
+          "$ref": "#/$defs/minute"
+        },
+        "routeNames": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "flagged": {
+          "type": "boolean"
+        },
+        "boundary": {
+          "enum": [
+            null,
+            "first",
+            "full_last",
+            "short_last"
+          ]
+        },
+        "summary": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/minute"
+            }
+          ]
+        },
+        "disposition": {
+          "enum": [
+            "use_departure",
+            "hold_first",
+            "hold_full_last",
+            "hold_short_last"
+          ]
+        },
+        "adjacentKeys": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/photo"
+          },
+          "minItems": 1,
+          "maxItems": 2,
+          "uniqueItems": true
+        },
+        "nextNode": {
+          "$ref": "#/$defs/node"
+        },
+        "terminalNode": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/node"
+            }
+          ]
+        },
+        "position": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "station": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "lineId",
+        "node",
+        "station",
+        "direction",
+        "dateGroup",
+        "weekdays",
+        "sourceKey",
+        "imageSha256",
+        "linkedPanels",
+        "peerSha256",
+        "decisions"
+      ],
+      "properties": {
+        "lineId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "node": {
+          "$ref": "#/$defs/node"
+        },
+        "station": {
+          "type": "string",
+          "minLength": 1
+        },
+        "direction": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dateGroup": {
+          "enum": [
+            "工作日",
+            "双休日"
+          ]
+        },
+        "weekdays": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 7
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "sourceKey": {
+          "$ref": "#/$defs/photo"
+        },
+        "imageSha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "linkedPanels": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/photo"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "peerSha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "decisions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/decision"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      }
+    },
+    "connection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "firstEventId",
+        "nextEventId",
+        "seamMinute",
+        "conflictEventId",
+        "node",
+        "sourceKey",
+        "posted"
+      ],
+      "properties": {
+        "firstEventId": {
+          "$ref": "#/$defs/event"
+        },
+        "nextEventId": {
+          "$ref": "#/$defs/event"
+        },
+        "seamMinute": {
+          "$ref": "#/$defs/minute"
+        },
+        "conflictEventId": {
+          "$ref": "#/$defs/event"
+        },
+        "node": {
+          "$ref": "#/$defs/node"
+        },
+        "sourceKey": {
+          "$ref": "#/$defs/photo"
+        },
+        "posted": {
+          "$ref": "#/$defs/minute"
+        }
+      }
+    },
+    "boundary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "node",
+        "direction",
+        "first",
+        "fullLast",
+        "fullTo",
+        "short",
+        "sourceKey",
+        "status",
+        "weekdays"
+      ],
+      "properties": {
+        "node": {
+          "$ref": "#/$defs/node"
+        },
+        "direction": {
+          "type": "string",
+          "minLength": 1
+        },
+        "first": {
+          "$ref": "#/$defs/minute"
+        },
+        "fullLast": {
+          "$ref": "#/$defs/minute"
+        },
+        "fullTo": {
+          "type": "string",
+          "minLength": 1
+        },
+        "short": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "prefixItems": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "$ref": "#/$defs/minute"
+              }
+            ],
+            "items": false
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "sourceKey": {
+          "const": "getTimeinfos"
+        },
+        "status": {
+          "enum": [
+            "first_diff",
+            "last_diff+full_last_diff"
+          ]
+        },
+        "weekdays": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 7
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      }
+    },
+    "turnback": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "lineId",
+        "direction",
+        "dateGroup",
+        "firstEventId",
+        "originalNodes",
+        "originalRunSha256",
+        "lastBoardableNode",
+        "retainedTerminal",
+        "heldTerminal",
+        "conflictingMarkers",
+        "confirmedMarkers",
+        "checkedOn",
+        "evidenceSha256",
+        "sourceReceiptSha256",
+        "peerKey",
+        "retimed",
+        "physicalTripConfirmed",
+        "status"
+      ],
+      "properties": {
+        "lineId": {
+          "const": "L4-DX"
+        },
+        "direction": {
+          "const": "南行"
+        },
+        "dateGroup": {
+          "const": "工作日"
+        },
+        "firstEventId": {
+          "const": 243119
+        },
+        "originalNodes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/node"
+          },
+          "minItems": 25,
+          "maxItems": 25,
+          "uniqueItems": true
+        },
+        "originalRunSha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "lastBoardableNode": {
+          "const": "L4-DX:code:465"
+        },
+        "retainedTerminal": {
+          "const": "L4-DX:code:467"
+        },
+        "heldTerminal": {
+          "const": "L4-DX:code:469"
+        },
+        "conflictingMarkers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/node"
+          },
+          "minItems": 2,
+          "maxItems": 2,
+          "uniqueItems": true
+        },
+        "confirmedMarkers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/node"
+          },
+          "minItems": 21,
+          "maxItems": 21,
+          "uniqueItems": true
+        },
+        "checkedOn": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidenceSha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "sourceReceiptSha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "peerKey": {
+          "const": "gh/line4.json5"
+        },
+        "retimed": {
+          "const": false
+        },
+        "physicalTripConfirmed": {
+          "const": false
+        },
+        "status": {
+          "const": "withhold_unproven_tail"
+        }
+      }
+    },
+    "caution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sourceKey",
+        "node",
+        "lineId",
+        "direction",
+        "dateGroup",
+        "firstEventIds",
+        "eventMinutesSha256",
+        "imageSha256",
+        "category",
+        "retimed",
+        "status"
+      ],
+      "properties": {
+        "sourceKey": {
+          "$ref": "#/$defs/photo"
+        },
+        "node": {
+          "$ref": "#/$defs/node"
+        },
+        "lineId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "direction": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dateGroup": {
+          "enum": [
+            "工作日",
+            "双休日"
+          ]
+        },
+        "firstEventIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/event"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "eventMinutesSha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "imageSha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "category": {
+          "enum": [
+            "dwell_supplement_scope",
+            "printed_minute_conflict",
+            "weekend_poster_version"
+          ]
+        },
+        "retimed": {
+          "const": false
+        },
+        "status": {
+          "const": "missing_from_matched_poster"
+        }
+      }
+    }
+  }
+}

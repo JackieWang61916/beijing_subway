@@ -30,6 +30,9 @@ void main() {
       final loop = frozen.remove('loopReference');
       final estimates = frozen.remove('transferReference');
       final departures = frozen.remove('departureReference');
+      final minutes = frozen.remove('minuteReference');
+      expect(minutes != null,
+          manifest['inputs'].containsKey('network_minute_reference.json'));
       expect(departures != null,
           manifest['inputs'].containsKey('line13_airport_reference.json'));
       expect(estimates != null,
@@ -41,7 +44,8 @@ void main() {
         if (hasCharts) ('line9_weekend_reference', charts!),
         if (hasLoop) ('line10_loop_reference', loop!),
         if (estimates != null) ('network_transfer_reference', estimates),
-        if (departures != null) ('line13_airport_reference', departures)
+        if (departures != null) ('line13_airport_reference', departures),
+        if (minutes != null) ('network_minute_reference', minutes)
       ]) {
         final asset = File('../../apps/mobile/assets/$name.json');
         expect(
@@ -57,6 +61,25 @@ void main() {
       final planner = NetworkTimetable.fromJson(network, payload);
       CandidateStationGroup group(String name) =>
           network.stationGroups.singleWhere((g) => g.name == name);
+      if (minutes != null) {
+        expect(planner.hasMinuteReference, isTrue);
+        for (final day in [1, 5, 6, 7]) {
+          final ride = planner
+              .compare(group('昌平西山口'), group('朱辛庄'), day, 1416)
+              .first
+              .steps
+              .single;
+          expect(ride.startSeconds, 1416 * 60);
+          expect(ride.limitedTo, '朱辛庄');
+          expect(planner.compare(group('昌平西山口'), group('朱辛庄'), day, 1417),
+              isEmpty);
+        }
+        final through =
+            planner.compare(group('丰台科技园'), group('阎村东'), 1, 1108).first;
+        expect(through.steps.last.through, isTrue);
+        expect(through.transfers, 0);
+        expect(through.steps.first.firstEventId, 369922);
+      }
       if (departures != null) {
         for (final day in [1, 5, 6, 7]) {
           final inbound = planner

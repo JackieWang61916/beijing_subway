@@ -131,6 +131,37 @@ def add_cutoff_notices(data, changes, paths):
     return found
 
 
+def walk_lookup(data, records):
+    """Allow selection of certified assumptions only; never interpolate a transfer."""
+    names = {n:i for i,n in enumerate(data["stations"])}
+    times = [1,2,3,5,8,10,15]
+    grouped = {}
+    for r in records:
+        if (r["from"] not in names or r["to"] not in names or r["from"] == r["to"]
+            or r["day"] not in DATES or r["assumptionMinutes"] not in times
+            or type(r["avoidDisputed"]) is not bool or r["seconds"] is not None
+            or not r["reached"] or r["reachedAfter"]):
+            raise ValueError("步行时长假设或边界证据不符")
+        pair = names[r["from"]] * len(names) + names[r["to"]]
+        d = list(DATES).index(r["day"])
+        x = grouped.setdefault(4 * pair + d, [[None]*7,[None]*7])
+        seq = x[int(r["avoidDisputed"])]
+        idx = times.index(r["assumptionMinutes"])
+        if seq[idx] is not None:
+            raise ValueError("步行假设重复")
+        seq[idx] = r["cutoff"]
+    for slot, (ordinary, safe) in grouped.items():
+        pair,d = divmod(slot,4)
+        base = data["profiles"][data["index"][pair]]
+        if (any(None in seq or sorted(seq,reverse=True)!=seq for seq in (ordinary,safe))
+            or any(a<b for a,b in zip(ordinary,safe)) or ordinary[3]!=base[d]
+            or safe[3]!=base[d+4] or ordinary[-1]!=base[d+12]):
+            raise ValueError("步行假设未与全网末班矩阵对应")
+    if len(grouped)!=40:
+        raise ValueError("方向或日期组覆盖不完整")
+    return grouped
+
+
 def render(csv_path, metadata, output, *, estimates=None):
     summary = json.loads(metadata.read_bytes())
     data = build_lookup(csv_path, summary)
@@ -144,6 +175,8 @@ def render(csv_path, metadata, output, *, estimates=None):
         paths = csv_path.with_name("default_change_paths.jsonl")
         if changes.exists() or paths.exists():
             data["notices"] = add_cutoff_notices(data, rows(changes), rows(paths))
+    if "network_minute_reference.json" in summary.get("sourceSha256", {}):
+        data["walking"] = walk_lookup(data, rows(csv_path.with_name("walking_sensitivity.jsonl")))
     template = Path(__file__).with_name("p0_matrix_report.html").read_text(encoding="utf8")
     text = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
     output.write_text(template.replace("__PAYLOAD__", text), encoding="utf8", newline="\n")

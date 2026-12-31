@@ -161,6 +161,11 @@ class SqliteCandidateNetworkAdapter {
           'network_transfer_reference.json',
           'transferReference'
         ),
+        (
+          'minute_reference',
+          'network_minute_reference.json',
+          'minuteReference'
+        ),
       ]) {
         final hasReference = db.select(
             "SELECT 1 FROM sqlite_master WHERE type='table' AND name=?",

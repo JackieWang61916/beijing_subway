@@ -25,6 +25,7 @@ class _LocalFixtureBundle extends CachingAssetBundle {
       'assets/line10_loop_reference.json',
       'assets/network_transfer_reference.json',
       'assets/line13_airport_reference.json',
+      'assets/network_minute_reference.json',
     ])
       key: File(key).readAsStringSync(),
   };
@@ -135,6 +136,69 @@ void main() {
       expect(find.text('暂无可接续的班次'), findsOneWidget);
       expect(find.textContaining('官网汇总 23:54，站图 23:55'), findsOneWidget);
       expect(find.textContaining('23:55 上车'), findsNothing);
+    },
+  );
+  for (final s in [
+    ('苏庄', '紫草坞', '阎村东站内同台换乘'),
+    ('紫草坞', '苏庄', '阎村东站内同台换乘'),
+    ('荣京东街', '亦庄同仁', '荣昌东街出站后经天桥换乘'),
+    ('亦创会展中心', '同济南路', '荣昌东街出站后经天桥换乘'),
+  ]) {
+    testWidgets(
+      'minute review distinguishes the walking assumption on ${s.$1} to ${s.$2}',
+      (tester) async {
+        await _openApp(tester);
+        await _tapMapStation(tester, s.$1);
+        await tester.tap(find.text('设为起点'));
+        await tester.pumpAndSettle();
+        await _tapMapStation(tester, s.$2);
+        await tester.tap(find.text('设为终点'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('option-0')));
+        await tester.pumpAndSettle();
+        expect(find.textContaining(s.$3), findsWidgets);
+        expect(find.textContaining('上车与接续复核 2026-12-31'), findsWidgets);
+        expect(find.textContaining('步行用时待核实，暂按 5'), findsWidgets);
+      },
+    );
+  }
+  testWidgets(
+    'minute review warns about the 15 line schedule only on weekends',
+    (tester) async {
+      await _openApp(tester);
+      await _tapMapStation(tester, '望京西');
+      await tester.tap(find.text('周五'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('站图和相邻站的班次版本有差异'), findsNothing);
+      await tester.tap(find.text('周日'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('站图和相邻站的班次版本有差异'), findsNWidgets(2));
+    },
+  );
+  testWidgets(
+    'minute review keeps full and short final trains separate on the map',
+    (tester) async {
+      await _openApp(tester);
+      await _tapMapStation(tester, '昌平西山口');
+      await tester.tap(find.text('周六'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('进城 22:51、23:36 按站图'), findsOneWidget);
+      expect(find.textContaining('末班至蓟门桥 22:51'), findsOneWidget);
+      expect(find.textContaining('区间至朱辛庄 23:36'), findsOneWidget);
+      expect(find.textContaining('与候选表有出入'), findsNothing);
+    },
+  );
+  testWidgets(
+    'minute review falls back to the previous view on a damaged supplement',
+    (tester) async {
+      final fixture = _LocalFixtureBundle()
+        ..files['assets/network_minute_reference.json'] = '{}';
+      await tester.pumpWidget(MetroMindApp(assetBundle: fixture));
+      await tester.pumpAndSettle();
+      await _tapMapStation(tester, '昌平西山口');
+      expect(find.textContaining('进城 22:51、23:36 按站图'), findsNothing);
+      expect(find.textContaining('与候选表有出入'), findsOneWidget);
+      expect(find.textContaining('全网发车分钟补充表未加载'), findsOneWidget);
     },
   );
   testWidgets(

@@ -67,7 +67,7 @@ def _source_candidate(path,digest,record=None):
             "uncertainRows":record.get("uncertain_rows")})
     return result
 
-def build_queue(timetable,departures=(),first_last=(),transfer_reviews=None,*,station_reference=None,loop_reference=None,departure_reference=None):
+def build_queue(timetable,departures=(),first_last=(),transfer_reviews=None,*,station_reference=None,loop_reference=None,departure_reference=None,minute_reference=None):
     queue=[]
     for detail in timetable.get("withheldDetails",[]):
         line=detail.get("lineId");reason=detail["reason"]
@@ -140,6 +140,9 @@ def build_queue(timetable,departures=(),first_last=(),transfer_reviews=None,*,st
     if departure_reference is not None:
         from .departure_review import apply_to_queue
         apply_to_queue(queue,timetable,departure_reference)
+    if minute_reference is not None:
+        from .minute_queue import apply_reviews as apply_minutes
+        apply_minutes(queue,timetable,station_reference,loop_reference,departure_reference,minute_reference)
     return queue
 
 
@@ -324,6 +327,15 @@ def markdown(queue):
         lines[2:2]=["13 号线和首都机场线 411 处差异已核对。西直门东行采用 269 个非边界发车分钟，6 个边界仍预警。机场线进城采用 136 个发车分钟，出城终点不变。龙泽西行 05:58 始发色标另列两项。[按站位查看复核依据](line13_airport_2026-12-29/README.md)",""]
     if any(r["reviewStatus"]=="station_trial_only" for r in queue):
         lines[2:2]=["13 号线及首都机场线另核对 78 张站图。6 张图的 411 处差异已完成独立对照试算，App 保留原上车提示。[试算与限制](station_trials_2026-12-29/README.md)",""]
+    if any(r["reviewStatus"]=="reviewed_departure_minutes" for r in queue):
+        lines=[x.replace("工作日跨线暂扣项不变。","工作日跨线另按站图核验。") for x in lines
+               if not x.startswith("房山线与 9 号线工作日跨线标识")]
+        lines[2:2]=[
+            "2026 年 12 月 31 日复核。原 33 处预警有 27 处得到发车分钟依据，另联动修正天宫院 1 处。13 号线西直门 6 个边界保留预警。",
+            "核对 414 个跨线色标后，房山线与 9 号线工作日恢复 3 组贯通试算，双向共 18 组。2 号线 645 条接续保留推定，46 班独立起始未强行接续。",
+            "4 号线工作日安河桥北 20:13 仅试算至公益西桥。全网另有 244 个候选上车分钟待核对，开启避开争议可跳过相应站位。",
+            "阎村东和荣昌东街共 4 个方向仍缺实测步行时间。另有 5 条开源站外连接单列。跨年夜加车公告不套用到常规日期组。",
+            "[查看逐站核验、换乘对照及验收限制](minute_review_2026-12-31/README.md)",""]
     for item in queue:
         ids = item.get("eventIds", [])
         events = (f"{ids[0]} … {ids[-1]}（{len(ids)} 项）" if len(ids) > 2
@@ -346,11 +358,13 @@ def main(argv=None):
     ref=args.timetable.with_name("line9_weekend_reference.json")
     loop=args.timetable.with_name("line10_loop_reference.json")
     departures=args.timetable.with_name("line13_airport_reference.json")
+    minutes=args.timetable.with_name("network_minute_reference.json")
     queue=build_queue(json.loads(args.timetable.read_text(encoding="utf8")),
         _load_jsonl(args.departures),_load_jsonl(args.first_last),
         station_reference=json.loads(ref.read_bytes()) if ref.is_file() else None,
         loop_reference=json.loads(loop.read_bytes()) if loop.is_file() else None,
-        departure_reference=json.loads(departures.read_bytes()) if departures.is_file() else None)
+        departure_reference=json.loads(departures.read_bytes()) if departures.is_file() else None,
+        minute_reference=json.loads(minutes.read_bytes()) if minutes.is_file() else None)
     args.jsonl.write_text("".join(json.dumps(x,ensure_ascii=False)+chr(10) for x in queue),encoding="utf8",newline=chr(10))
     args.markdown.write_text(markdown(queue),encoding="utf8",newline=chr(10));print(len(queue));return 0
 if __name__=="__main__":raise SystemExit(main())

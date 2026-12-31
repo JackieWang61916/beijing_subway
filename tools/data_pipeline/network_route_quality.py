@@ -14,6 +14,7 @@ from .p0_refresh import digest, encode, rows
 from .p0_report import _format, _run_engine
 from .transfer_profile import ASSET, REPORTS, PIN, expand_walks, validate_reference
 from .departure_review import ASSET as DEPARTURES, REPORTS as CURRENT_REPORTS, WORK as CURRENT_WORK
+from .minute_review import ASSET as MINUTES, REPORTS as MINUTE_REPORTS, WORK as MINUTE_WORK, REVIEW_DATE
 
 
 def cutoff_delta(names, before, after):
@@ -41,6 +42,8 @@ def _inputs(assets):
 
 def certify(assets, work, standard):
     reports = CURRENT_REPORTS if (assets / DEPARTURES).is_file() else REPORTS
+    if (assets / MINUTES).is_file():
+        reports = MINUTE_REPORTS
     reports.mkdir(parents=True, exist_ok=True)
     table, pins, profile = _inputs(assets)
     work.mkdir(exist_ok=True, parents=True)
@@ -85,7 +88,7 @@ def certify(assets, work, standard):
         wr.writerow(["日期组", "起点", "终点", "默认最晚站台时间", "分时估算最晚站台时间", "差值（分）"])
         wr.writerows([DATES[day], a, b, _format(t), _format(u), u - t] for day, a, b, t, u in records)
     totals = dict(
-        asOf=DATE,
+        asOf=REVIEW_DATE if MINUTES in pins else DATE,
         defaultEnabled=False,
         measured=False,
         sourceSha256=pins,
@@ -204,6 +207,23 @@ def compare(assets, work):
             for day in DATES:
                 for strict in (False, True):
                     plan.append({"from": a, "to": b, "day": day, "minute": minute, "avoidDisputed": strict})
+    if MINUTES in pins:
+        reports = MINUTE_REPORTS
+        names = {r["id"]: r["name"] for r in json.loads((assets / "beijing_route_candidate.json").read_bytes())["nodes"]}
+        reference = json.loads((assets / MINUTES).read_bytes())
+        for station in reference["stations"]:
+            for row in station["decisions"]:
+                for day in sorted(set(station["weekdays"]) & DATES.keys()):
+                    for t in sorted({row["previous"], row["posted"], row["posted"] + 1}):
+                        plan.append({"from": station["station"], "to": names[row["nextNode"]], "minute": t, "day": day})
+        for a, b, m in [
+            ("丰台东大街", "阎村东", 1068), ("白堆子", "阎村东", 1071), ("丰台科技园", "阎村东", 1108),
+            ("昌平西山口", "蓟门桥", 1371), ("昌平西山口", "朱辛庄", 1416),
+            ("苏庄", "紫草坞", 1325), ("紫草坞", "苏庄", 1300),
+            ("荣京东街", "亦创会展中心", 1200), ("亦庄同仁", "同济南路", 1200),
+        ]:
+            for day in DATES:
+                plan.append({"from": a, "to": b, "minute": m, "day": day})
     reports.mkdir(parents=True, exist_ok=True)
     probes = [{**q, "frontier": True, "estimates": e} for q in plan for e in (False, True)]
     print(f"Pareto verification for {len(probes)} queries", flush=True)
@@ -270,7 +290,7 @@ def compare(assets, work):
     if covered != required or total != len(probes):
         raise ValueError(f"分时估值方向未覆盖 {required-covered}")
     summary = dict(
-        asOf=DATE,
+        asOf=REVIEW_DATE if MINUTES in pins else DATE,
         profilesCompared=total,
         differences=0,
         maximumFrontierSize=maximum,
@@ -300,6 +320,8 @@ if __name__ == "__main__":
     parser.add_argument("--mode", choices=["profiles", "cutoffs", "all"], default="all")
     opts = parser.parse_args()
     root = CURRENT_WORK if (opts.assets / DEPARTURES).is_file() else RAW
+    if (opts.assets / MINUTES).is_file():
+        root = MINUTE_WORK
     opts.work = opts.work or root / "optional-checks"
     opts.before = opts.before or root / "all-pairs"
     if opts.mode != "profiles":
