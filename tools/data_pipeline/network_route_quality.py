@@ -41,7 +41,7 @@ def _inputs(assets):
     return table, pins, profile
 
 
-def certify(assets, work, standard, *, directional_trial=False):
+def certify(assets, work, standard, *, directional_trial=False, report_dir=None):
     reports = CURRENT_REPORTS if (assets / DEPARTURES).is_file() else REPORTS
     if (assets / MINUTES).is_file():
         reports = MINUTE_REPORTS
@@ -49,6 +49,8 @@ def certify(assets, work, standard, *, directional_trial=False):
         reports = PLATFORM_REPORTS
     elif directional_trial:
         raise ValueError("方向对照需使用已核验的站位资料")
+    if report_dir is not None:
+        reports = report_dir
     reports.mkdir(parents=True, exist_ok=True)
     table, pins, profile = _inputs(assets)
     trial = json.loads((assets / PLATFORM).read_bytes()) if directional_trial else None

@@ -1,4 +1,4 @@
-{"path":"README.md","bytes":22793,"sha256":"90f2069b8cde770c04905d3e816bcb8e1b0651416dc19114c366fab2ab642663","licenseStatus":"project_review_summary_underlying_data_rights_pending"}
+{"path":"README.md","bytes":24980,"sha256":"7d59602f1e6c61a34fa73987e1f8ebab879aebe232991a2150c7854899f53e43","licenseStatus":"project_review_summary_underlying_data_rights_pending"}
 {"path":"apps/mobile/README.md","bytes":6230,"sha256":"21117a58b435307a4b85932099811f69a58b63b5629717d1f2752359f0e66a5f","licenseStatus":"project_review_summary_underlying_data_rights_pending"}
 {"path":"apps/mobile/assets/credits.txt","bytes":8948,"sha256":"9d403918a589503af00c650352a76a48dddb918a458de94505ab9fbebf2e2245","licenseStatus":"project_review_summary_underlying_data_rights_pending"}
 {"path":"contracts/golden_tests/last_train_reachability_matrix.json","bytes":227742,"sha256":"e426414a4903ea6641b503213148f45402e97b8a218d100dd5052b374414639e","licenseStatus":"project_review_summary_underlying_data_rights_pending"}
@@ -6,9 +6,9 @@
 {"path":"contracts/schemas/last_train_reachability_matrix.schema.json","bytes":2968,"sha256":"20f626734452e3be3e6eb4ca77ceffb7d1d46d5c373a680a6caf1ce4219f1c9e","licenseStatus":"project_review_summary_underlying_data_rights_pending"}
 {"path":"contracts/schemas/platform_evidence.schema.json","bytes":10311,"sha256":"dc62a6799858f9700e93055e5f9f6c4b31a3830f5a867b8ea92478560f676f2f","licenseStatus":"project_review_summary_underlying_data_rights_pending"}
 {"path":"creativelog/2026-12-31-line15.md","bytes":5401,"sha256":"0db2bd69e55a69394e6de539e1d69e2e13b358427e5bf26d674dc03aad47dbde","licenseStatus":"project_review_summary_underlying_data_rights_pending"}
-{"path":"data/sources/field_mapping.md","bytes":10246,"sha256":"7bbb9ae8cebe6861be9c4e4dec0b7d04d2e5ada220512ab01674b885dab2b8ea","licenseStatus":"project_review_summary_underlying_data_rights_pending"}
+{"path":"data/sources/field_mapping.md","bytes":10947,"sha256":"2ceb6f53a8e5694451da5219428662fc1c40540f1c66bbdd0c161fae2f31ce7f","licenseStatus":"project_review_summary_underlying_data_rights_pending"}
 {"path":"data/sources/last_train_reachability_matrix.md","bytes":5253,"sha256":"76b2661981dfbcdcdcda9f646fe16f6fa8895dc7a232d25f0244deceaa5672fd","licenseStatus":"project_review_summary_underlying_data_rights_pending"}
-{"path":"data/sources/licenses.yaml","bytes":4083,"sha256":"772ac4a99fc4a26f36491686002cb9f525fb9837b981e347edeeafcb4eeda83d","licenseStatus":"project_review_summary_underlying_data_rights_pending"}
+{"path":"data/sources/licenses.yaml","bytes":4151,"sha256":"31cf425c20a990a61b16d65d23a08bd20644d2f67515ccd3460c41ac3d9ad754","licenseStatus":"project_review_summary_underlying_data_rights_pending"}
 {"path":"data/sources/line15_2026-12-31/README.md","bytes":8990,"sha256":"50691e1bebdb1f058725ff18531114b821e9037a3674fb54933b324bed41d972","licenseStatus":"project_review_summary_underlying_data_rights_pending"}
 {"path":"data/sources/line15_2026-12-31/acceptance.json","bytes":2556,"sha256":"e05c1975c3bd08d86b6f864019457f46329e19db2f6dd7483eafb59c22d345d1","licenseStatus":"project_review_summary_underlying_data_rights_pending"}
 {"path":"data/sources/line15_2026-12-31/all_station_cutoffs.json","bytes":7898,"sha256":"50ae2100d6076b11ae6a75a60a92eb5ea0bebedda4a9ec976b81b00355520058","licenseStatus":"project_review_summary_underlying_data_rights_pending"}
@@ -39,10 +39,10 @@
 {"path":"data/sources/line15_2026-12-31/trial_change_paths.jsonl","bytes":456554,"sha256":"1b29ac52193cbd56e9fcc41c7f4a57574e42914838cfdf89320926cde68b2bc3","licenseStatus":"project_review_summary_underlying_data_rights_pending"}
 {"path":"data/sources/line15_2026-12-31/walking_sensitivity.jsonl","bytes":167560,"sha256":"ea60f233fb1605c568e03b02eae3ee16e89c129afd2aef012ff5bbdb94eb6a9f","licenseStatus":"project_review_summary_underlying_data_rights_pending"}
 {"path":"data/sources/line15_package_manifest_2026-12-31.jsonl","bytes":16831,"sha256":"cf1f417de3b355926116102533d8ffe0085dd3d090c38e0fefcd55cecd8afae1","licenseStatus":"project_review_summary_underlying_data_rights_pending"}
-{"path":"data/sources/network_timetable_review_queue.jsonl","bytes":775821,"sha256":"e29c881dd4fe99ec87a3fe4b413520a787a36942718df41b3bc327ba51614b1f","licenseStatus":"project_review_summary_underlying_data_rights_pending"}
-{"path":"data/sources/network_timetable_review_queue.md","bytes":40856,"sha256":"e4a7ec6241d96a501754099ed8bf447b2552dd5deaa9bcff886201cf0cf68466","licenseStatus":"project_review_summary_underlying_data_rights_pending"}
+{"path":"data/sources/network_timetable_review_queue.jsonl","bytes":791133,"sha256":"7b7bcec85222aed1b80e796fb6e609dbbda4d721a5eff5fff2fa209f29815f65","licenseStatus":"project_review_summary_underlying_data_rights_pending"}
+{"path":"data/sources/network_timetable_review_queue.md","bytes":41334,"sha256":"2dde9668770022a9509d973c4902e2f7a0827cb3141f92a7e7feca04e36bc5d5","licenseStatus":"project_review_summary_underlying_data_rights_pending"}
 {"path":"data/sources/network_transfer_review_queue.jsonl","bytes":33355,"sha256":"2c360fc0f94cad91cce68f636c32cbe3548a52a0f42e2b328df1bbe0a200527f","licenseStatus":"project_review_summary_underlying_data_rights_pending"}
-{"path":"data/sources/sources.yaml","bytes":22307,"sha256":"f0360d15528b49390fb60406ac95c8662f4777c381911413a62aba6a2150ccf8","licenseStatus":"project_review_summary_underlying_data_rights_pending"}
+{"path":"data/sources/sources.yaml","bytes":23650,"sha256":"690c834957f2c5790e48d0c7ffdf6a25cef1a1596cc98e598634e54d767d2dce","licenseStatus":"project_review_summary_underlying_data_rights_pending"}
 {"path":"docs/screenshots/line15-board.png","bytes":63537,"sha256":"b126a5190194390deb886a49d8d21172bac0db2a623b73bf64d67bda984f1a9d","licenseStatus":"project_generated_app_screenshot"}
 {"path":"docs/screenshots/line15-comparison.png","bytes":110793,"sha256":"f0292a79a6b327fa132240f195f080ce62905789123b5ec7e13c5b0e63d040b2","licenseStatus":"project_generated_app_screenshot"}
 {"path":"docs/screenshots/line15-connection.png","bytes":290568,"sha256":"dc80c38c26c34f52f081b021266a2ed736a9600040676502837f76c2541dc741","licenseStatus":"project_generated_app_screenshot"}

@@ -2,6 +2,12 @@
 
 This is a mapping specification, not an assertion that source files have already been imported.
 
+## 2027-01-02 首末班对照
+
+[专项复核](boundaries_2027-01-02/README.md)按站位、方向、日期组和服务日对照。汇总的 `officialFirst/Last`、站图的 `postedFirst/Last` 和参与试算的 `candidateFirst/Last` 三套分钟独立保留，空值表示该来源未覆盖。全程和区间末班另列终点，不将终到时间当作乘客发车时间。
+
+SQLite `station_audit` 的主键是复核条目 ID。按 `kind` 分为边界、暂扣、缺图和节日图，明细放在 `payload_json`。约束 `routing_eligible=0` 防止其被当作服务记录。复核队列的 `boundaryReview.ids` 链接到前 3 类条目。节日图单独按来源键保存，未推导自然日历。
+
 ## 15 号线站位证据和换乘估值
 
 [专项复核](line15_2026-12-31/README.md)沿用冻结底表的站位 ID、日期组、方向与首事件 ID。补充表 [platform_evidence](../../contracts/schemas/platform_evidence.schema.json) 单独存入 SQLite 同名表。

@@ -387,6 +387,28 @@ sources:
     license_status: "按仓库分列，第三方图表权利未确认"
     notes: "固定提交和对照范围见 line15_2026-12-31/README.md。只在手动试算中使用两个正向开源估值。"
 
+  - id: station_boundaries_20270102
+    name: "北京地铁首末班和轨道运营常规图回查"
+    provider: "北京地铁、北京轨道运营、京投和北京市政府"
+    source_url: "https://www.bjsubway.com/api/guanwang/v2/getTimeinfos"
+    collected_at: "2027-01-02"
+    verified_at: "2027-01-02"
+    evidence_level: "A"
+    retrieval_status: "reviewed_168_regular_images_38_holiday_images_separate"
+    license_status: "公开查阅，批量再发布待核验"
+    notes: "基础来源为 2026 年 12 月存档。338 条来源回执及 URL 见 boundaries_2027-01-02/receipts.jsonl，新增节日图不进入常规服务。"
+
+  - id: station_github_20270102
+    name: "北京 13 份线路时刻的跨版本复查"
+    provider: "Mick235711/Beijing-Subway-Tools"
+    source_url: "https://github.com/Mick235711/Beijing-Subway-Tools/tree/705569eab08256541c5c5f72aeaadbcea949438c/data/beijing"
+    collected_at: "2027-01-02"
+    verified_at: "2027-01-02"
+    evidence_level: "C"
+    retrieval_status: "regular_schedules_compared_holiday_scope_excluded"
+    license_status: "MIT，第三方数据许可另核"
+    notes: "对比 17a3c350518d4acc848331bf575179cbe836f035 和 705569eab08256541c5c5f72aeaadbcea949438c。合并请求 #41 只作为节日图线索。其他历史仓库版本与用途见 boundaries_2027-01-02/README.md。"
+
 references:
   - id: trufi_core
     url: "https://github.com/trufi-association/trufi-core"

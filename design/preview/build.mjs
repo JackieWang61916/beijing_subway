@@ -9,6 +9,17 @@ const here = fileURLToPath(new URL('.',import.meta.url));
 const root = resolve(here,'../..');
 const source = name => JSON.parse(readFileSync(join(root,'apps/mobile/assets',name+'.json'),'utf8'));
 const network=source('beijing_route_candidate'), timetable=source('network_timetable');
+const supplements={
+  "stationReference": "line9_weekend_reference",
+  "loopReference": "line10_loop_reference",
+  "transferReference": "network_transfer_reference",
+  "departureReference": "line13_airport_reference",
+  "minuteReference": "network_minute_reference",
+  "platformEvidence": "platform_evidence"
+};
+for(const [name,asset] of Object.entries(supplements))timetable[name]=source(asset);
+const packages=join(root,'packages/metro_routing/.dart_tool/package_config.json');
+if(!existsSync(packages))throw Error('先在 packages/metro_routing 下运行 dart pub get');
 const map=source('official_operator_map').lines.map(l=>{
   const line=network.lines.find(n=>n.name.replaceAll('/','')===l.lineName);
   if (!line) throw Error('Line mapping missing for '+l.lineName);
@@ -31,7 +42,7 @@ const work = mkdtempSync(join(tmpdir(),'metromind-dart-'));
 const out = join(work,'bridge.js');
 let code;
 try {
-  execFileSync(dart,['compile','js','--csp','--no-source-maps','-O2','-o',out,join(here,'bridge.dart')],{cwd:root,stdio:'inherit',windowsHide:true});
+  execFileSync(dart,['compile','js','--packages='+packages,'--csp','--no-source-maps','-O2','-o',out,join(here,'bridge.dart')],{cwd:root,stdio:'inherit',windowsHide:true});
   code=readFileSync(out,'utf8').replace(/<\/script/gi,'<\\/script');
 } finally {
   // Only these compiler outputs in this invocation's private scratch folder.

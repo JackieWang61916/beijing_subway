@@ -146,6 +146,8 @@ def build_queue(timetable,departures=(),first_last=(),transfer_reviews=None,*,st
     if platform_evidence is not None:
         from .line15_queue import apply_reviews as apply_platform
         apply_platform(queue,minute_reference,platform_evidence)
+        from .boundary_audit import apply_reviews as apply_boundaries
+        apply_boundaries(queue)
     return queue
 
 
@@ -341,6 +343,11 @@ def markdown(queue):
             "[查看逐站核验、换乘对照及验收限制](minute_review_2026-12-31/README.md)",""]
     if any(q["reviewStatus"]=="warn_earlier_first_summary" for q in queue):
         lines[2:2]=["[15 号线与四条换乘方向专项](line15_2026-12-31/README.md)复查 96 条候选链的 192 个上车位置。80 处无相容旧图印次，112 处仅有时间相近的印次。均保留预警，未改时。", "望京西西行两种日期组的首班另有 05:06 与 05:07 的冲突。四条换乘实测用时继续留空，荣昌东街仅提供地铁转 T1 的可选估值对照。",""]
+    if any("boundaryReview" in q for q in queue):
+        lines[2:2] = [
+            "[2027 年 1 月 2 日专项](boundaries_2027-01-02/README.md)按服务日对照 142 项首末班边界。65 项站图与汇总相符但缺可接续证据，37 项站图与汇总有差异，40 项只有汇总。",
+            "24 组交路继续暂扣。46 个缺图方向日期组中，西郊线 20 组有官方首末班，亦庄 T1 线 26 组尚无对应官方站表。22 号线另有 38 张节日图单列。",
+            "JSONL 中的 boundaryReview.ids 对应专项明细，每个位置仅计一次。", ""]
     for item in queue:
         ids = item.get("eventIds", [])
         events = (f"{ids[0]} … {ids[-1]}（{len(ids)} 项）" if len(ids) > 2

@@ -1,0 +1,117 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MetroMind 2027-01-02 station boundary snapshot",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "metromind.boundary_audit.v1"
+    },
+    "reviewedOn": {
+      "const": "2027-01-02"
+    },
+    "referenceMonth": {
+      "const": "2026-12"
+    },
+    "sameServiceMonthProven": {
+      "const": false
+    },
+    "productionPromotionAllowed": {
+      "const": false
+    },
+    "physicalTripConfirmed": {
+      "const": false
+    },
+    "changedMinutes": {
+      "const": 0
+    },
+    "restoredRuns": {
+      "const": 0
+    },
+    "sources": {
+      "const": 338
+    },
+    "unchangedImages": {
+      "const": 168
+    },
+    "boundaryChecks": {
+      "const": 142
+    },
+    "decisions": {
+      "const": {
+        "poster_conflict": 37,
+        "published_only": 65,
+        "summary_only": 40
+      }
+    },
+    "withheld": {
+      "const": 24
+    },
+    "missingPanels": {
+      "const": 46
+    },
+    "missingPanelBoardings": {
+      "const": 5109
+    },
+    "separateHolidayPanels": {
+      "const": 38
+    },
+    "assetSha256": {
+      "type": "object",
+      "minProperties": 9,
+      "maxProperties": 9,
+      "required": [
+        "beijing_route_candidate.json",
+        "line10_loop_reference.json",
+        "line13_airport_reference.json",
+        "line9_weekend_reference.json",
+        "network_minute_reference.json",
+        "network_timetable.json",
+        "network_transfer_reference.json",
+        "official_operator_map.json",
+        "platform_evidence.json"
+      ],
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{64}$"
+      }
+    },
+    "proof": {
+      "type": "object",
+      "minProperties": 6,
+      "maxProperties": 6,
+      "required": [
+        "boundaries.jsonl",
+        "holiday_panels.jsonl",
+        "missing_panels.jsonl",
+        "receipts.jsonl",
+        "revisions.jsonl",
+        "withheld.jsonl"
+      ],
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{64}$"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "reviewedOn",
+    "referenceMonth",
+    "sameServiceMonthProven",
+    "productionPromotionAllowed",
+    "physicalTripConfirmed",
+    "changedMinutes",
+    "restoredRuns",
+    "sources",
+    "unchangedImages",
+    "boundaryChecks",
+    "decisions",
+    "withheld",
+    "missingPanels",
+    "missingPanelBoardings",
+    "separateHolidayPanels",
+    "assetSha256",
+    "proof"
+  ]
+}

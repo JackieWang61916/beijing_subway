@@ -144,7 +144,7 @@ def package():
     build_archive(RELEASE, ASSETS, APK, FILES, REPORTS, REPORT_FILES, ZIP, LOCAL)
 
 
-def build_archive(root, assets, apk_name, allowed, source, reports, archive, ledger):
+def build_archive(root, assets, apk_name, allowed, source, reports, archive, ledger, *, as_of=REVIEW_DATE):
     _check_assets(root, assets=assets, apk_name=apk_name, allowed=allowed)
     for path in root.rglob("*"):
         if path.is_symlink() or not path.resolve().is_relative_to(root.resolve()):
@@ -173,7 +173,7 @@ def build_archive(root, assets, apk_name, allowed, source, reports, archive, led
             dict(
                 **_entry(p),
                 licenseStatus="local_research_pending_review",
-                asOf=REVIEW_DATE,
+                asOf=as_of,
                 status="local_only_not_distributed",
                 productionPromotionAllowed=False,
             )

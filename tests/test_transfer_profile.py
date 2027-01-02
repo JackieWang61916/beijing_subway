@@ -85,7 +85,21 @@ def test_estimate_scope_and_reverse_mappings():
         pytest.skip("requires pinned source research inputs")
     table = json.loads((ASSETS / "network_timetable.json").read_bytes())
     graph = json.loads((ASSETS / "beijing_route_candidate.json").read_bytes())
-    doc = compile_profile(graph, table)
+    from tools.data_pipeline.line10_loop import RAW
+    from tools.data_pipeline.p0_refresh import ARCHIVE
+    from tools.data_pipeline.transfer_profile import PIN, validate_reference
+
+    # A restored package includes the reviewed profile, not the two original GitHub files.
+    fresh = RAW / "sources/github/metadata.json5"
+    prior = ARCHIVE / "github/metadata.json5"
+    if not fresh.exists() and not prior.exists() and (ASSETS / ASSET).is_file():
+        assert digest(ASSETS / ASSET) == PIN
+        doc = json.loads((ASSETS / ASSET).read_bytes())
+        validate_reference(table, doc)
+    else:
+        doc = compile_profile(graph, table)
+        if (ASSETS / ASSET).is_file():
+            assert doc == json.loads((ASSETS / ASSET).read_bytes())
     assert len(doc["entries"]) == 14
     assert sum(q["kind"] == "time_limited" for q in doc["entries"]) == 10
     assert all(q["fromNode"] != q["toNode"] for q in doc["entries"])

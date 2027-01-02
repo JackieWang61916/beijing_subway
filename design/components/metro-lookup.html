@@ -1,0 +1,289 @@
+<!-- title: MetroMind · 发车与接续 -->
+<template id="lookup-template">
+<style>
+:host{display:flex;flex:1;min-height:0;flex-direction:column;font:500 14px/1.5 var(--mm-font,Inter,Arial,"Microsoft YaHei",sans-serif);font-variant-numeric:tabular-nums;color:var(--mm-ink,#202b3b);background:var(--mm-canvas,linear-gradient(180deg,#f3f6fa,#e8eef6));--blue:var(--mm-accent,#4d679b);--gray:#51617a;--ice:#e9eff8;--line:#e2e9f3}
+*{box-sizing:border-box} [hidden]{display:none!important} button,input,select{font:inherit;color:inherit;border:0;min-width:0;background:transparent;border-radius:11px}
+button,select,summary{cursor:pointer}button,input,select{min-height:40px}button{font-weight:650}button:hover{filter:brightness(.95)}:focus-visible{outline:3px solid #86a7df;outline-offset:2px}
+:host(.mm-root) .wrap{margin-bottom:22px;padding-top:8px}
+:host(.mm-root) header{margin-bottom:10px}
+:host(.mm-root) .hero{margin:10px 0;padding:14px 16px}
+:host(.mm-root) .box{padding:14px 16px}
+:host(.mm-root) .rail{margin-bottom:10px}
+:host(.mm-root) .days{margin-top:10px}
+:host(.mm-root) .vals{margin:6px 0}
+:host(.mm-root) .vals>div{padding:8px 11px}
+:host(.mm-root) .notice{margin:7px 0 1px;padding:8px 11px}
+:host(.mm-root) .wide{margin-top:8px}
+.wrap::-webkit-scrollbar{display:none}
+.wrap{width:100%;max-width:930px;margin:0 auto;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:14px 15px 34px;scrollbar-width:none;scrollbar-color:#c3d0e3 transparent}
+header,.pair,.heading,.rail,.split,.row,.hero,.fieldbar,footer{display:flex;gap:10px;align-items:center;justify-content:space-between}header{margin:0 3px 15px}
+svg{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+.logo{width:30px;height:30px;background:var(--blue);color:white;display:grid;place-items:center;border-radius:10px}
+.heading{font-size:19px;letter-spacing:-.55px;font-weight:780;gap:7px}small,.hint,footer{color:var(--gray);font-size:12px;line-height:1.55}
+.live{display:flex;align-items:center;gap:6px;font-weight:600}.live:before{content:"";width:6px;height:6px;border-radius:100%;background:#00886d}
+.rail{background:#e2e9f3;padding:4px;gap:2px;border-radius:15px;margin-bottom:13px}.rail button{flex:1;font-size:14px;color:var(--gray);min-height:37px;padding:3px}
+.rail [aria-pressed=true]{background:white;color:#233e68;box-shadow:0 2px 7px #223e6012}
+.box,.hero{border-radius:21px;padding:16px;background:white;box-shadow:0 3px 16px #23385606}
+label{min-width:0;flex:1;display:block;color:var(--gray);font-size:12px;font-weight:600}
+input,select{width:100%;padding:6px 10px;background:#f0f4fa;display:block;margin-top:5px;font-size:16px;font-weight:700;color:#1f314a}
+#boardfields{display:grid;grid-template-columns:minmax(0,1fr) 112px;gap:11px 8px}
+#boardfields:has(#when[hidden]) label:first-child{grid-column:1/-1}
+#pairfields input{font-size:14px;padding-inline:7px}
+#badge{display:inline-block;color:#fff;font-weight:750;font-size:12px;border-radius:7px;padding:2px 7px;margin-right:6px;text-shadow:0 1px 2px #15223897}
+#boardfields label:last-child{grid-column:1/-1;display:flex;align-items:center;gap:8px}
+select{flex:1;font-size:14px;margin-top:0}.pair{gap:6px}.pair label:first-child:before,.pair label:last-child:before{content:"";display:inline-block;width:7px;height:7px;border:2px solid #00886d;border-radius:50%;margin-right:5px}.pair label:last-child:before{border-color:#d64551}
+#swap{color:var(--blue);width:34px;margin-top:22px;flex:none;padding:0;border-radius:50%}.days,.walks{display:flex;gap:6px;margin-top:14px}.days button,.walks button{background:#eef2f8;color:#3b506d;padding:5px 1px;flex:1;font-size:13px;min-height:36px}
+.days button:first-child{flex:1.55}.days [aria-pressed=true],.walks [aria-pressed=true]{background:var(--blue);color:white}
+.hero{position:relative;isolation:isolate;overflow:hidden;color:white;background:var(--mm-night,linear-gradient(130deg,#354e73,#2b3e5a 73%));margin:12px 0;padding:18px}
+.hero:after{content:"";position:absolute;width:175px;height:175px;border:1px solid #cde3ff20;border-radius:50%;right:-74px;top:-65px;box-shadow:0 0 0 23px #cde3ff08,0 0 0 45px #cde3ff08;z-index:-1}
+.hero small{display:block;color:#e0ecff}.hero strong{display:block;letter-spacing:-1px;font-size:32px;line-height:1.3;margin:2px 0}
+.hero div:last-child{text-align:right;max-width:56%}.hero b{font-size:16px}.hero b+small{margin-top:5px}.hero strong.long{font-size:22px}
+.split{margin-bottom:7px}.split b,h2{font-size:16px;letter-spacing:-.3px;margin:0}small b{font-size:inherit}.sub{margin:5px 0;color:var(--gray);font-size:13px}
+.row{padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap;gap:5px 9px}.row:last-child{border:0;padding-bottom:1px}.row b{font-size:17px}
+.row small,.pair b{display:block}.fill{flex:1;min-width:85px}.end{text-align:right}.soft,.warn{border-radius:9px;padding:4px 8px;color:#375882;background:var(--ice);font-size:12px;font-weight:700}
+.warn{background:#fff0d7;color:#884410}.notice{border-radius:13px;margin:10px 0 0;padding:10px 12px;font-size:13px;font-weight:550;line-height:1.65;color:#784011;background:#fff2df}
+.note{color:#405676;background:#eaf0fa}details{width:100%;font-size:13px;color:var(--gray);margin-top:4px}summary{color:#425d8d;font-weight:600;padding:3px 0}
+details p{margin:5px 0}.switch{font-size:12px;display:flex;align-items:center;gap:5px;flex:none}.switch input{appearance:none;display:block;background:#dae2ee;width:33px;height:20px;min-height:0;border-radius:20px;margin:0;padding:3px}.switch input:before{content:"";display:block;width:14px;height:14px;border-radius:50%;background:white}.switch input:checked{background:var(--blue)}.switch input:checked:before{transform:translateX(13px)}
+.vals{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.vals>div{background:#eff3f9;padding:10px;border-radius:14px}.vals b{font-size:21px;color:#234266;display:block}
+.wide{width:100%;margin-top:12px;color:white;background:var(--blue);min-height:44px;border-radius:15px}
+.examples{margin:16px 2px 8px;display:flex;flex-wrap:wrap;gap:6px}.examples button{font-size:12px;padding:6px 10px;background:white;border-radius:11px;color:#3a5279;min-height:33px}
+#problem{margin:14px 0}.tip{font-size:12px;line-height:1.65;color:var(--gray);margin:13px 3px}footer{margin-top:14px;border-top:1px solid #d8e1ee;padding:12px 2px 0}
+@media(min-width:740px){.wrap{padding:34px 26px}.layout{display:grid;grid-template-columns: .96fr 1.1fr;grid-template-rows:max-content 1fr;align-items:start;gap:18px}.hero{margin-top:0}.rail{max-width:500px;margin-bottom:20px}.box{padding:21px}.heading{font-size:24px}.examples{margin-top:0}.actions{grid-column:1;grid-row:2}.results{grid-area:1/2/3/3}}
+@media(max-width:360px){.wrap{padding:10px 10px 30px}.box,.hero{padding:13px}.rail button,.days button{font-size:12px}.heading{font-size:17px}.hero strong{font-size:27px}input{font-size:14px;padding:6px}#boardfields{grid-template-columns:minmax(0,1fr) 101px}.vals b{font-size:18px}.row b{font-size:15px}}
+</style>
+<div class="wrap">
+<header><div class="heading"><span class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="15" rx="4"/><path d="M5 11h14M12 3v8M7 21l3-3m4 0 3 3M9 14.5h.1M15 14.5h.1"/></svg></span> MetroMind</div><small class="live">北京地铁 · 离线</small></header>
+<nav class="rail" aria-label="查询方式"><button>逐站发车</button><button>首末对照</button><button>末班接续</button><button>换乘对比</button></nav>
+<div class="layout"><div class="box">
+<div id="boardfields"><label>车站<input id="name" list="stations" autocomplete="off"></label><label id="when">到达站台<input type="time" id="clock" value="11:26"></label><label>线路方向<select id="scope"></select></label></div>
+<div id="pairfields" class="pair"><label>出发<input id="from" list="pairs" autocomplete="off"></label><button id="swap" aria-label="交换起终点"><svg viewBox="0 0 24 24"><path d="M4 8h16l-5-5M20 16H4l5 5"/></svg></button><label>到达<input id="to" list="pairs" autocomplete="off"></label></div>
+<datalist id="stations"></datalist><datalist id="pairs"></datalist>
+<div class="days" aria-label="日期组"><button>周一至周四</button><button>周五</button><button>周六</button><button>周日</button></div>
+</div>
+<div class="results"><div id="problem" class="notice" role="alert" hidden></div>
+<section id="result"><div class="hero" aria-live="polite"><div><small id="metric"></small><strong id="answer"></strong></div><div><b id="place"></b><small id="subtitle"></small></div></div>
+<div class="box"><div class="split"><h2 id="section"></h2><label class="switch" id="switch">避开争议上车<input id="safe" type="checkbox"></label></div>
+<div id="items"></div><button id="more" class="wide" hidden>查看更多班次</button></div></section></div>
+<div class="actions"><div class="examples" aria-label="常用示例"></div><div class="tip">按到达站台的时间试算，不含进站与安检。跨午夜仍属原服务日。节假日和临时调整请以车站公告为准。</div></div></div>
+<footer><span>常规时刻 · 2026 年 12 月资料</span><span>复核于 2027-01-02</span></footer>
+</div>
+</template>
+<script>
+(async()=>{
+ const host=document.getElementById("metro")
+ try{
+  const packed=document.getElementById("mm-lookup-data").textContent.trim()
+  const bytes=Uint8Array.from(atob(packed),c=>c.charCodeAt(0))
+  const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))
+  const {departures:D,matrix:M}=await new Response(stream).json()
+  const shadow=host.attachShadow({mode:'open'})
+  shadow.append(document.getElementById('lookup-template').content.cloneNode(true))
+  const $=id=>shadow.getElementById(id)
+  const days=[1,5,6,7], tabs=['departures','first-last','cutoffs','walk']
+  const names=new Map(), codes=new Map(M.stations.map((v,i)=>[v,i]))
+  for(const c of D.columns){
+   if(!names.has(c.station))names.set(c.station,[])
+   names.get(c.station).push(c)
+  }
+  const norm=(word,dict)=>{
+    const n=word.trim().replace(/^通州北关站?$/,'运河商务区')
+    return dict.get(n)??dict.get(n.replace(/站$/,''))
+  }
+  for(const [id,values] of [['stations',names],['pairs',codes]]){
+   for(const n of [...values.keys()].sort((x,y)=>x.localeCompare(y,'zh-CN')))$(id).append(new Option(n,n))
+  }
+  let view=tabs.indexOf(host.dataset.scene),day=view===0?3:0,active=[],limit=3,minutes=3
+  const two=n=>String(n).padStart(2,'0')
+  const clock=n=>n==null?'暂无':(n>=1440?'次日 ':'')+two(Math.floor(n/60)%24)+':'+two(n%60)
+  const item=(p,tag,name='',cls='')=>{
+    const el=document.createElement(tag)
+    el.textContent=name;el.className=cls;p.append(el);return el
+  }
+  const txt=(id,v)=>$(id).textContent=v
+  const info=(v,soft=false)=>item($('items'),'div',v,'notice'+(soft?' note':''))
+  function row(label,value,detail='',alert=false){
+    const r=item($('items'),'div','','row'),a=item(r,'div','','fill')
+    item(a,'span',label);if(detail)item(a,'small',detail)
+    item(r,'b',value,alert?'warn':'')
+    return r
+  }
+  function tiles(la,a,lb,b){
+    const grid=item($('items'),'div','','vals')
+    for(const [label,num]of[[la,a],[lb,b]]){const x=item(grid,'div');item(x,'small',label);item(x,'b',clock(num))}
+  }
+  function hero(metric,time,title,subtitle,section){
+    txt('metric',metric);txt('answer',time);txt('place',title);txt('subtitle',subtitle);txt('section',section)
+    $('answer').className=time.length>6?'long':''
+  }
+  function problem(msg){
+    $('problem').hidden=false;$('result').hidden=true;txt('problem',msg)
+  }
+  function pick(line,dr){
+    const old=$('scope').value
+    active=(norm($('name').value,names)??[]).filter(c=>c.days.includes(days[day]))
+    $('scope').replaceChildren()
+    for(const c of active)$('scope').append(new Option(D.labels[c.lineId]+' · '+c.direction,c.node+'|'+c.direction))
+    const i=active.findIndex(c=>line?c.lineId===line&&c.direction===dr:c.node+'|'+c.direction===old)
+    if(i>=0)$('scope').selectedIndex=i
+    limit=3;draw()
+  }
+  function departures(){
+    const c=active[$('scope').selectedIndex]
+    if(!c)return problem('请输入完整站名，并选择对应方向。')
+    const proof=c.boundaries?.[days[day]],first=c.times[0][0],last=c.times.at(-1)[0],desc=D.labels[c.lineId]+' · '+c.direction
+    const pub=D.published[[c.lineId,c.station,c.direction,days[day]].join('|')]
+    function badge(){
+      txt('subtitle','')
+      const pill=item($('subtitle'),'span',D.labels[c.lineId])
+      pill.id='badge';pill.style.backgroundColor=D.colors[c.lineId]
+      $('subtitle').append(c.direction)
+    }
+    if(view===1){
+      hero(pub?'官方首班':'可试算首班',clock(pub?.[0]??first),c.station,desc,'首末班对照');badge()
+      if(proof){
+        tiles('官方首班',proof.officialFirst,'可试算首班',first)
+        tiles('官方末班',proof.officialLast,'可试算末班',last)
+        if(proof.decision==='published_only')info(c.lineId==='L1-BT'?'首班见于站图和官方汇总。苹果园方向缺少完整车次记录，暂不用于路线。':'站图和官网都列有末班，但不能确认整程接续。建议选较早班次。')
+        else if(proof.decision==='summary_only')info('只有官方首末班，缺少逐站时刻图。中间班次按参考表试算。')
+        else{
+         const which=first!==proof.officialFirst?'首班':'末班'
+         info('站图'+which+' '+clock(which==='首班'?proof.postedFirst:proof.postedLast)+'，与官方汇总有出入。请提前到站。')
+        }
+        const d=item($('items'),'details');item(d,'summary','查看对照依据')
+        if(proof.postedFirst!=null)item(d,'p','站图 '+clock(proof.postedFirst)+' – '+clock(proof.postedLast))
+        item(d,'p',c.group+' · '+proof.id+' · 仅核对本站发车，不保证全程可达。')
+      }else if(pub){
+        tiles('首班',first,'末班',last);info('本站候选范围与公布时间一致。',true)
+      }else{
+        tiles('候选首班',first,'候选末班',last)
+        info(c.missing?'暂无对应线路的官方站图或首末班汇总。仅显示参考时刻。':'仅列本站可上车的候选范围，可能包含短交路。',!c.missing)
+      }
+      if(pub?.[4]?.length){
+        const routes=['全程至'+pub[3]+' '+clock(pub[2]),...pub[4].map(([end,t])=>'区间至'+end+' '+clock(t))]
+        item($('items'),'p',routes.join(' · '),'sub')
+      }
+      if(c.lineId==='DAE')info('末班前 5 分钟停止售检票，请提前进站。',true)
+      if(c.lineId==='L22')info('节日另有运行图，这里只列常规时刻。',true)
+      item($('items'),'button','查看本站发车','wide').onclick=()=>{$('clock').value=clock(first).slice(-5);switchTo(0)}
+      return
+    }
+    if(!$('clock').value)return problem('请选择到达起点站台的时间。')
+    const [h,m]=$('clock').value.split(':').map(Number),t=h*60+m+(h<3?1440:0)
+    const pending=c.times.filter(r=>r[0]>=t),hits=pending.filter(r=>!$('safe').checked||!r[3])
+    hero('下一班候选',hits.length?clock(hits[0][0]):'当日无车',c.station,desc,'发车时刻');badge()
+    if(proof){
+      const button=item($('items'),'button','官方与可试算的首末班不同  ›','notice')
+      button.onclick=()=>switchTo(1)
+    }else if(c.missing)info('缺少本方向官方站图，以下为参考分钟。')
+    if(c.lineId==='L22')info('这里只列常规日期，节日行车表请另查公告。')
+    if(c.lineId==='L4-DX'&&c.station==='公益西桥'&&c.direction==='南行'&&day<2)info('工作日 21:06 终点标记冲突，暂不用于前往新宫。')
+    if(c.station==='3号航站楼')info('两方向共用至 2 号航站楼的区间，请勿合计。',true)
+    if(c.lineId==='YF'&&c.station==='阎村东'&&day>=2)info('站图列至 22:19，官网汇总为 22:30，请提前一班。')
+    for(const [tm,eid,idx,risk]of hits.slice(0,limit)){
+       const [next,end]=D.paths[idx]
+       const r=item($('items'),'div','','row')
+       item(r,'b',clock(tm))
+       const p=item(r,'div','','fill');item(p,'span','下一站 '+next);item(p,'small',end.includes('接续')?end:'预计至 '+end)
+       const check=c.changes[eid]
+       item(r,'span',risk?'待核实':check?'已复核':'候选',risk?'warn':'soft')
+       if(risk||check){
+         const proof=c.proof?.[eid],box=item(r,'details')
+         item(box,'summary',proof?(proof[2].length?'站图另列 '+proof[2].map(clock).join('、'):'邻站之间无对应时刻'):risk?'查看分歧':'查看复核记录')
+         if(proof)item(box,'p',proof[0]+' '+clock(proof[1])+' → '+c.station+' '+clock(tm)+' → '+proof[4]+' '+clock(proof[3])+'。站图与候选无法确认同车。')
+         else if(check)item(box,'p','原候选 '+clock(check[0])+'，站图 '+clock(check[1])+'。')
+         if(risk&&!proof)item(box,'p',risk)
+         item(box,'small','首事件 #'+eid)
+       }
+    }
+    $('more').hidden=hits.length<=limit
+    if(!hits.length)info('所选时刻后没有符合条件的班次，请提前到站。',true)
+    if($('safe').checked&&pending.length>hits.length)item($('items'),'p','已跳过 '+(pending.length-hits.length)+' 个争议上车位置。','sub')
+  }
+  function latest(){
+    const a=norm($('from').value,codes),b=norm($('to').value,codes)
+    if(a==null||b==null||a===b)return problem(a===b&&a!=null?'起终点相同，请换一站。':'请在列表中选择完整的起终点。')
+    const pos=a*M.stations.length+b,slot=4*pos+day
+    const times=M.profiles[M.index[pos]],start=times[day],walk=M.walking[slot],scoped=M.scoped[slot]
+    const trial=M.trial[slot]??start
+    hero('最晚到起点站台',clock(start),'到达 '+M.stations[b],M.days[day]+' · 默认试算',view===2?'换乘条件':'换乘用时对比')
+    function line(label,n){
+      const delta=n-start
+      row(label,clock(n),delta===0?'':(delta<0?'提前 ':'估算推迟 ')+Math.abs(delta)+' 分钟',delta>0)
+    }
+    if(view===2){
+      item($('items'),'small','未知步行按 5 分钟，每次只改一项。')
+      line('避开争议上车',times[day+4]);line('每次多留 2 分钟',times[day+8]);line('未知步行按 15 分钟',times[day+12])
+      line('分时换乘估值',M.estimates[slot]??start)
+      if(scoped?.[0]||M.trial[slot]!=null)line('荣昌东街方向估值',trial)
+      if(scoped?.[1]!=null)info('按方向估值仅余 '+scoped[1]+' 秒，请按较早方案出发。')
+      if(walk||scoped)item($('items'),'button','比较步行用时','wide').onclick=()=>switchTo(3)
+      return
+    }
+    if(walk){
+      const yan=['苏庄','紫草坞'].includes(M.stations[a])
+      txt('section',yan?'阎村东 · 站内同台':'荣昌东街 · 出站经天桥')
+      item($('items'),'small','步行假设（分钟） · 暂无实测数据')
+      const controls=item($('items'),'div','','walks')
+      ;[1,2,3,5,8,10,15].forEach((n,i)=>{
+        const btn=item(controls,'button',n)
+        btn.setAttribute('aria-pressed',String(i===minutes));btn.onclick=()=>{minutes=i;draw()}
+      })
+      tiles('按所选步行时间',walk[0][minutes],'同时避开争议',walk[1][minutes])
+      if(yan&&day>=2&&M.stations[a]==='苏庄')info('阎村东周末末班有两种记录，请优先参考避开争议的时间。')
+    }
+    if(scoped?.[0]){
+      const [sec,slack]=scoped
+      row('仅开启方向估值',clock(trial),sec===210?'往定海园 · 3 分 30 秒':'往屈庄 · 3 分钟')
+      info(slack==null?'预计步行时间未实测，请另留安检时间。':'按估值仅余 '+slack+' 秒。请按较早方案出发。')
+    }else if(walk)info('本方向暂无单独估值，按选定的步行时间试算。',true)
+    else{
+      line('默认步行假设',start);line('未知步行按 15 分钟',times[day+12])
+      info('分档对比限阎村东、荣昌东街的 10 种相邻站组合。可切换下方示例。',true)
+    }
+  }
+  function draw(){
+    $('result').hidden=false;$('problem').hidden=$('more').hidden=true
+    $('items').replaceChildren()
+    $('switch').hidden=view!==0
+    shadow.querySelectorAll('.days button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===day)))
+    if(view<2)departures();else latest()
+  }
+  function switchTo(mode){
+    view=mode;$('boardfields').hidden=view>=2;$('pairfields').hidden=view<2;$('when').hidden=view===1
+    shadow.querySelectorAll('.rail button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===view)))
+    const samples=shadow.querySelector('.examples')
+    samples.replaceChildren()
+    const options=view<2?[
+      ['复兴门','L1-BT','西行',0,'05:08'],['大兴机场','DAE','进城',3,'22:40'],['巴沟','XJ','出城',0,'05:25'],
+      ['定海园','YZ-T1','西南行',0,'06:00'],['望京西','L15','东行',3,'11:26'],['望京西','L15','西行',0,'05:06'],
+      ['奥林匹克公园','L15','东行',2,'11:32'],['阎村东','YF','出城',2,'22:15']]:
+      [['同济南路','亦创会展中心',0],['荣京东街','亦庄同仁',1],['苏庄','紫草坞',2],['沙河','九龙山',0]]
+    for(const x of options){
+      const btn=item(samples,'button',view<2?x[0]+(x[0]==='望京西'?x[2]:''):x[0]+' → '+x[1])
+      btn.onclick=()=>{
+        if(view<2){$('name').value=x[0];day=x[3];$('clock').value=x[4];$('safe').checked=false;pick(x[1],x[2])}
+        else{$('from').value=x[0];$('to').value=x[1];day=x[2];minutes=3;draw()}
+        shadow.querySelector('.wrap').scrollTop=0
+      }
+    }
+    shadow.querySelector('.wrap').scrollTop=0
+    pick()
+  }
+  for(const id of ['name','from','to']){
+    $(id).onfocus=()=>$(id).select()
+    $(id).oninput=()=>pick()
+  }
+  $('clock').oninput=$('safe').onchange=$('scope').onchange=()=>{limit=3;draw()}
+  $('swap').onclick=()=>{const before=$('from').value;$('from').value=$('to').value;$('to').value=before;draw()}
+  $('more').onclick=()=>{limit+=24;draw()}
+  shadow.querySelectorAll('.rail button').forEach((b,i)=>b.onclick=()=>switchTo(i))
+  shadow.querySelectorAll('.days button').forEach((b,i)=>b.onclick=()=>{day=i;pick()})
+  $('from').value='同济南路';$('to').value='亦创会展中心'
+  $('name').value=view===1?'复兴门':'望京西'
+  if(view===1)$('clock').value='05:08'
+  switchTo(view)
+  if(view===1)pick('L1-BT','西行');else pick('L15','东行')
+  host.dataset.ready='true'
+ }catch(e){(host.shadowRoot||host).textContent='离线资料加载失败，请用支持 gzip 解压的新版浏览器打开。';console.error(e)}
+})()
+</script>

@@ -17,7 +17,29 @@ for (const [i,line] of official.lines.entries()) {
   assert.equal(rendered.loop,['02','10'].includes(line.lineCode) && line.sourceAttributes.loop==='true');
 }
 assert.deepEqual(bundle.network,original('beijing_route_candidate'));
-assert.deepEqual(bundle.timetable,original('network_timetable'));
+const schedule=original('network_timetable');
+for(const [key,file] of Object.entries({
+  "stationReference": "line9_weekend_reference",
+  "loopReference": "line10_loop_reference",
+  "transferReference": "network_transfer_reference",
+  "departureReference": "line13_airport_reference",
+  "minuteReference": "network_minute_reference",
+  "platformEvidence": "platform_evidence"
+})) schedule[key]=original(file);
+assert.deepEqual(bundle.timetable,schedule);
+assert.equal(bundle.map.length,29);
+const lookup=read('../components/metro-lookup.html');
+for(const [,script]of lookup.matchAll(/<script>([\s\S]*?)<\/script>/g))new Function(script);
+for(const name of ['09-departures','10-first-last','11-cutoffs','12-walk']){
+ const html=read('../'+name+'.html');
+ assert.ok(html.includes('data-scene="'+name.slice(3)+'"')&&html.includes('metro-review-data')&&html.includes('metro-lookup'));
+}
+const review=read('../components/metro-review-data.html');
+const payload=JSON.parse(gunzipSync(Buffer.from(review.match(/id="mm-lookup-data">([^<]+)/)[1],'base64')));
+assert.equal(payload.departures.reference,JSON.parse(read('../../data/sources/boundaries_2027-01-02/summary.json')).assetSha256['platform_evidence.json']);
+assert.equal(payload.departures.columns.length,2114);
+assert.equal(Object.keys(payload.departures.published).length,4168);
+assert.deepEqual(payload.departures.published['L1-BT|复兴门|西行|1'].slice(0,3),[308,1435,1414]);
 globalThis.self = globalThis;
 runInThisContext(component.match(/id="metro-engine">([\s\S]+?)<\/script>/)[1]);
 const load = time => JSON.parse(mmLoad(JSON.stringify(bundle.network),time ? JSON.stringify(bundle.timetable) : ''));
@@ -26,6 +48,9 @@ const get = name => info.groups.find(g=>g.name===name)?.key;
 const plan = (a,b,day=1,time=465,pad=0,walk=5) => JSON.parse(mmPlan(get(a),get(b),day,time,pad,walk));
 assert.equal(info.asOf,bundle.network.asOf);
 assert.equal(info.available,true);
+assert.equal(info.groups.length,payload.matrix.stations.length);
+assert.equal(info.groups.length,440);
+assert.equal(info.groups.some(g=>g.lines.includes('L22')),true);
 assert.equal(get('八角游乐园'),undefined);
 assert.equal(info.groups.filter(g=>g.name==='九龙山').length,1);
 const stations = JSON.parse(mmServices(get('西单'),1));
@@ -82,9 +107,31 @@ const scripts=Array.from(ui.matchAll(/<script>([\s\S]*?)<\/script>/g));
 assert.ok(scripts.length);
 for(const [,script] of scripts) new Function(script);
 assert.ok(!/\bfetch\(|https?:\/\//i.test(ui),'UI must not fetch online data.');
-console.log('All eight local ScreenBench entry points and scripts verified.');
+console.log('Verified all 12 ScreenBench entries, lookup data and scripts.');
 
 
+// Compare the first eight screens' Dart results with the independently generated lookup.
+const readerRanges=new Map();
+for(const c of payload.departures.columns){
+  for(const day of [1,5,6,7].filter(d=>c.days.includes(d))){
+    const key=[c.lineId,c.station,c.direction,day].join('|');
+    assert.ok(!readerRanges.has(key),key);
+    readerRanges.set(key,[c.times[0][0],c.times.at(-1)[0]]);
+  }
+}
+assert.equal(readerRanges.size,4272);
+// Both T3 labels map to one T3 → T2 departure column in the app, while the
+// lookup retains both labelled directions for tracing original event IDs.
+for (const day of [1,5,6,7]){
+  const both=payload.departures.columns.filter(c=>c.node==='CAE:code:9827'&&c.days.includes(day));
+  assert.equal(both.length,2);
+  const series=c=>c.times.map(([t,,path])=>[t,payload.departures.paths[path][0]]);
+  assert.deepEqual(series(both[0]),series(both[1]));
+  assert.ok(series(both[0]).every(([,next])=>next==='2号航站楼'));
+  const out='CAE|3号航站楼|出城|'+day;
+  assert.deepEqual(readerRanges.get(out),readerRanges.get('CAE|3号航站楼|进城|'+day));
+  assert.ok(readerRanges.delete(out));
+}
 // Check every boardable group against the original map and all four UI service days.
 load(true);
 for (const group of info.groups) {
@@ -94,12 +141,23 @@ for (const group of info.groups) {
   for (const day of [1,5,6,7]) {
     const timetable=JSON.parse(mmServices(group.key,day));
     assert.deepEqual(timetable.map(t=>t.line),group.lines);
+    for(const service of timetable){
+      for(const dir of new Set(service.rows.map(r=>r.direction))){
+        const candidates=service.rows.filter(r=>r.direction===dir);
+        const key=[service.line,group.name,dir,day].join('|');
+        assert.deepEqual(readerRanges.get(key),[Math.min(...candidates.map(c=>c.first)),Math.max(...candidates.map(c=>c.last))],key);
+        readerRanges.delete(key);
+      }
+    }
     assert.ok(timetable.every(t=>t.rows.every(r=>Number.isInteger(r.first)&&r.first<=r.last&&r.next)));
   }
 }
+assert.equal(readerRanges.size,0,'all 4,272 boardable direction and day combinations must match');
 const ties=plan('六道口','车公庄',6,465,60);
 assert.deepEqual(ties.timed.slice(0,2).map(t=>t.time),[2400,2400]);
-assert.ok(ties.timed[0].via.includes('西土城')&&ties.timed[1].via.includes('蓟门桥'));
+// Native TimetableOption ranks equal-duration, equal-change trips by walking time.
+assert.deepEqual(ties.timed.slice(0,2).map(t=>[t.changes,t.walk]),[[3,330],[3,480]]);
+assert.ok(ties.timed[0].via.includes('蓟门桥')&&ties.timed[1].via.includes('西土城'));
 for(const [from,to] of [['北京南站','国贸'],['六道口','车公庄'],['2号航站楼','万寿寺'],['沙河','九龙山'],['苹果园','燕山']]){
   const plans=plan(from,to);
   for (const result of [...plans.timed,plans.fewest]) {

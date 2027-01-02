@@ -7,10 +7,26 @@
 <p align="center">
   <a href="https://github.com/JackieWang61916/beijing_subway/actions/workflows/ci.yml"><img alt="Python 与 Dart 持续集成" src="https://github.com/JackieWang61916/beijing_subway/actions/workflows/ci.yml/badge.svg?branch=main"></a>
   &nbsp; <a href="#android-内测版">App 截图</a>
-  &nbsp;·&nbsp; <a href="#八屏交互原型">设计总览</a>
+  &nbsp;·&nbsp; <a href="#十二屏交互原型">设计总览</a>
   &nbsp;·&nbsp; <a href="#本地运行">本地运行</a>
   &nbsp;·&nbsp; <a href="#项目结构">项目结构</a>
 </p>
+
+## 首末班与换乘核对 · 2027-01-02
+
+**为什么车站有首班，路线却没有？** 复兴门西行公布首班为 05:08，工作日可试算的首个完整交路从 05:36 开始。到苹果园最晚 23:34，23:55 的车只到古城。现在可以在「首末对照」中直接看这两类时间。
+
+| 09 逐站发车 | 10 首末对照 | 11 末班接续 | 12 换乘对比 |
+| :---: | :---: | :---: | :---: |
+| [![逐站发车](docs/screenshots/boundary-departures.png)](docs/screenshots/boundary-departures.png) | [![首末对照](docs/screenshots/boundary-first-last.png)](docs/screenshots/boundary-first-last.png) | [![末班接续](docs/screenshots/boundary-cutoffs.png)](docs/screenshots/boundary-cutoffs.png) | [![换乘对比](docs/screenshots/boundary-walk.png)](docs/screenshots/boundary-walk.png) |
+
+这四屏来自 ScreenBench 工作台，对应 **两个本地网页入口**，与下方 Flutter 应用分开。两个网页均可切换全部四种视图。
+
+- **142 项边界**中，65 项站图与公布一致但缺完整交路证据，37 项站图和公布相冲突，40 项只有官方汇总。
+- **24 组交路**继续暂扣。西郊线 20 个缺图方向日期组已对照官方首末班，亦庄 T1 线 26 个仍缺官方逐班资料。22 号线新增 38 张节日图单列。
+- **9,271,680 次末班边界检查**没有算法差异。新版 SQLite 新增只供查证的资料表，候选发车分钟沿用 12 月版本。
+
+[逐条证据和许可](data/sources/boundaries_2027-01-02/README.md) · [复核队列](data/sources/network_timetable_review_queue.md) · [回归结果](data/sources/boundaries_2027-01-02/checks.json) · [工作台与数据包复建](creativelog/2027-01-02-boundaries.md)
 
 ## 15 号线与换乘复核 · 资料截止 2026-12-31
 
@@ -140,7 +156,9 @@
 
 > **出行提示**　时间比较使用站点表列发车分钟和候选班次链，无法保证实际到站时间或一定能赶上换乘。缺少步行资料的方案会标注“含假设”，默认每次按 5 分钟试算，可修改。短交路、节假日及临时运营变动请以运营方公告为准。
 
-## 八屏交互原型
+## 十二屏交互原型
+
+前八屏是 Android 应用原型。第 09 至 12 屏是离线查询页的四种视图，可以在本机 ScreenBench 的「我的项目」中双击操作，见[页面示例](#首末班与换乘核对--2027-01-02)。
 
 下图用北京南站到国贸的行程展示选站、路线比较、换乘详情和末班车后无可接续班次等场景。雾蓝版已用原生 Flutter 组件实现，实际运行界面见[上方截图](#android-内测版)。
 
@@ -204,7 +222,9 @@ flutter run --no-pub
 <details>
 <summary><strong>复建设计预览</strong></summary>
 
-准备好上述三份本地资产、Node.js 和 Dart SDK 后，在项目根目录执行以下命令。Windows 环境若只提供 `dart.bat`，请将 `METROMIND_DART` 指向 SDK 中的 `dart.exe`。构建脚本通过 Dart 复用移动端的路线引擎，生成供设计工作台使用的本地组件。
+第 09 至 12 屏通过同一版本的本地研究包复建，见[操作说明](creativelog/2027-01-02-boundaries.md)。
+
+前八屏需要上文九份本地资产、Node.js 和 Dart SDK。先在 `packages/metro_routing` 运行 `dart pub get`，再回到项目根目录构建。运行检查前也需恢复第 09 至 12 屏的本地查询组件。Windows 环境若只提供 `dart.bat`，请将 `METROMIND_DART` 指向 SDK 中的 `dart.exe`。构建脚本通过 Dart 复用移动端的路线引擎，生成供设计工作台使用的本地组件。
 
 ```bash
 node design/preview/build.mjs
@@ -228,6 +248,6 @@ node design/preview/check.mjs
 
 全网内测使用北京地铁、京港地铁和北京市交通委员会的公开资料，以及 [Beijing-Subway-Tools 固定快照](https://github.com/Mick235711/Beijing-Subway-Tools/tree/629ce448f5b749e6d7e318af3cb57ec705a4402e)。本次内测包随附[数据来源及第三方声明](apps/mobile/assets/credits.txt)，各原始资料的权利归相应权利人。参见[来源登记](data/sources/sources.yaml)、[许可台账](data/sources/licenses.yaml)和[字段映射](data/sources/field_mapping.md)。
 
-[最新全网末班复算](data/sources/line15_2026-12-31/acceptance.json)覆盖 772,640 个有向站对与日期组合。实际车次身份、秒级到发、四条有向换乘的步行耗时仍待核验。[早期可达性记录](creativelog/2026-12-17-v11-network-timetable.md)保留原版本的站点和统计口径。
+[最新全网末班复算](data/sources/boundaries_2027-01-02/checks.json)覆盖 772,640 个有向站对与日期组合。实际车次身份、秒级到发、四条有向换乘的步行耗时仍待核验。[早期可达性记录](creativelog/2026-12-17-v11-network-timetable.md)保留原版本的站点和统计口径。
 
 更多资料见[开发记录](creativelog/)、[P0 全网时刻与换乘审计](creativelog/2026-12-19-p0-network-accuracy-audit.md)、[站点与地图交互](creativelog/2026-12-17-v12-station-map.md)和[项目协作规则](AGENTS.md)。界面与交通应用参考项目包括 [beijing-subway-map](https://github.com/next-beijing-prism/beijing-subway-map) 和 [Trufi Core](https://github.com/trufi-association/trufi-core)。
