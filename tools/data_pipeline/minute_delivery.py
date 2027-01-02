@@ -99,7 +99,7 @@ def _checksum(path):
     )
 
 
-def _check_assets(root):
+def _check_assets(root, *, assets=ASSETS, apk_name=APK, allowed=FILES):
     manifest = load(root / "sqlite/manifest.json")
     database = root / "sqlite/beijing.sqlite"
     if (
@@ -114,12 +114,12 @@ def _check_assets(root):
             raise ValueError("SQLite 文件校验失败")
         if db.execute("SELECT COUNT(*) FROM transfers WHERE walk_sec IS NULL").fetchone() != (4,):
             raise ValueError("步行秒数缺口不一致")
-    with zipfile.ZipFile(root / APK) as apk:
+    with zipfile.ZipFile(root / apk_name) as apk:
         if {p.split("/")[1] for p in apk.namelist() if p.startswith("lib/")} != {
             "arm64-v8a"
         } or apk.testzip():
             raise ValueError("APK 完整性或 ABI 不符")
-        for name in ASSETS | {"credits.txt"}:
+        for name in assets | {"credits.txt"}:
             expected = Path("apps/mobile/assets") / name
             raw = expected.read_bytes()
             if apk.read("assets/flutter_assets/assets/" + name) != raw or (
@@ -131,7 +131,7 @@ def _check_assets(root):
             ):
                 raise ValueError(f"APK、内置数据与 SQLite 来源不一致 {name}")
     for key, record in load(root / "bundle.json")["files"].items():
-        if not safe_member(key) or digest(root / key) != record["sha256"]:
+        if key not in allowed or digest(root / key) != record["sha256"]:
             raise ValueError(f"发布文件摘要有误 {key}")
 
 
@@ -141,30 +141,34 @@ def _entry(path):
 
 def package():
     public_gate(REPORTS)
-    _check_assets(RELEASE)
-    for path in RELEASE.rglob("*"):
-        if path.is_symlink() or not path.resolve().is_relative_to(RELEASE.resolve()):
+    build_archive(RELEASE, ASSETS, APK, FILES, REPORTS, REPORT_FILES, ZIP, LOCAL)
+
+
+def build_archive(root, assets, apk_name, allowed, source, reports, archive, ledger):
+    _check_assets(root, assets=assets, apk_name=apk_name, allowed=allowed)
+    for path in root.rglob("*"):
+        if path.is_symlink() or not path.resolve().is_relative_to(root.resolve()):
             raise ValueError("发布目录不能含外部链接")
-        if path.is_file() and not safe_member(path.relative_to(RELEASE).as_posix()):
+        if path.is_file() and path.relative_to(root).as_posix() not in allowed:
             raise ValueError(f"存在未登记的本地文件 {path.name}")
-    if ZIP.exists() or Path(str(ZIP) + ".sha256").exists():
+    if archive.exists() or Path(str(archive) + ".sha256").exists():
         raise FileExistsError("压缩包或校验文件已存在，请保留已有版本")
-    _checksum(RELEASE / APK)
-    shutil.copyfile("apps/mobile/assets/credits.txt", RELEASE / "credits.txt")
-    (RELEASE / "reports").mkdir(exist_ok=True)
-    for file in REPORT_FILES:
-        shutil.copyfile(REPORTS / file, RELEASE / "reports" / file)
-    if any(not (RELEASE / file).is_file() for file in FILES):
-        raise ValueError(f"交付物不完整 {sorted(x for x in FILES if not (RELEASE/x).is_file())}")
-    with zipfile.ZipFile(ZIP, "x", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as package:
-        for name in sorted(FILES):
-            package.write(RELEASE / name, name)
-    with zipfile.ZipFile(ZIP) as package:
-        if package.testzip() is not None or set(package.namelist()) != FILES:
+    _checksum(root / apk_name)
+    shutil.copyfile("apps/mobile/assets/credits.txt", root / "credits.txt")
+    (root / "reports").mkdir(exist_ok=True)
+    for file in reports:
+        shutil.copyfile(source / file, root / "reports" / file)
+    if any(not (root / file).is_file() for file in allowed):
+        raise ValueError(f"交付物不完整 {sorted(x for x in allowed if not (root/x).is_file())}")
+    with zipfile.ZipFile(archive, "x", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as package:
+        for name in sorted(allowed):
+            package.write(root / name, name)
+    with zipfile.ZipFile(archive) as package:
+        if package.testzip() is not None or set(package.namelist()) != allowed:
             raise ValueError("压缩包校验失败")
-    _checksum(ZIP)
-    paths = [RELEASE / name for name in sorted(FILES)] + [ZIP, Path(str(ZIP) + ".sha256")]
-    LOCAL.write_bytes(
+    _checksum(archive)
+    paths = [root / name for name in sorted(allowed)] + [archive, Path(str(archive) + ".sha256")]
+    ledger.write_bytes(
         _jsonl(
             dict(
                 **_entry(p),

@@ -47,6 +47,7 @@ licenses:
       - bjmoa_terminal_check_20261231
       - bjsubway_transfer_checks_20261231
       - beijing_special_service_20261231
+      - bjsubway_line15_review_20261231
     summary: "运营方站图和查询结果仅用于本地研究和事实核验。来源、页面日期、文件摘要及限制见 p0_2026-12-27/README.md。"
     obligations:
       - "不提交原图、完整逐站时刻、原始接口响应或含全量数据的离线包"
@@ -60,6 +61,15 @@ licenses:
     obligations:
       - "保留提交号和处理文件摘要"
     review_status: "unknown_pending_review"
+
+  - id: line15_public_comparison_20261231
+    applies_to:
+      - line15_version_checks_20261231
+    summary: "Beijing-Subway-Tools 保留 MIT 版权与许可。MuNingWang 和 Andy-transport 的再发布许可未确认。其他项目只作历史比对或筛查。"
+    obligations:
+      - "逐项目记录用途、提交与限制，见 line15_2026-12-31/README.md 与 receipts.jsonl"
+      - "不上传第三方站图、整份时刻、接口原始响应或研究包"
+    review_status: "third_party_permissions_pending"
 
   - id: osm_odbl_1_0
     applies_to:

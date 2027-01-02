@@ -11,7 +11,7 @@ from pathlib import Path
 
 def build(network_path: Path, timetable_path: Path, output: Path, version: str, *,
           schematic_path=None, station_reference_path=None, loop_reference_path=None, transfer_reference_path=None,
-          departure_reference_path=None, minute_reference_path=None) -> None:
+          departure_reference_path=None, minute_reference_path=None, platform_evidence_path=None) -> None:
     network = json.loads(network_path.read_text(encoding="utf8"))
     timetable = json.loads(timetable_path.read_text(encoding="utf8"))
     if timetable.get("productionPromotionAllowed") or timetable.get("routingEligible"):
@@ -57,8 +57,17 @@ def build(network_path: Path, timetable_path: Path, output: Path, version: str, 
         if minute_reference_path.name!=MINUTE_ASSET or len(supplements)!=4:
             raise ValueError("全网分钟补充表缺少同版配套数据")
         minutes=json.loads(minute_reference_path.read_bytes())
-        apply_minutes(apply_reference(timetable,departures,active), minutes)
+        active=apply_minutes(apply_reference(timetable,departures,active), minutes)
         supplements.append(("minute_reference","minuteReferenceSha256",minute_reference_path,minutes))
+    if platform_evidence_path is not None:
+        from .platform_evidence import ASSET as PLATFORM, apply_evidence
+        if len(supplements)!=5 or platform_evidence_path.name!=PLATFORM:
+            raise ValueError("站位证据缺少同版补充表")
+        evidence=json.loads(platform_evidence_path.read_bytes())
+        if evidence["graphSha256"]!=hashlib.sha256(network_path.read_bytes()).hexdigest():
+            raise ValueError("站位证据与线网版本不一致")
+        apply_evidence(active,evidence)
+        supplements.append(("platform_evidence","platformEvidenceSha256",platform_evidence_path,evidence))
     for _,_,path,document in supplements:
         expected=(json.dumps(document,ensure_ascii=False,separators=(",",":"))+"\n").encode("utf8")
         if path.read_bytes()!=expected:
@@ -189,12 +198,13 @@ def main() -> int:
     parser.add_argument("--transfer-reference",type=Path)
     parser.add_argument("--departure-reference",type=Path)
     parser.add_argument("--minute-reference",type=Path)
+    parser.add_argument("--platform-evidence",type=Path)
     parser.add_argument("--version", default="beijing-candidate-2026-12-27")
     args = parser.parse_args()
     build(args.network, args.timetable, args.output, args.version,schematic_path=args.schematic,
           station_reference_path=args.station_reference,loop_reference_path=args.loop_reference,
           transfer_reference_path=args.transfer_reference,departure_reference_path=args.departure_reference,
-          minute_reference_path=args.minute_reference)
+          minute_reference_path=args.minute_reference,platform_evidence_path=args.platform_evidence)
     return 0
 
 

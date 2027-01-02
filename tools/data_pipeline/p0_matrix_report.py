@@ -8,7 +8,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from .p0_all_pairs import DATES, SCENARIOS
-from .p0_refresh import digest
+from .p0_refresh import digest, rows
 
 
 @lru_cache(None)
@@ -79,7 +79,7 @@ def add_estimates(data, path, report, baseline):
             "起点",
             "终点",
             "默认最晚站台时间",
-            "分时估算最晚站台时间",
+            "方向试算最晚站台时间" if report.get("scenario")=="directional_trial" else "分时估算最晚站台时间",
             "差值（分）",
         ]:
             raise ValueError("分时差异列不完整")
@@ -162,6 +162,44 @@ def walk_lookup(data, records):
     return grouped
 
 
+def trial_lookup(data, samples, paths):
+    """Only show the direction and slack when they belong to the actual trip."""
+    indexes = {name:i for i,name in enumerate(data["stations"])}
+    scoped = {}
+    affected = set()
+    def location(row):
+        a,b,d = row["origin"],row["destination"],row["day"]
+        if a not in indexes or b not in indexes or a == b or d not in DATES:
+            raise ValueError("方向试算的站对或日期不符")
+        pair = indexes[a] * len(indexes) + indexes[b]
+        day = list(DATES).index(d)
+        return 4 * pair + day, data["profiles"][data["index"][pair]][day]
+    for row in samples:
+        slot, before = location(row)
+        direct = row["origin"] in ("荣京东街", "同济南路")
+        sec = {"亦创会展中心":210,"亦庄同仁":180}.get(row["destination"]) if direct else None
+        if (slot in scoped or slot not in data["walking"] or row["applied"] is not (sec is not None)
+                or row["referenceSeconds"] != sec or row["cutoff"] != data["trial"].get(slot, before)):
+            raise ValueError("方向试算与换乘样本或末班分钟不符")
+        scoped[slot] = [sec, None]
+    if scoped.keys() != data["walking"].keys():
+        raise ValueError("方向试算未覆盖全部换乘样本")
+    for row in paths:
+        slot,before = location(row)
+        sec, spare = row["walkSeconds"], row["spareSeconds"]
+        if (slot in affected or slot not in data["trial"] or row["before"] != before
+            or row["after"] != data["trial"][slot] or row["measured"] is not False
+            or (sec, row["sourceRowId"]) != {"东北行":(210,219), "西南行":(180,220)}.get(row["toDirection"])
+            or type(spare) is not int or spare < 0 or spare + sec != row["availableSeconds"]
+            or slot in scoped and scoped[slot][0] != sec):
+            raise ValueError("方向试算的时间差与重放行程不符")
+        affected.add(slot)
+        scoped[slot] = [sec, spare]
+    if affected != data["trial"].keys():
+        raise ValueError("未重放全部受影响的站对")
+    return scoped
+
+
 def render(csv_path, metadata, output, *, estimates=None):
     summary = json.loads(metadata.read_bytes())
     data = build_lookup(csv_path, summary)
@@ -169,14 +207,20 @@ def render(csv_path, metadata, output, *, estimates=None):
         delta, cert = estimates
         data["estimates"] = add_estimates(data, delta, json.loads(cert.read_bytes()), summary)
     if "line13_airport_reference.json" in summary.get("sourceSha256", {}):
-        from .p0_refresh import rows
-
         changes = csv_path.with_name("default_cutoff_changes.jsonl")
         paths = csv_path.with_name("default_change_paths.jsonl")
         if changes.exists() or paths.exists():
             data["notices"] = add_cutoff_notices(data, rows(changes), rows(paths))
     if "network_minute_reference.json" in summary.get("sourceSha256", {}):
         data["walking"] = walk_lookup(data, rows(csv_path.with_name("walking_sensitivity.jsonl")))
+    if "platform_evidence.json" in summary.get("sourceSha256", {}):
+        trial_path=csv_path.with_name("directional_cutoff_changes.csv")
+        cert=json.loads(csv_path.with_name("directional_cutoffs.json").read_bytes())
+        if cert.get("scenario")!="directional_trial" or cert.get("platformEvidenceSha256")!=summary["sourceSha256"]["platform_evidence.json"]:
+            raise ValueError("有向步行对照与当前版不符")
+        data["trial"]=add_estimates(data,trial_path,cert,summary)
+        samples=json.loads(csv_path.with_name("directional_samples.json").read_bytes())
+        data["scoped"]=trial_lookup(data,samples,rows(csv_path.with_name("trial_change_paths.jsonl")))
     template = Path(__file__).with_name("p0_matrix_report.html").read_text(encoding="utf8")
     text = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
     output.write_text(template.replace("__PAYLOAD__", text), encoding="utf8", newline="\n")

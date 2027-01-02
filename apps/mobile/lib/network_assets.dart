@@ -61,6 +61,7 @@ class _NetworkAssets {
         ('transferReference', 'network_transfer_reference.json'),
         ('departureReference', 'line13_airport_reference.json'),
         ('minuteReference', 'network_minute_reference.json'),
+        ('platformEvidence', 'platform_evidence.json'),
       ]) {
         try {
           extras[key] = jsonDecode(

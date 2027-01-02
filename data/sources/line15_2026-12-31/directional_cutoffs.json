@@ -1,0 +1,68 @@
+{
+  "asOf": "2026-12-31",
+  "defaultEnabled": false,
+  "measured": false,
+  "sourceSha256": {
+    "network_timetable.json": "78943fddade9899706b7dbd41c260a5e59f4ca4f3748abc2258be85fc5edbbb2",
+    "beijing_route_candidate.json": "4837f86a4fd4c868b487bc0dc5f1f3f90344c2cc973dfe05581dbbd41f5938ff",
+    "line9_weekend_reference.json": "2285ec6c7af6f9476cb7ba51543a0851de797cf02e629d785b76872654663702",
+    "line10_loop_reference.json": "f13552808e45d69b262a68dfa97c51eb957c89b3a9de56bdbe510d5591b46fab",
+    "line13_airport_reference.json": "fd0ff7092388ef3b81ce94782f5a83444482ddc9411bf22b599807ed0081440d",
+    "network_minute_reference.json": "f8f59051d0ff277b77d93e870d9780bc925b59e155a75c41b9f9fae71112a21e",
+    "platform_evidence.json": "7500ff15d6e51de0eb1994bd5793588114222b5a06ea468d78504d0a99d2acaf"
+  },
+  "transferReferenceSha256": "61f28428b035ed1b29f22e4f66e4340cdc1e6688b6bbfd2c47d7dd7bf5a1115b",
+  "comparisons": 772640,
+  "checks": 1545280,
+  "mismatches": 0,
+  "changedDatePairs": 1816,
+  "changedOD": 908,
+  "rows": [
+    {
+      "day": 1,
+      "earlier": 0,
+      "later": 908,
+      "same": 192252,
+      "maxDelay": 19,
+      "checks": 386320,
+      "forwardSearches": 17658,
+      "matrixSha256": "8c14e9b4dbf0a9b88102f66fd2840542ff56af8706da87ecebdac6896c3b55bc"
+    },
+    {
+      "day": 5,
+      "earlier": 0,
+      "later": 908,
+      "same": 192252,
+      "maxDelay": 19,
+      "checks": 386320,
+      "forwardSearches": 17658,
+      "matrixSha256": "668833c5015fb88462b0cb9f9abdb9778acaaddeec132a63e3d9ab79d9b65caf"
+    },
+    {
+      "day": 6,
+      "earlier": 0,
+      "later": 0,
+      "same": 193160,
+      "maxDelay": 0,
+      "checks": 386320,
+      "forwardSearches": 17576,
+      "matrixSha256": "18c9559cfae58f73869a37b00a8082e5398e449f39c200cc59d0ba696d874522"
+    },
+    {
+      "day": 7,
+      "earlier": 0,
+      "later": 0,
+      "same": 193160,
+      "maxDelay": 0,
+      "checks": 386320,
+      "forwardSearches": 17580,
+      "matrixSha256": "1a2603e9c6d74dca191c4e9e467eab75d9f842a4b58697cbe3f485c2f5720439"
+    }
+  ],
+  "csvSha256": "be5d55b2e2e070fcac1cf5c826da27c1baa4262e0af6a56145a75d9d95154912",
+  "productionPromotionAllowed": false,
+  "scenario": "directional_trial",
+  "fromNode": "YZ:code:9637",
+  "toNode": "YZ-T1:code:7929",
+  "platformEvidenceSha256": "7500ff15d6e51de0eb1994bd5793588114222b5a06ea468d78504d0a99d2acaf"
+}

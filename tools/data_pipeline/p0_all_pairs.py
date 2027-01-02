@@ -16,7 +16,8 @@ from .last_train_reference import reverse_reachability
 from .line9_weekend import ASSET
 from .line10_loop import ASSET as LOOP_ASSET, DATE as LOOP_DATE
 from .departure_review import ASSET as DEPARTURE_ASSET
-from .minute_review import ASSET as MINUTE_ASSET, REVIEW_DATE, network_view
+from .minute_review import ASSET as MINUTE_ASSET, REVIEW_DATE
+from .platform_evidence import ASSET as PLATFORM, reviewed_view
 from .p0_refresh import ARCHIVE, DATE, digest, encode
 from .p0_report import DAYS, _format, _run_engine
 
@@ -48,13 +49,17 @@ def compute(table, groups, day, unknown, margin, strict):
     raise ValueError(f"日组 {day} 中即使回溯至首班仍有不可达站对，需单独核验")
 
 
-def verify_day(assets, work, scenario, day, groups, table, base, *, estimates=False):
+def verify_day(assets, work, scenario, day, groups, table, base, *, estimates=False, directional_trial=False):
     name, unknown, margin, strict = SCENARIOS[scenario]
     names = [g["name"] for g in groups]
     matrix = compute(table, groups, day, unknown, margin, strict)
     probe = dict(names=names, rows=matrix, day=day, unknown=unknown, buffer=margin, avoidDisputed=strict)
+    if estimates and directional_trial:
+        raise ValueError("两个可选估值需要分别核验")
     if estimates:
         probe["estimates"] = True
+    if directional_trial:
+        probe["directionalTrial"] = True
     stem = f"{scenario}-{day}"
     reply = _run_engine(assets, work, [], [], stem, certify=[probe])
     (certificate,) = reply["certificates"]
@@ -95,9 +100,9 @@ def verify_day(assets, work, scenario, day, groups, table, base, *, estimates=Fa
 
 def load_schedules(assets):
     files = ["network_timetable.json", "beijing_route_candidate.json"]
-    files.extend(name for name in (ASSET, LOOP_ASSET, DEPARTURE_ASSET, MINUTE_ASSET) if (assets / name).is_file())
+    files.extend(name for name in (ASSET, LOOP_ASSET, DEPARTURE_ASSET, MINUTE_ASSET, PLATFORM) if (assets / name).is_file())
     signatures = {name: digest(assets / name) for name in files}
-    return network_view(assets), signatures
+    return reviewed_view(assets), signatures
 
 
 def run(assets, work):
@@ -116,7 +121,7 @@ def run(assets, work):
             matrices[scenario, day] = matrix
             reports.append(info)
     if any(
-        (assets / name).exists() != (name in signatures) for name in (ASSET, LOOP_ASSET, DEPARTURE_ASSET, MINUTE_ASSET)
+        (assets / name).exists() != (name in signatures) for name in (ASSET, LOOP_ASSET, DEPARTURE_ASSET, MINUTE_ASSET, PLATFORM)
     ) or any(digest(assets / name) != value for name, value in signatures.items()):
         raise ValueError("核验过程中时刻版本发生改变，取消输出")
     out = work / "latest_departures.csv"

@@ -26,6 +26,7 @@ class _LocalFixtureBundle extends CachingAssetBundle {
       'assets/network_transfer_reference.json',
       'assets/line13_airport_reference.json',
       'assets/network_minute_reference.json',
+      'assets/platform_evidence.json',
     ])
       key: File(key).readAsStringSync(),
   };
@@ -162,6 +163,97 @@ void main() {
       },
     );
   }
+  testWidgets(
+    'platform evidence shows both Wangjingxi first clocks and keeps printed departure',
+    (tester) async {
+      await _openApp(tester);
+      await _tapMapStation(tester, '望京西');
+      await tester.tap(find.text('周六'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('05:06 / 05:07'), findsOneWidget);
+      expect(find.textContaining('158 班与 150 班'), findsNWidgets(2));
+      await tester.tap(find.text('周五'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('05:06 / 05:07'), findsOneWidget);
+      expect(find.textContaining('158 班与 150 班'), findsNothing);
+    },
+  );
+  testWidgets(
+    'platform evidence applies only an explicit forward walking trial',
+    (tester) async {
+      await _openApp(tester);
+      await _tapMapStation(tester, '荣京东街');
+      await tester.tap(find.text('设为起点'));
+      await tester.pumpAndSettle();
+      await _tapMapStation(tester, '亦创会展中心');
+      await tester.tap(find.text('设为终点'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('含假设 5 分'), findsWidgets);
+      await tester.tap(find.byKey(const Key('travel-settings')));
+      await tester.pumpAndSettle();
+      final control = find.byKey(const Key('directional-walk'));
+      await tester.ensureVisible(control);
+      await tester.pumpAndSettle();
+      await tester.tap(control);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('应用设置'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('荣昌东街方向试算'), findsWidgets);
+      await tester.tap(find.byKey(const Key('option-0')));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('荣昌东街出站后经天桥换乘'), findsWidgets);
+      expect(find.textContaining('开源方向估值 3 分 30 秒'), findsWidgets);
+      expect(find.textContaining('可用'), findsWidgets);
+      expect(find.textContaining('非实测'), findsWidgets);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('交换起终点'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('荣昌东街方向试算'), findsNothing);
+      expect(find.textContaining('含假设 5 分'), findsWidgets);
+    },
+  );
+  testWidgets(
+    'platform evidence highlights a 30 second connection on the result card',
+    (tester) async {
+      await _openApp(tester);
+      await _tapMapStation(tester, '同济南路');
+      await tester.tap(find.text('设为起点'));
+      await tester.pumpAndSettle();
+      await _tapMapStation(tester, '亦创会展中心');
+      await tester.tap(find.text('设为终点'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('travel-settings')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('07:45').last);
+      await tester.pumpAndSettle();
+      Navigator.of(tester.element(find.text('到达起点站台的时间')))
+          .pop(const TimeOfDay(hour: 22, minute: 28));
+      await tester.pumpAndSettle();
+      final toggle = find.byKey(const Key('directional-walk'));
+      await tester.ensureVisible(toggle);
+      await tester.pumpAndSettle();
+      await tester.tap(toggle);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('应用设置'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('22:28 上车'), findsWidgets);
+      expect(find.textContaining('按估值仅余 30 秒，建议提前一班'), findsWidgets);
+    },
+  );
+  testWidgets(
+    'platform evidence fails independently and leaves previous stations available',
+    (tester) async {
+      final bundle = _LocalFixtureBundle()
+        ..files['assets/platform_evidence.json'] = '{}';
+      await tester.pumpWidget(MetroMindApp(assetBundle: bundle));
+      await tester.pumpAndSettle();
+      await _tapMapStation(tester, '望京西');
+      expect(find.textContaining('专项证据未加载'), findsOneWidget);
+      expect(find.textContaining('05:06 / 05:07'), findsNothing);
+      expect(find.text('设为起点'), findsOneWidget);
+    },
+  );
   testWidgets(
     'minute review warns about the 15 line schedule only on weekends',
     (tester) async {

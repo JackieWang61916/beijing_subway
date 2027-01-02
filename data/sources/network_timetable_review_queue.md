@@ -1,5 +1,8 @@
 # P0 全网时刻与换乘复核队列
 
+[15 号线与四条换乘方向专项](line15_2026-12-31/README.md)复查 96 条候选链的 192 个上车位置。80 处无相容旧图印次，112 处仅有时间相近的印次。均保留预警，未改时。
+望京西西行两种日期组的首班另有 05:06 与 05:07 的冲突。四条换乘实测用时继续留空，荣昌东街仅提供地铁转 T1 的可选估值对照。
+
 2026 年 12 月 31 日复核。原 33 处预警有 27 处得到发车分钟依据，另联动修正天宫院 1 处。13 号线西直门 6 个边界保留预警。
 核对 414 个跨线色标后，房山线与 9 号线工作日恢复 3 组贯通试算，双向共 18 组。2 号线 645 条接续保留推定，46 班独立起始未强行接续。
 4 号线工作日安河桥北 20:13 仅试算至公益西桥。全网另有 244 个候选上车分钟待核对，开启避开争议可跳过相应站位。
@@ -12,7 +15,7 @@
 
 9 号线双休日已复核 24 个站位，按独立的站图发车分钟试算。事件列保留历史编号，工作日跨线另按站图核验。[逐站结果](line9_weekends_2026-12-27/README.md)
 
-共 250 个复核项。日期编号 1、5、6、7 对应周一至周四、周五、周六、周日。
+共 254 个复核项。日期编号 1、5、6、7 对应周一至周四、周五、周六、周日。
 保留原始事件与来源指纹。站点边界汇总没有单一车次 ID，具体差值见同名 JSONL。规划累计秒差不作为步行秒数。
 8 号线 18 组原图均可见同一分钟。服务分钟 1401 对应 23:21。1 号线 38 条完整链恢复，缺派生终点的 4 条仍暂扣。
 22 号线 2 条工作日东行链与逐站图冲突，整链暂扣。首末车不同口径或资料缺失另列复核。
@@ -82,7 +85,7 @@
 | p0-boundary-026 | L10 | 外环 | 工作日 | 火器营 → 车道沟 | station_boundary_discrepancy | — | withheld_boundary_difference |
 | p0-boundary-027 | L10 | 内环 | 工作日 | 首经贸 → 巴沟 | station_boundary_discrepancy | — | withheld_boundary_difference |
 | p0-boundary-028 | L10 | 外环 | 工作日 | 首经贸 → 车道沟 | station_boundary_discrepancy | — | withheld_boundary_difference |
-| p0-boundary-029 | L15 | 西行 | 1,5,6,7 | 望京西 → 清华东路西口 | station_boundary_discrepancy | — | withheld_boundary_difference |
+| p0-boundary-029 | L15 | 西行 | 1,5,6,7 | 望京西 → 清华东路西口 | station_boundary_discrepancy | 171185, 171026 | warn_earlier_first_summary |
 | p0-boundary-030 | L2 | 内环 | 1,5 | 北京站 → 积水潭 | station_boundary_discrepancy | — | withheld_boundary_difference |
 | p0-boundary-031 | L2 | 内环 | 1,5 | 西直门 → 积水潭 | station_boundary_discrepancy | 213022 | confirmed_station_boundary |
 | p0-boundary-032 | L7 | 东行 | 1,5,6,7 | 群芳 → 环球度假区 | station_boundary_discrepancy | — | withheld_boundary_difference |
@@ -272,6 +275,10 @@
 | p0-virtual-03 | L12→L13 | L12→L13 | 全日期组 | 大钟寺 → 大钟寺 | candidate_walk_link | — | candidate_only |
 | p0-virtual-04 | L2→L19 | L2→L19 | 全日期组 | 复兴门 → 太平桥 | candidate_walk_link | — | candidate_only |
 | p0-virtual-05 | L7→L19 | L7→L19 | 全日期组 | 广安门内 → 牛街 | candidate_walk_link | — | candidate_only |
+| p0-l15-derived-171026-307 | L15 | 西行 | 双休日 | 望京西 → 望京 | derived_clock_disagreement | 171026 | preserve_station_over_offset |
+| p0-l15-derived-171031-347 | L15 | 西行 | 双休日 | 望京西 → 望京 | derived_clock_disagreement | 171031 | preserve_station_over_offset |
+| p0-l15-derived-171026-317 | L15 | 西行 | 双休日 | 奥林匹克公园 → 北沙滩 | derived_clock_disagreement | 171026 | preserve_station_over_offset |
+| p0-l15-derived-171031-357 | L15 | 西行 | 双休日 | 奥林匹克公园 → 北沙滩 | derived_clock_disagreement | 171031 | preserve_station_over_offset |
 
 ## 复核规则
 

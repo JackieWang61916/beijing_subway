@@ -4,7 +4,7 @@ import 'package:crypto/crypto.dart';
 
 /// Time-limited walking options are separate from station access rules.
 /// They are never enabled by loading a bundle.
-enum WalkScope { both, regular, optional }
+enum WalkScope { both, regular, optional, manualOnly, directionalTrial }
 
 typedef ScopedWalk = ({
   Map<String, dynamic> row,

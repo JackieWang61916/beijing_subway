@@ -30,6 +30,9 @@ void main() {
       final loop = frozen.remove('loopReference');
       final estimates = frozen.remove('transferReference');
       final departures = frozen.remove('departureReference');
+      final evidence = frozen.remove('platformEvidence');
+      expect(evidence != null,
+          manifest['inputs'].containsKey('platform_evidence.json'));
       final minutes = frozen.remove('minuteReference');
       expect(minutes != null,
           manifest['inputs'].containsKey('network_minute_reference.json'));
@@ -45,7 +48,8 @@ void main() {
         if (hasLoop) ('line10_loop_reference', loop!),
         if (estimates != null) ('network_transfer_reference', estimates),
         if (departures != null) ('line13_airport_reference', departures),
-        if (minutes != null) ('network_minute_reference', minutes)
+        if (minutes != null) ('network_minute_reference', minutes),
+        if (evidence != null) ('platform_evidence', evidence)
       ]) {
         final asset = File('../../apps/mobile/assets/$name.json');
         expect(
@@ -61,6 +65,25 @@ void main() {
       final planner = NetworkTimetable.fromJson(network, payload);
       CandidateStationGroup group(String name) =>
           network.stationGroups.singleWhere((g) => g.name == name);
+      if (evidence != null) {
+        expect(planner.hasPlatformEvidence, isTrue);
+        final risk = planner.compare(group('望京西'), group('关庄'), 6, 306).first;
+        expect(risk.boardingWarnings.single, contains('05:06'));
+        expect(risk.steps.first.startSeconds, 307 * 60);
+        final trial = planner
+            .compare(group('荣京东街'), group('亦创会展中心'), 5, 1325,
+                useDirectionalTrial: true)
+            .first;
+        expect(trial.walkSeconds, 210);
+        expect(trial.usesDirectionalTrial, isTrue);
+        expect(
+            planner
+                .compare(group('亦创会展中心'), group('荣京东街'), 1, 465,
+                    useDirectionalTrial: true)
+                .first
+                .walkSeconds,
+            300);
+      }
       if (minutes != null) {
         expect(planner.hasMinuteReference, isTrue);
         for (final day in [1, 5, 6, 7]) {

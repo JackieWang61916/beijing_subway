@@ -172,6 +172,10 @@ def test_forward_and_reverse_reports_pin_the_same_weekend_reference(verified):
                         p for p in doc["patterns"] if p["lineId"] == "L9" and p["dateGroup"] == "双休日"
                     ]
 
+                from tools.data_pipeline.platform_evidence import ASSET as PLATFORM, apply_evidence
+                if (ASSETS / PLATFORM).is_file():
+                    assert signatures[PLATFORM] == digest(ASSETS/PLATFORM)
+                    expected=apply_evidence(expected,json.loads((ASSETS/PLATFORM).read_bytes()))
                 assert weekend(expected) == weekend(before)
                 assert view == expected
             else:

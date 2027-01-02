@@ -8,10 +8,11 @@ class _TravelSettings {
     this.unknownMinutes = 5,
     this.avoidDisputed = false,
     this.estimates = false,
+    this.directional = false,
   });
 
   final int day, minute, margin, unknownMinutes;
-  final bool avoidDisputed, estimates;
+  final bool avoidDisputed, estimates, directional;
   int get serviceMinute => NetworkTimetable.serviceMinuteOf(minute);
   String get bufferLabel => margin == 0 ? '换乘不预留' : '换乘 +${margin ~/ 60} 分钟';
 }
@@ -20,11 +21,12 @@ class _TravelSettingsPanel extends StatefulWidget {
   const _TravelSettingsPanel({
     required this.initial,
     required this.transferAvailable,
+    required this.directionalAvailable,
     required this.tripTitle,
     required this.compare,
   });
   final _TravelSettings initial;
-  final bool transferAvailable;
+  final bool transferAvailable, directionalAvailable;
   final String tripTitle;
   final List<TimetableOption> Function(_TravelSettings) compare;
   @override
@@ -37,6 +39,8 @@ class _TravelSettingsPanelState extends State<_TravelSettingsPanel> {
   late int margin = widget.initial.margin;
   late int unknownMinutes = widget.initial.unknownMinutes;
   late bool avoidDisputed = widget.initial.avoidDisputed;
+  late bool directional =
+      widget.initial.directional && widget.directionalAvailable;
   late bool estimates = widget.initial.estimates && widget.transferAvailable;
 
   Future<void> _pickTime() async {
@@ -64,6 +68,7 @@ class _TravelSettingsPanelState extends State<_TravelSettingsPanel> {
     unknownMinutes: unknownMinutes,
     avoidDisputed: avoidDisputed,
     estimates: estimates,
+    directional: directional,
   );
   late List<TimetableOption> _options = widget.compare(draft);
   void _change(VoidCallback update) {
@@ -83,6 +88,7 @@ class _TravelSettingsPanelState extends State<_TravelSettingsPanel> {
       unknownMinutes = defaults.unknownMinutes;
       avoidDisputed = false;
       estimates = false;
+      directional = false;
     });
   }
 
@@ -312,6 +318,11 @@ class _TravelSettingsPanelState extends State<_TravelSettingsPanel> {
                 ),
               ],
             ),
+          if (next?.usesDirectionalTrial == true)
+            const Padding(
+              padding: EdgeInsets.only(top: 8),
+              child: MistNote('当前预览采用荣昌东街开源估值，实际出站和安检可能更久。'),
+            ),
           if (next != null)
             for (final warning in next.boardingWarnings)
               Padding(
@@ -379,7 +390,13 @@ class _TravelSettingsPanelState extends State<_TravelSettingsPanel> {
                               padding: const EdgeInsets.only(top: 12),
                               child: Row(
                                 children: [
-                                  const Expanded(child: Text('缺少步行数据时，每次暂按')),
+                                  Expanded(
+                                    child: Text(
+                                      directional
+                                          ? '其余缺少步行数据的换乘暂按'
+                                          : '缺少步行数据时，每次暂按',
+                                    ),
+                                  ),
                                   DropdownButton<int>(
                                     value: unknownMinutes,
                                     items: [
@@ -396,6 +413,35 @@ class _TravelSettingsPanelState extends State<_TravelSettingsPanel> {
                                     },
                                   ),
                                 ],
+                              ),
+                            ),
+                          if (widget.directionalAvailable)
+                            Material(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(16),
+                              child: SwitchListTile.adaptive(
+                                key: const Key('directional-walk'),
+                                contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 3,
+                                ),
+                                title: const Text(
+                                  '荣昌东街方向试算',
+                                  style: TextStyle(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                subtitle: const Text(
+                                  '仅限亦庄线转 T1。东北行按 3 分 30 秒，西南行按 3 分。开源估值非实测，可能未含进出站和安检。反向仍按步行假设。',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: transitMuted,
+                                  ),
+                                ),
+                                value: directional,
+                                onChanged: (value) =>
+                                    _change(() => directional = value),
                               ),
                             ),
                           const SizedBox(height: 23),

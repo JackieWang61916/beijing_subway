@@ -12,6 +12,7 @@ LOOP_REFERENCE = "line10_loop_reference.json"
 TRANSFER_REFERENCE = "network_transfer_reference.json"
 DEPARTURE_REFERENCE = "line13_airport_reference.json"
 MINUTE_REFERENCE = "network_minute_reference.json"
+PLATFORM = "platform_evidence.json"
 
 
 def sha(blob):
@@ -22,7 +23,7 @@ def sync(bundle: Path, assets: Path):
     manifest = json.loads((bundle / "bundle.json").read_bytes())
     blobs = {}
     extras = []
-    for name in (REFERENCE, LOOP_REFERENCE, TRANSFER_REFERENCE, DEPARTURE_REFERENCE, MINUTE_REFERENCE):
+    for name in (REFERENCE, LOOP_REFERENCE, TRANSFER_REFERENCE, DEPARTURE_REFERENCE, MINUTE_REFERENCE, PLATFORM):
         if ("assets/" + name) in manifest["files"]:
             if not (bundle / "assets" / name).is_file():
                 raise ValueError(f"站图补充表缺失 {name}")
@@ -72,9 +73,18 @@ def sync(bundle: Path, assets: Path):
     if MINUTE_REFERENCE in blobs:
         from .minute_review import apply_minutes
 
-        if len(extras) != 5:
+        if not {REFERENCE,LOOP_REFERENCE,DEPARTURE_REFERENCE,TRANSFER_REFERENCE}.issubset(extras):
             raise ValueError("全网分钟补充表缺少配套数据")
-        apply_minutes(active, json.loads(blobs[MINUTE_REFERENCE]))
+        active=apply_minutes(active, json.loads(blobs[MINUTE_REFERENCE]))
+    if PLATFORM in blobs:
+        from .platform_evidence import apply_evidence
+
+        if MINUTE_REFERENCE not in blobs:
+            raise ValueError("站位证据缺少全网分钟表")
+        report=json.loads(blobs[PLATFORM])
+        if report["graphSha256"]!=sha(blobs[ASSET_NAMES[0]]):
+            raise ValueError("站位证据与线网不匹配")
+        apply_evidence(active,report)
 
     assets.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=assets.parent, prefix=".metro-incoming-") as tmp:

@@ -239,6 +239,7 @@ def test_queue_replays_from_the_exact_research_inputs(compiled):
         loop_reference=result["reference"],
         departure_reference=json.loads((ASSETS / "line13_airport_reference.json").read_bytes()),
         minute_reference=json.loads((ASSETS / "network_minute_reference.json").read_bytes()),
+        platform_evidence=json.loads((ASSETS / "platform_evidence.json").read_bytes()),
     )
     public = rows(CHECKS.parent / "network_timetable_review_queue.jsonl")
     assert actual == public

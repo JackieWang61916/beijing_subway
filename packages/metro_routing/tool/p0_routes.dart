@@ -25,6 +25,8 @@ void main(List<String> args) {
     payload['departureReference'] = read(departures.path);
   final minutes = File('${args[0]}/network_minute_reference.json');
   if (minutes.existsSync()) payload['minuteReference'] = read(minutes.path);
+  final platform = File('${args[0]}/platform_evidence.json');
+  if (platform.existsSync()) payload['platformEvidence'] = read(platform.path);
   final timetable = NetworkTimetable.fromJson(network, payload);
   final groups = network.stationGroups;
   final indices = {for (final (i, g) in groups.indexed) g: i};
@@ -48,10 +50,12 @@ void main(List<String> args) {
             bufferSeconds: row['buffer'] ?? 0,
             avoidDisputedBoardings: row['avoidDisputed'] ?? false,
             useTransferEstimates: row['estimates'] ?? false,
+            useDirectionalTrial: row['directionalTrial'] ?? false,
             unknownWalkSeconds: row['unknown'] ?? 300)
         : timetable.compare(a, b, row['day'], row['minute'],
             maxRoutes: row['limit'] ?? 3,
             useTransferEstimates: row['estimates'] ?? false,
+            useDirectionalTrial: row['directionalTrial'] ?? false,
             bufferSeconds: row['buffer'] ?? 0,
             avoidDisputedBoardings: row['avoidDisputed'] ?? false,
             unknownWalkSeconds: row['unknown'] ?? 300);
@@ -83,6 +87,11 @@ void main(List<String> args) {
                   'buffer': s.bufferSeconds,
                   'walkBasis': s.walkBasis,
                   'sourceRow': s.sourceRowId,
+                  if (row['showBudget'] == true && s.isWalk) ...{
+                    'availableSeconds':
+                        plan.transferBudget(s)?.availableSeconds,
+                    'slackSeconds': plan.transferBudget(s)?.slackSeconds,
+                  },
                   'firstEvent': s.firstEventId,
                   'loopEvent': s.loopContinuationId,
                   if (s.limitedTo != null) 'limitedTo': s.limitedTo,
@@ -137,6 +146,7 @@ void main(List<String> args) {
       for (final entry in probes.entries) {
         final result = timetable.reachable(groups[i], day, entry.key,
             useTransferEstimates: test['estimates'] ?? false,
+            useDirectionalTrial: test['directionalTrial'] ?? false,
             bufferSeconds: test['buffer'] as int,
             unknownWalkSeconds: test['unknown'] as int,
             avoidDisputedBoardings: test['avoidDisputed'] as bool);

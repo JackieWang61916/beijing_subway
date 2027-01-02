@@ -23,7 +23,8 @@ void main() {
       'transferReference':
           read('apps/mobile/assets/network_transfer_reference.json'),
       'minuteReference':
-          read('apps/mobile/assets/network_minute_reference.json')
+          read('apps/mobile/assets/network_minute_reference.json'),
+      'platformEvidence': read('apps/mobile/assets/platform_evidence.json')
     },
   );
   final matrix =

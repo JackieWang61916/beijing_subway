@@ -15,7 +15,8 @@ from .last_train_reference import reverse_reachability
 from .line9_weekend import ASSET
 from .line10_loop import ASSET as LOOP_ASSET, DATE as LOOP_DATE
 from .departure_review import ASSET as DEPARTURE_ASSET
-from .minute_review import ASSET as MINUTE_ASSET, REVIEW_DATE, network_view
+from .minute_review import ASSET as MINUTE_ASSET, REVIEW_DATE
+from .platform_evidence import ASSET as PLATFORM, reviewed_view
 from .official_crosscheck import (
     DAYS,
     LINES,
@@ -371,7 +372,8 @@ def run(directory, assets, work, out):
             raise ValueError(f"附加路线原文指纹错误 {r['key']}")
         receipts[r["key"]] = r
     graph = json.loads((assets / "beijing_route_candidate.json").read_bytes())
-    table = network_view(assets)
+    table = reviewed_view(assets)
+    platform_sha=digest(assets/PLATFORM) if (assets/PLATFORM).is_file() else None
     minute_sha = digest(assets / MINUTE_ASSET) if (assets / MINUTE_ASSET).is_file() else None
     departure_sha = digest(assets/DEPARTURE_ASSET) if (assets/DEPARTURE_ASSET).is_file() else None
     loop_sha = digest(assets / LOOP_ASSET) if (assets / LOOP_ASSET).is_file() else None
@@ -434,6 +436,8 @@ def run(directory, assets, work, out):
         matrix["stationReferenceSha256"] = reference_sha
     if loop_sha:
         matrix["loopReferenceSha256"] = loop_sha
+    if platform_sha:
+        matrix["platformEvidenceSha256"]=platform_sha
     if minute_sha:
         matrix["minuteReferenceSha256"] = minute_sha
     if departure_sha:
@@ -506,6 +510,10 @@ def run(directory, assets, work, out):
         sensitivityChanged=sum(c["minute"] != c["baselineMinute"] for c in sensitivity),
         **checks_detail,
     )
+    if platform_sha:
+        if digest(assets/PLATFORM)!=platform_sha:
+            raise ValueError("核验期间发车风险与换乘证据发生变化")
+        summary["platformEvidenceSha256"]=platform_sha
     if minute_sha:
         if digest(assets / MINUTE_ASSET) != minute_sha:
             raise ValueError("核验期间全网分钟补充表发生变化")

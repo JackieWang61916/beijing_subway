@@ -344,6 +344,7 @@ class _JourneyDetail extends StatelessWidget {
                                   to: s.to,
                                   kind: s.transferType,
                                   step: s,
+                                  budget: trip.transferBudget(s),
                                 )
                               else
                                 _RideRow(
@@ -405,7 +406,9 @@ class _TransferRow extends StatelessWidget {
     required this.to,
     required this.kind,
     this.step,
+    this.budget,
   });
+  final ({int availableSeconds, int slackSeconds})? budget;
   final String from, to;
   final String? kind;
   final TimetableStep? step;
@@ -413,7 +416,8 @@ class _TransferRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = step;
     final verified =
-        s?.walkBasis == 'unknown' && s?.topologyStatus == 'official_confirmed';
+        (s?.walkBasis == 'unknown' || s?.walkBasis == 'directional_trial') &&
+        s?.topologyStatus == 'official_confirmed';
     final hint = verified
         ? switch ((from, to, kind)) {
             ('阎村东', '阎村东', 'in_station') => '阎村东站内同台换乘',
@@ -421,7 +425,9 @@ class _TransferRow extends StatelessWidget {
             _ => null,
           }
         : null;
-    final basis = s?.walkBasis == 'unknown'
+    final basis = s?.walkBasis == 'directional_trial'
+        ? '开源方向估值'
+        : s?.walkBasis == 'unknown'
         ? '步行用时待核实，暂按'
         : s?.walkBasis == 'time_limited_estimate'
         ? '分时步行估值'
@@ -468,6 +474,12 @@ class _TransferRow extends StatelessWidget {
                         '${s.waitSeconds > 0 ? '等通道开放 ${_duration(s.waitSeconds)} · ' : ''}'
                         '$basis ${_duration(s.durationSeconds)}${s.walkBasis == 'unknown' ? '估算' : ''}${s.bufferSeconds > 0 ? ' · 预留 ${_duration(s.bufferSeconds)}' : ''}',
                       ),
+                    if (verified && budget != null)
+                      Text(
+                        '本次换乘可用 ${_duration(budget!.availableSeconds)} · ${budget!.slackSeconds == 0 ? "无余量，建议提前一班" : "按假设余 ${_duration(budget!.slackSeconds)}"}',
+                      ),
+                    if (s?.walkBasis == 'directional_trial')
+                      const Text('非实测用时，请另留进出站和安检时间。'),
                   ],
                 ),
               ),

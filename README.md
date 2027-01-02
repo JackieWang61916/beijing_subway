@@ -12,7 +12,21 @@
   &nbsp;·&nbsp; <a href="#项目结构">项目结构</a>
 </p>
 
-## 北京全网发车分钟复核 · 2026-12-31
+## 15 号线与换乘复核 · 资料截止 2026-12-31
+
+本轮核对 15 号线全部 **76 张方向与日期组站图**。望京西和奥林匹克公园的双休日四张图与较早版本一致。192 处差异中，80 处在前后站之间找不到对应时刻，112 处只有相近的另一分钟。缺少同月逐车凭证，保留候选并提示。望京西西行另有首班冲突，官网汇总 05:06、站图 05:07，建议 05:06 前到站台。
+
+| 望京西周六首班 | 争议上车提示 | 荣昌东街估值试算 | 出站换乘余量 |
+| :---: | :---: | :---: | :---: |
+| [![双休日站点](docs/screenshots/line15-station.png)](docs/screenshots/line15-station.png) | [![候选 11:26 和站图 11:25](docs/screenshots/line15-departure.png)](docs/screenshots/line15-departure.png) | [![试算仅余 30 秒](docs/screenshots/line15-trial.png)](docs/screenshots/line15-trial.png) | [![换乘余量明细](docs/screenshots/line15-connection.png)](docs/screenshots/line15-connection.png) |
+
+阎村东与荣昌东街四条有向换乘仍缺实测步行秒数，默认按 5 分钟。仅在出行设置主动开启「荣昌东街方向试算」后，亦庄线转 T1 才按去向估算。反向沿用手动假设。
+
+全网 193,160 个有向站对、4 个日期组、6 种条件共进行 **9,271,680 次末班边界检查**。两种算法结果一致，原五种条件与上版相比无变化。单独开启方向试算后，908 个站对在周一至周四、周五显示更晚的出发时间，相关换乘均只余 30 秒。请预留安检和进出站时间，优先选择较早班次。
+
+[复核结论与来源](data/sources/line15_2026-12-31/README.md) · [验收限制](data/sources/line15_2026-12-31/acceptance.json) · [逐站对照示例](docs/screenshots/line15-board.png) · [末班试算示例](docs/screenshots/line15-comparison.png) · [本地包及测试](creativelog/2026-12-31-line15.md)
+
+## 前一版本 · 北京全网发车分钟复核 · 2026-12-31
 
 **可任选 440 个站点组试算。全网真实运营时刻尚未通过最终验收。** 当前开发版含 29 条线路、561 个可上下车站位。按到达站台时间计算候车和换乘，支持「避开争议上车」。
 
@@ -159,7 +173,7 @@ python -m pytest -q tests/test_p0_evidence.py tests/test_p0_regression_artifacts
 <details>
 <summary><strong>运行 Flutter 内测版</strong></summary>
 
-从有权使用的同一版本本地研究包恢复以下八个文件。核验和同步步骤见[开发版复现说明](creativelog/2026-12-31-minute-review.md)。
+从有权使用的同一版本本地研究包恢复以下九个文件。核验和同步步骤见[开发版复现说明](creativelog/2026-12-31-line15.md)。
 
 | 文件 | 用途 |
 | --- | --- |
@@ -170,7 +184,8 @@ python -m pytest -q tests/test_p0_evidence.py tests/test_p0_regression_artifacts
 | `apps/mobile/assets/line10_loop_reference.json` | 十里河发车分钟、终点色标与首末班冲突提示 |
 | `apps/mobile/assets/network_transfer_reference.json` | 分时与站台方向步行估值，默认关闭 |
 | `apps/mobile/assets/line13_airport_reference.json` | 13 号线与首都机场线发车分钟、来源及 6 个暂扣边界 |
-| `apps/mobile/assets/network_minute_reference.json` | 最新发车分钟、4 号线乘车范围、3 组贯通候选与未匹配分钟的上车提示 |
+| `apps/mobile/assets/platform_evidence.json` | 15 号线逐站证据、首班预警和可选的方向步行估值 |
+| `apps/mobile/assets/network_minute_reference.json` | 发车分钟、4 号线乘车范围、3 组贯通候选与未匹配分钟的上车提示 |
 
 在 Android 设备或模拟器就绪后运行以下命令。项目已在 Flutter 3.50.2、Dart 3.14.2 环境验证，iOS 尚未完成真机验证。
 
@@ -213,6 +228,6 @@ node design/preview/check.mjs
 
 全网内测使用北京地铁、京港地铁和北京市交通委员会的公开资料，以及 [Beijing-Subway-Tools 固定快照](https://github.com/Mick235711/Beijing-Subway-Tools/tree/629ce448f5b749e6d7e318af3cb57ec705a4402e)。本次内测包随附[数据来源及第三方声明](apps/mobile/assets/credits.txt)，各原始资料的权利归相应权利人。参见[来源登记](data/sources/sources.yaml)、[许可台账](data/sources/licenses.yaml)和[字段映射](data/sources/field_mapping.md)。
 
-[最新全网末班复算](data/sources/minute_review_2026-12-31/all_station_cutoffs.json)覆盖 772,640 个有向站对与日期组合。实际车次身份、秒级到发、四条有向换乘的步行耗时仍待核验。[早期可达性记录](creativelog/2026-12-17-v11-network-timetable.md)保留原版本的站点和统计口径。
+[最新全网末班复算](data/sources/line15_2026-12-31/acceptance.json)覆盖 772,640 个有向站对与日期组合。实际车次身份、秒级到发、四条有向换乘的步行耗时仍待核验。[早期可达性记录](creativelog/2026-12-17-v11-network-timetable.md)保留原版本的站点和统计口径。
 
 更多资料见[开发记录](creativelog/)、[P0 全网时刻与换乘审计](creativelog/2026-12-19-p0-network-accuracy-audit.md)、[站点与地图交互](creativelog/2026-12-17-v12-station-map.md)和[项目协作规则](AGENTS.md)。界面与交通应用参考项目包括 [beijing-subway-map](https://github.com/next-beijing-prism/beijing-subway-map) 和 [Trufi Core](https://github.com/trufi-association/trufi-core)。

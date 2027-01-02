@@ -1,0 +1,487 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "15 号线乘车证据与有向换乘参考",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "asOf",
+    "minuteReferenceSha256",
+    "peerRevision",
+    "serviceMonth",
+    "physicalTripConfirmed",
+    "walkMeasured",
+    "retimed",
+    "trialDefaultEnabled",
+    "productionPromotionAllowed",
+    "routingEligible",
+    "previousViewSha256",
+    "graphSha256",
+    "evidence",
+    "scopes",
+    "firstBoundaries",
+    "walkTrial",
+    "unknownWalkEdges"
+  ],
+  "properties": {
+    "schema": {
+      "const": "metromind.platform_evidence.v1"
+    },
+    "asOf": {
+      "const": "2026-12-31"
+    },
+    "minuteReferenceSha256": {
+      "$ref": "#/$defs/digest"
+    },
+    "peerRevision": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "serviceMonth": {
+      "type": "null"
+    },
+    "physicalTripConfirmed": {
+      "const": false
+    },
+    "walkMeasured": {
+      "const": false
+    },
+    "retimed": {
+      "const": false
+    },
+    "trialDefaultEnabled": {
+      "const": false
+    },
+    "productionPromotionAllowed": {
+      "const": false
+    },
+    "routingEligible": {
+      "const": false
+    },
+    "previousViewSha256": {
+      "$ref": "#/$defs/digest"
+    },
+    "graphSha256": {
+      "$ref": "#/$defs/digest"
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "station_checks.jsonl",
+        "event_evidence.jsonl",
+        "chain_checks.jsonl",
+        "first_boundary_checks.jsonl",
+        "station_version_history.jsonl",
+        "derived_outliers.jsonl",
+        "transfer_directions.jsonl",
+        "transfer_version_history.jsonl",
+        "planner_checks.jsonl",
+        "receipts.jsonl"
+      ],
+      "properties": {
+        "station_checks.jsonl": {
+          "$ref": "#/$defs/digest"
+        },
+        "event_evidence.jsonl": {
+          "$ref": "#/$defs/digest"
+        },
+        "chain_checks.jsonl": {
+          "$ref": "#/$defs/digest"
+        },
+        "first_boundary_checks.jsonl": {
+          "$ref": "#/$defs/digest"
+        },
+        "station_version_history.jsonl": {
+          "$ref": "#/$defs/digest"
+        },
+        "derived_outliers.jsonl": {
+          "$ref": "#/$defs/digest"
+        },
+        "transfer_directions.jsonl": {
+          "$ref": "#/$defs/digest"
+        },
+        "transfer_version_history.jsonl": {
+          "$ref": "#/$defs/digest"
+        },
+        "planner_checks.jsonl": {
+          "$ref": "#/$defs/digest"
+        },
+        "receipts.jsonl": {
+          "$ref": "#/$defs/digest"
+        }
+      }
+    },
+    "scopes": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/scope"
+      }
+    },
+    "firstBoundaries": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/first"
+      }
+    },
+    "walkTrial": {
+      "$ref": "#/$defs/trial"
+    },
+    "unknownWalkEdges": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/edge"
+      }
+    }
+  },
+  "$defs": {
+    "node": {
+      "type": "string",
+      "pattern": "^[A-Z0-9-]+:code:[0-9]+$"
+    },
+    "minute": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2879
+    },
+    "poster": {
+      "type": "string",
+      "pattern": "^images/[0-9]+[.]jpg$"
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "firstEventId",
+        "candidate",
+        "leftMinute",
+        "rightMinute",
+        "betweenPrinted"
+      ],
+      "properties": {
+        "firstEventId": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "candidate": {
+          "$ref": "#/$defs/minute"
+        },
+        "leftMinute": {
+          "$ref": "#/$defs/minute"
+        },
+        "rightMinute": {
+          "$ref": "#/$defs/minute"
+        },
+        "betweenPrinted": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/minute"
+          }
+        }
+      }
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "node",
+        "lineId",
+        "station",
+        "direction",
+        "dateGroup",
+        "weekdays",
+        "leftNode",
+        "rightNode",
+        "sourceKey",
+        "imageSha256",
+        "leftKey",
+        "rightKey",
+        "printedCount",
+        "boardingCount",
+        "offset",
+        "sourceStation",
+        "events"
+      ],
+      "properties": {
+        "node": {
+          "enum": [
+            "L15:code:1531",
+            "L15:code:1539"
+          ]
+        },
+        "lineId": {
+          "const": "L15"
+        },
+        "station": {
+          "enum": [
+            "奥林匹克公园",
+            "望京西"
+          ]
+        },
+        "direction": {
+          "enum": [
+            "东行",
+            "西行"
+          ]
+        },
+        "dateGroup": {
+          "const": "双休日"
+        },
+        "weekdays": {
+          "const": [
+            6,
+            7
+          ]
+        },
+        "leftNode": {
+          "$ref": "#/$defs/node"
+        },
+        "rightNode": {
+          "$ref": "#/$defs/node"
+        },
+        "sourceKey": {
+          "$ref": "#/$defs/poster"
+        },
+        "imageSha256": {
+          "$ref": "#/$defs/digest"
+        },
+        "leftKey": {
+          "$ref": "#/$defs/poster"
+        },
+        "rightKey": {
+          "$ref": "#/$defs/poster"
+        },
+        "printedCount": {
+          "const": 158
+        },
+        "boardingCount": {
+          "const": 150
+        },
+        "offset": {
+          "enum": [
+            3,
+            -3
+          ]
+        },
+        "sourceStation": {
+          "enum": [
+            "北沙滩",
+            "望京"
+          ]
+        },
+        "events": {
+          "type": "array",
+          "minItems": 48,
+          "maxItems": 48,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/event"
+          }
+        }
+      }
+    },
+    "first": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "node",
+        "lineId",
+        "direction",
+        "dateGroup",
+        "weekdays",
+        "firstEventId",
+        "sourceKey",
+        "detailKey",
+        "imageSha256",
+        "minute",
+        "publishedFirst",
+        "retimed",
+        "status",
+        "message"
+      ],
+      "properties": {
+        "node": {
+          "const": "L15:code:1539"
+        },
+        "lineId": {
+          "const": "L15"
+        },
+        "direction": {
+          "const": "西行"
+        },
+        "dateGroup": {
+          "enum": [
+            "工作日",
+            "双休日"
+          ]
+        },
+        "weekdays": {
+          "enum": [
+            [
+              6,
+              7
+            ],
+            [
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          ]
+        },
+        "firstEventId": {
+          "enum": [
+            171185,
+            171026
+          ]
+        },
+        "sourceKey": {
+          "$ref": "#/$defs/poster"
+        },
+        "detailKey": {
+          "const": "official/detail/150999327.json"
+        },
+        "imageSha256": {
+          "$ref": "#/$defs/digest"
+        },
+        "minute": {
+          "const": 307
+        },
+        "publishedFirst": {
+          "const": 306
+        },
+        "retimed": {
+          "const": false
+        },
+        "status": {
+          "const": "conflicting_first_departure"
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "trial": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fromNode",
+        "toNode",
+        "station",
+        "kind",
+        "directionEstimates",
+        "defaultEnabled",
+        "measured",
+        "serviceMonth",
+        "scope",
+        "sourceKey",
+        "sourceSha256"
+      ],
+      "properties": {
+        "fromNode": {
+          "const": "YZ:code:9637"
+        },
+        "toNode": {
+          "const": "YZ-T1:code:7929"
+        },
+        "station": {
+          "const": "荣昌东街"
+        },
+        "kind": {
+          "const": "out_of_station"
+        },
+        "directionEstimates": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              {
+                "toDirection": "东北行",
+                "seconds": 210,
+                "sourceRowId": 219
+              },
+              {
+                "toDirection": "西南行",
+                "seconds": 180,
+                "sourceRowId": 220
+              }
+            ]
+          }
+        },
+        "defaultEnabled": {
+          "const": false
+        },
+        "measured": {
+          "const": false
+        },
+        "serviceMonth": {
+          "type": "null"
+        },
+        "scope": {
+          "const": "forward_only"
+        },
+        "sourceKey": {
+          "const": "git/current/metadata.json5"
+        },
+        "sourceSha256": {
+          "$ref": "#/$defs/digest"
+        }
+      }
+    },
+    "edge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fromNode",
+        "toNode",
+        "kind",
+        "seconds",
+        "walkMeasured",
+        "defaultAssumptionSeconds"
+      ],
+      "properties": {
+        "fromNode": {
+          "$ref": "#/$defs/node"
+        },
+        "toNode": {
+          "$ref": "#/$defs/node"
+        },
+        "kind": {
+          "enum": [
+            "in_station",
+            "out_of_station"
+          ]
+        },
+        "seconds": {
+          "type": "null"
+        },
+        "walkMeasured": {
+          "const": false
+        },
+        "defaultAssumptionSeconds": {
+          "const": 300
+        }
+      }
+    }
+  }
+}

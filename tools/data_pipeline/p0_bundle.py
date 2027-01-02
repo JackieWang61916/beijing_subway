@@ -9,10 +9,11 @@ from .p0_refresh import DATE, digest, encode
 from .transfer_profile import ASSET as TRANSFER_ASSET, validate_reference
 from .departure_review import ASSET as DEPARTURE_ASSET, apply_reference
 from .minute_review import ASSET as MINUTE_ASSET, apply_minutes
+from .platform_evidence import ASSET as PLATFORM, apply_evidence
 
 
 def release(assets, output, ref, *, loop_reference=None, transfer_reference=None, departure_reference=None,
-            minute_reference=None):
+            minute_reference=None,platform_evidence=None):
     """Ship the three frozen assets unchanged with the independently checked supplements."""
     import tempfile
     import shutil
@@ -47,6 +48,11 @@ def release(assets, output, ref, *, loop_reference=None, transfer_reference=None
             raise ValueError("全网分钟复核需要上版发车补充表")
         active = apply_minutes(active, minute_reference)
         version = "beijing-p0-2026-12-31-minutes"
+    if platform_evidence is not None:
+        if minute_reference is None or platform_evidence["graphSha256"] != digest(assets/"beijing_route_candidate.json"):
+            raise ValueError("站位证据与先前站图、线网版本不匹配")
+        active=apply_evidence(active,platform_evidence)
+        version="beijing-p0-2026-12-31-line15"
     audit = audit_documents(graph, active)
     if audit["candidateStatus"] != "structurally_valid_withheld_evidence":
         raise ValueError(audit["structuralErrors"][:3] or audit["eventIntegrity"])
@@ -108,6 +114,13 @@ def release(assets, output, ref, *, loop_reference=None, transfer_reference=None
             throughServices=len(active["throughServices"]),
             walkingSecondsConfirmed=False, physicalTripIdentity="not_proven",
         )
+    if platform_evidence is not None:
+        audit["platformEvidence"]=dict(
+            asset=PLATFORM,checkedOn=platform_evidence["asOf"],timePrecision="minute",
+            reviewedBoardings=sum(len(s["events"]) for s in platform_evidence["scopes"]),
+            westboundFirstWarnings=len(platform_evidence["firstBoundaries"]),retimedBoardings=0,
+            walkMeasured=False,trialDefaultEnabled=False,
+            trialDirections=len(platform_evidence["walkTrial"]["directionEstimates"]))
     output.parent.mkdir(exist_ok=True, parents=True)
     with tempfile.TemporaryDirectory(dir=output.parent) as tmp:
         folder = Path(tmp) / "publish"
@@ -124,6 +137,8 @@ def release(assets, output, ref, *, loop_reference=None, transfer_reference=None
             (target / DEPARTURE_ASSET).write_bytes(encode(departure_reference))
         if minute_reference is not None:
             (target / MINUTE_ASSET).write_bytes(encode(minute_reference))
+        if platform_evidence is not None:
+            (target/PLATFORM).write_bytes(encode(platform_evidence))
         build(
             target / ASSET_NAMES[0],
             target / ASSET_NAMES[2],
@@ -135,6 +150,7 @@ def release(assets, output, ref, *, loop_reference=None, transfer_reference=None
             transfer_reference_path=target / TRANSFER_ASSET if transfer_reference is not None else None,
             departure_reference_path=target / DEPARTURE_ASSET if departure_reference is not None else None,
             minute_reference_path=target / MINUTE_ASSET if minute_reference is not None else None,
+            platform_evidence_path=target / PLATFORM if platform_evidence is not None else None,
         )
         (folder / "audit.json").write_bytes(encode(audit))
         records = {
@@ -167,6 +183,7 @@ if __name__ == "__main__":
     parser.add_argument("--transfers", type=Path)
     parser.add_argument("--departures", type=Path)
     parser.add_argument("--minutes", type=Path)
+    parser.add_argument("--platform-evidence", type=Path)
     args = parser.parse_args()
     report = release(
         args.assets,
@@ -176,5 +193,6 @@ if __name__ == "__main__":
         transfer_reference=json.loads(args.transfers.read_bytes()) if args.transfers else None,
         departure_reference=json.loads(args.departures.read_bytes()) if args.departures else None,
         minute_reference=json.loads(args.minutes.read_bytes()) if args.minutes else None,
+        platform_evidence=json.loads(args.platform_evidence.read_bytes()) if args.platform_evidence else None,
     )
-    print(report["candidateStatus"], report.get("minuteReference") or report.get("departureReference") or report["loopReference"])
+    print(report["candidateStatus"], report.get("platformEvidence") or report.get("minuteReference") or report.get("departureReference") or report["loopReference"])

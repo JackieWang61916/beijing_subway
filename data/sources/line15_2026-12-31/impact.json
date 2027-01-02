@@ -1,0 +1,148 @@
+{
+  "asOf": "2026-12-31",
+  "referenceSha256": "7500ff15d6e51de0eb1994bd5793588114222b5a06ea468d78504d0a99d2acaf",
+  "physicalTripConfirmed": false,
+  "serviceMonthProven": false,
+  "retimedBoardings": 0,
+  "walkMeasured": false,
+  "unknownDirections": 4,
+  "productionPromotionAllowed": false,
+  "finalAcceptance": false,
+  "previousPackage": "beijing-p0-2026-12-31-minutes",
+  "directionalTrialChecks": 1545280,
+  "stationModeChecks": 768,
+  "throughChecks": 384,
+  "firstCheckCount": 8,
+  "paretoChecks": 4232,
+  "walkProfileChecks": 2240,
+  "confirmedRetimings": 0,
+  "activeWarningPositions": 256,
+  "trialChanged": 1816,
+  "trialReplays": 3632,
+  "trialChangedOD": 908,
+  "trialNoMoreThanOneMinuteSpare": 1816,
+  "trialMaxDelayMinutes": 19,
+  "baseCutoffsCompared": 772640,
+  "cutoffChanges": {
+    "standard": {
+      "1": {
+        "same": 193160,
+        "earlier": 0,
+        "later": 0
+      },
+      "5": {
+        "same": 193160,
+        "earlier": 0,
+        "later": 0
+      },
+      "6": {
+        "same": 193160,
+        "earlier": 0,
+        "later": 0
+      },
+      "7": {
+        "same": 193160,
+        "earlier": 0,
+        "later": 0
+      }
+    },
+    "cautious": {
+      "1": {
+        "same": 193160,
+        "earlier": 0,
+        "later": 0
+      },
+      "5": {
+        "same": 193160,
+        "earlier": 0,
+        "later": 0
+      },
+      "6": {
+        "same": 193160,
+        "earlier": 0,
+        "later": 0
+      },
+      "7": {
+        "same": 193160,
+        "earlier": 0,
+        "later": 0
+      }
+    },
+    "margin": {
+      "1": {
+        "same": 193160,
+        "earlier": 0,
+        "later": 0
+      },
+      "5": {
+        "same": 193160,
+        "earlier": 0,
+        "later": 0
+      },
+      "6": {
+        "same": 193160,
+        "earlier": 0,
+        "later": 0
+      },
+      "7": {
+        "same": 193160,
+        "earlier": 0,
+        "later": 0
+      }
+    },
+    "slow_walk": {
+      "1": {
+        "same": 193160,
+        "earlier": 0,
+        "later": 0
+      },
+      "5": {
+        "same": 193160,
+        "earlier": 0,
+        "later": 0
+      },
+      "6": {
+        "same": 193160,
+        "earlier": 0,
+        "later": 0
+      },
+      "7": {
+        "same": 193160,
+        "earlier": 0,
+        "later": 0
+      }
+    },
+    "estimates": {
+      "1": {
+        "earlier": 0,
+        "later": 0,
+        "same": 193160
+      },
+      "5": {
+        "earlier": 0,
+        "later": 0,
+        "same": 193160
+      },
+      "6": {
+        "earlier": 0,
+        "later": 0,
+        "same": 193160
+      },
+      "7": {
+        "earlier": 0,
+        "later": 0,
+        "same": 193160
+      }
+    }
+  },
+  "changedDatePairs": 0,
+  "changedOD": 0,
+  "defaultEarlier": 0,
+  "maxDefaultDifference": 0,
+  "cutoffChecks": 7726400,
+  "allModeDeltas": 0,
+  "beforeDigest": "41045164b43377fa9178a46eb170fb97a7c14c76bf1aa613ffbc537719e501e2",
+  "afterDigest": "41045164b43377fa9178a46eb170fb97a7c14c76bf1aa613ffbc537719e501e2",
+  "earliestArrivalChecks": 800,
+  "directedChecks": 5408480
+}

@@ -1,0 +1,1 @@
+{"reference":"7500ff15d6e51de0eb1994bd5793588114222b5a06ea468d78504d0a99d2acaf","approaches":10,"dateGroups":[1,5,6,7],"walkAssumptions":[60,120,180,300,480,600,900],"walkMeasured":false,"defaultEnabled":false,"trialUses":448,"reversedTrialUses":0,"stationaryZeroUses":0,"trialChecks":80,"fallbackBoundaryChecks":1120,"independentFrontierChecks":2240,"mismatches":0}

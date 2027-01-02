@@ -36,6 +36,9 @@ input[type=checkbox]{accent-color:#067b69;width:17px;height:17px;vertical-align:
 .row{display:grid;align-items:center;grid-template-columns:1fr 1.6fr 1.1fr 1.2fr;gap:8px;padding:13px 6px;border-bottom:1px solid #e5ebef;font-size:14px}
 .row small{display:block;font-size:12px}
 .head{padding:7px 6px;color:#54697b;background:#f4f7fa;font-size:13px}
+.row .evidence{grid-column:1/-1;border-radius:10px;background:#f2f7fa;padding:9px 12px}
+.evidence summary{cursor:pointer;font-size:13px;font-weight:650;color:#075f56}
+.evidence p{font-size:13px;margin-top:6px;line-height:1.7}
 .row b{font-size:19px}.tag{font-weight:650;color:#007463}.warn{color:#965109;font-weight:630}
 #more{width:100%;margin:14px 0 0}footer{line-height:1.8;padding:6px}
 @media(max-width:640px){
@@ -99,6 +102,10 @@ function sample(name,line,direction,d,time){
 for(const [name,line,dr,d,t] of [['昌平西山口','CP','进城',1,'22:48'],['西直门','L13','东行',6,'22:40'],['天宫院','L4-DX','北行',1,'16:02'],['公益西桥','L4-DX','南行',5,'21:06'],['望京西','L15','东行',7,'11:26'],['阎村东','YF','出城',6,'22:15']]){
  button('quick',name,()=>sample(name,line,dr,d,t))
 }
+if(D.hasStationProof){
+ button('quick','奥林匹克公园',()=>sample('奥林匹克公园','L15','东行',6,'11:32'))
+ button('quick','望京西首班',()=>sample('望京西','L15','西行',1,'05:06'))
+}
 function refresh(line,dr){
  const prior=$('scope').value,word=$('name').value.trim().replace(/^通州北关站?$/,'运河商务区')
  const list=names.get(word)??names.get(word.replace(/站$/,''))??[]
@@ -134,6 +141,8 @@ function show(){
  if(c.lineId==='L13'&&c.station==='西直门'&&c.direction==='东行')tips.push('首班、全程末班和霍营末班的首末班汇总比站图各早 1 分钟。默认保留较早值。')
  if(c.lineId==='YF'&&c.station==='阎村东'&&day>=6)tips.push('双休日站图列至 22:19，汇总列至 22:30。请提前一班。')
  if(c.lineId==='L15'&&['奥林匹克公园','望京西'].includes(c.station)&&day>=6)tips.push('双休日站图与相邻站的版本不一致。')
+ if(c.firstConflict&&minute<=c.firstConflict[1])tips.push('西行首班汇总 '+clock(c.firstConflict[0])+'，站图 '+clock(c.firstConflict[1])+'。请在 '+clock(c.firstConflict[0])+' 前到站台并核对现场信息。')
+ if(c.proof)tips.push('站图列出 158 班，候选 150 班。48 个候选分钟未见于站图。可展开下方记录，查看相邻两站的对照。')
  if(c.station==='3号航站楼')tips.push('进城和出城记录共用至 2 号航站楼的乘车区间，请勿合计两列。')
  $('tip').hidden=!tips.length;$('tip').textContent=tips.join(' ')
  $('count').textContent='当前时刻起 '+hits.length+' 班 · '+($('safe').checked?'已排除 ':'标记 ')+records.filter(x=>x[3]).length+' 班'
@@ -146,6 +155,15 @@ function show(){
   if(detail)cell(tag,'small',(detail[2]?'原候选 '+clock(detail[0]):'站图 '+clock(detail[1])))
   else if(risk)cell(tag,'small',risk)
   cell(row,'span','#'+eid,'sub')
+  const proof=c.proof?.[eid]
+  if(proof){
+   const [left,a,printed,bm,right]=proof
+   const box=cell(row,'details','','evidence')
+   cell(box,'summary',printed.length?'站图另列 '+printed.map(clock).join('、')+' · 核对前后站':'站图无对应时刻 · 核对前后站')
+   cell(box,'p',left+' '+clock(a)+' → '+c.station+' '+clock(tm)+'（候选） → '+right+' '+clock(bm))
+   cell(box,'p',printed.length?'站图在这两分钟之间另有时刻，无法确认与候选属于同一车次。':'站图在前后站的候选分钟之间没有记录。')
+   cell(box,'p','保留原候选。选择“避开争议上车”可跳过本站这班车。')
+  }
  }
  if(!hits.length)cell($('rows'),'p','所选时刻后没有可用候选。请尝试更早的时间。','notes')
  $('more').hidden=hits.length<=count
@@ -154,7 +172,8 @@ $('more').onclick=()=>{count+=30;show()}
 $('clock').oninput=$('safe').onchange=$('scope').onchange=()=>{count=12;show()}
 $('name').onfocus=()=> $('name').select()
 $('name').oninput=()=>refresh()
-sample('昌平西山口','CP','进城',1,'22:48')
+if(D.hasStationProof)sample('望京西','L15','东行',7,'11:26')
+else sample('昌平西山口','CP','进城',1,'22:48')
 </script>
 </body>
 </html>

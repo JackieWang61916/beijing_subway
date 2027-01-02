@@ -365,6 +365,28 @@ sources:
     license_status: "MIT，第三方资料单独核验"
     notes: "比对 629ce448f5b749e6d7e318af3cb57ec705a4402e 和 17a3c350518d4acc848331bf575179cbe836f035 及逐线版本。#30 至 #34 作为勘误线索。历史对照另见 beijing_muning_974a979，不能据 GitHub 更新日期认定运营月份。"
 
+  - id: bjsubway_line15_review_20261231
+    name: "15 号线站图、首末班与四条换乘核对"
+    provider: "北京地铁、北京轨道运营及北京市交通部门"
+    source_url: "https://www.bjsubway.com/station/index.html?type=sk"
+    collected_at: "2026-12-31"
+    verified_at: "2026-12-31"
+    evidence_level: "A"
+    retrieval_status: "76_panels_and_420_planner_queries_reviewed"
+    license_status: "公开查阅，原始资料再发布待核验"
+    notes: "逐项链接、时间和 SHA-256 见 line15_2026-12-31/receipts.jsonl。站图未证明服务月份，路线累计差不等于步行秒数。"
+
+  - id: line15_version_checks_20261231
+    name: "15 号线版本和有向换乘资料对照"
+    provider: "Mick235711、MuNingWang、Andy-transport 等"
+    source_url: "https://github.com/Mick235711/Beijing-Subway-Tools/blob/17a3c350518d4acc848331bf575179cbe836f035/data/beijing/line15.json5"
+    collected_at: "2026-12-31"
+    verified_at: "2026-12-31"
+    evidence_level: "C"
+    retrieval_status: "version_and_derived_station_rules_compared"
+    license_status: "按仓库分列，第三方图表权利未确认"
+    notes: "固定提交和对照范围见 line15_2026-12-31/README.md。只在手动试算中使用两个正向开源估值。"
+
 references:
   - id: trufi_core
     url: "https://github.com/trufi-association/trufi-core"

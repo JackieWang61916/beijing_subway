@@ -356,7 +356,7 @@ class _LineServices extends StatelessWidget {
             ),
           if (differences.isNotEmpty) _BoundaryReview(differences),
           for (final ref in refs)
-            if (differences.isEmpty || ref.direction != '东行')
+            if (!differences.any((q) => q.direction == ref.direction))
               Padding(
                 padding: const EdgeInsets.only(top: 9),
                 child: MistNote(
@@ -369,7 +369,9 @@ class _LineServices extends StatelessWidget {
                   ].join(' · '),
                 ),
               ),
-          for (final warning in warnings)
+          for (final warning in warnings.where(
+            (w) => !differences.any((q) => q.warning == w),
+          ))
             Padding(
               padding: const EdgeInsets.only(top: 9),
               child: MistNote(warning),
@@ -390,6 +392,14 @@ class _LineServices extends StatelessWidget {
             const Padding(
               padding: EdgeInsets.only(top: 9),
               child: MistNote('全网发车分钟补充表未加载，暂按可用时刻试算。'),
+            ),
+          if (station.lineId == 'L15' &&
+              assets.preview != null &&
+              !assets.preview!.hasPlatformEvidence &&
+              (station.name == '望京西' || station.name == '奥林匹克公园'))
+            const Padding(
+              padding: EdgeInsets.only(top: 9),
+              child: MistNote('15号线专项证据未加载，请核对站台显示。'),
             ),
           if ((station.lineId == 'L13' || station.lineId == 'CAE') &&
               assets.preview != null &&
@@ -474,7 +484,7 @@ class _BoundaryReview extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          line('东行时间有出入', '官网汇总 / 站图', title: true),
+          line('${rows.first.direction}时间有出入', '官网汇总 / 站图', title: true),
           const Divider(height: 12, color: Color(0xffeedab8)),
           for (final q in rows)
             line(
@@ -482,9 +492,9 @@ class _BoundaryReview extends StatelessWidget {
               '${serviceClock(q.summary)} / ${serviceClock(q.posted)}',
             ),
           const SizedBox(height: 5),
-          const Text(
-            '试算采用较早时刻，请提前到站。',
-            style: TextStyle(color: ink, fontSize: 12),
+          Text(
+            rows.first.advice,
+            style: const TextStyle(color: ink, fontSize: 12),
           ),
         ],
       ),

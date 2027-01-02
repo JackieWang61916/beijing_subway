@@ -1,0 +1,64 @@
+{
+  "asOf": "2026-12-31",
+  "defaultEnabled": false,
+  "measured": false,
+  "sourceSha256": {
+    "network_timetable.json": "78943fddade9899706b7dbd41c260a5e59f4ca4f3748abc2258be85fc5edbbb2",
+    "beijing_route_candidate.json": "4837f86a4fd4c868b487bc0dc5f1f3f90344c2cc973dfe05581dbbd41f5938ff",
+    "line9_weekend_reference.json": "2285ec6c7af6f9476cb7ba51543a0851de797cf02e629d785b76872654663702",
+    "line10_loop_reference.json": "f13552808e45d69b262a68dfa97c51eb957c89b3a9de56bdbe510d5591b46fab",
+    "line13_airport_reference.json": "fd0ff7092388ef3b81ce94782f5a83444482ddc9411bf22b599807ed0081440d",
+    "network_minute_reference.json": "f8f59051d0ff277b77d93e870d9780bc925b59e155a75c41b9f9fae71112a21e",
+    "platform_evidence.json": "7500ff15d6e51de0eb1994bd5793588114222b5a06ea468d78504d0a99d2acaf"
+  },
+  "transferReferenceSha256": "61f28428b035ed1b29f22e4f66e4340cdc1e6688b6bbfd2c47d7dd7bf5a1115b",
+  "comparisons": 772640,
+  "checks": 1545280,
+  "mismatches": 0,
+  "changedDatePairs": 14558,
+  "changedOD": 5786,
+  "rows": [
+    {
+      "day": 1,
+      "earlier": 0,
+      "later": 4183,
+      "same": 188977,
+      "maxDelay": 20,
+      "checks": 386320,
+      "forwardSearches": 17521,
+      "matrixSha256": "57ec8dfcbed78cb4206283ce011d4ce37536e5f6c4aad3f0e7caccaaacfd56cf"
+    },
+    {
+      "day": 5,
+      "earlier": 0,
+      "later": 4183,
+      "same": 188977,
+      "maxDelay": 20,
+      "checks": 386320,
+      "forwardSearches": 17521,
+      "matrixSha256": "1d7ea914077acd35922f2de15bbe5b158040184ab38aacefedf580271e65f265"
+    },
+    {
+      "day": 6,
+      "earlier": 0,
+      "later": 3096,
+      "same": 190064,
+      "maxDelay": 20,
+      "checks": 386320,
+      "forwardSearches": 17581,
+      "matrixSha256": "f2f279cd0991b519ac7d603f29dbdb949c65c36e374692d4be00df78e1480dba"
+    },
+    {
+      "day": 7,
+      "earlier": 0,
+      "later": 3096,
+      "same": 190064,
+      "maxDelay": 20,
+      "checks": 386320,
+      "forwardSearches": 17585,
+      "matrixSha256": "f3bf0ee1a556deedbed0efceaa144f60404156906248b98a09082f78c6581b23"
+    }
+  ],
+  "csvSha256": "f41888e7059e0d0ca5199910210b2d3e72ecc85c49b0a84507f45d4d4bcdceea",
+  "productionPromotionAllowed": false
+}

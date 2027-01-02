@@ -25,6 +25,18 @@ https://github.com/Mick235711/Beijing-Subway-Tools/pull/31
 https://github.com/Mick235711/Beijing-Subway-Tools/blob/4a2dcec6f3a7f74e781a26691f22a65d3e1ede1f/data/beijing/line9.json5
 逐站原图来源和核验记录
 https://github.com/JackieWang61916/beijing_subway/tree/main/data/sources/line9_weekends_2026-12-27
+15 号线双休日与换乘方向复核 · 2026 年 12 月 31 日
+望京西、奥林匹克公园双休日的 4 张站图与历史 158 班版本一致，两侧站图为 150 班。192 个发车位置不能据此改时。望京西西行首班汇总 05:06，站图 05:07，建议提前到站。
+荣昌东街地铁转 T1 方向试算默认关闭。东北行 3 分 30 秒和西南行 3 分来自开源估值，未确认包含进出站、安检与排队。反向与阎村东均按用户假设。现场请以运营方指引为准。
+https://github.com/JackieWang61916/beijing_subway/tree/main/data/sources/line15_2026-12-31
+https://github.com/Mick235711/Beijing-Subway-Tools/issues/35
+https://github.com/Mick235711/Beijing-Subway-Tools/blob/17a3c350518d4acc848331bf575179cbe836f035/data/beijing/line15.json5
+https://github.com/Mick235711/Beijing-Subway-Tools/blob/17a3c350518d4acc848331bf575179cbe836f035/data/beijing/metadata.json5
+历史图和旁证仅用于比对，未随应用分发。BoyInTheSun 项目按 CC BY-SA 4.0 标注，第三方站图权利另核。Andy-transport 仓库未确认再发布许可。
+https://github.com/BoyInTheSun/beijing-subway-schedule/tree/11aaff22708c2317fa6e07305c30e73ae2d04308
+https://github.com/Andy-transport/BJSubway-Station/tree/4bae09d795e43e26ae36fa2f225a770e548c6686
+https://creativecommons.org/licenses/by-sa/4.0/
+
 全网发车分钟与换乘核验 · 2026 年 12 月 31 日
 按站图及相邻站核对 28 处发车分钟，恢复 3 组房山线与 9 号线贯通候选。13 号线西直门东行仍有 6 处边界冲突。阎村东、荣昌东街的双向步行用时待核实，按设置中的假设试算。核验日期不代表运行图生效日期。
 4 号线工作日安河桥北 20:13 候选车的终点色标有分歧，试算仅保留至公益西桥。另有 244 个站位发车分钟附加提示，可在设置中避开。请留意节假日与临时加车公告。

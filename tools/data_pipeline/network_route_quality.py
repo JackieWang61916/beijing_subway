@@ -10,6 +10,7 @@ from pathlib import Path
 from .line10_loop import DATE, RAW
 from .p0_all_pairs import DATES, load_schedules, verify_day
 from .p0_matrix_report import build_lookup
+from .platform_evidence import ASSET as PLATFORM, REPORTS as PLATFORM_REPORTS, WORK as PLATFORM_WORK, reference_walks
 from .p0_refresh import digest, encode, rows
 from .p0_report import _format, _run_engine
 from .transfer_profile import ASSET, REPORTS, PIN, expand_walks, validate_reference
@@ -40,12 +41,19 @@ def _inputs(assets):
     return table, pins, profile
 
 
-def certify(assets, work, standard):
+def certify(assets, work, standard, *, directional_trial=False):
     reports = CURRENT_REPORTS if (assets / DEPARTURES).is_file() else REPORTS
     if (assets / MINUTES).is_file():
         reports = MINUTE_REPORTS
+    if (assets / PLATFORM).is_file():
+        reports = PLATFORM_REPORTS
+    elif directional_trial:
+        raise ValueError("方向对照需使用已核验的站位资料")
     reports.mkdir(parents=True, exist_ok=True)
     table, pins, profile = _inputs(assets)
+    trial = json.loads((assets / PLATFORM).read_bytes()) if directional_trial else None
+    filename = "directional_cutoff_changes.csv" if directional_trial else "transfer_cutoff_changes.csv"
+    report_name = "directional_cutoffs.json" if directional_trial else "estimated_cutoffs.json"
     work.mkdir(exist_ok=True, parents=True)
     groups = _run_engine(assets, work, [], [], "groups")["groups"]
     names = [g["name"] for g in groups]
@@ -58,8 +66,10 @@ def certify(assets, work, standard):
     records = []
     summary = []
     for index, day in enumerate(DATES):
-        active = {**table, "walks": expand_walks(table, profile, day)}
-        matrix, cert = verify_day(assets, work, "standard", day, groups, active, None, estimates=True)
+        walks = reference_walks(table, trial) if directional_trial else expand_walks(table, profile, day)
+        active = {**table, "walks": walks}
+        matrix, cert = verify_day(assets, work, "standard", day, groups, active, None,
+                                  estimates=not directional_trial,directional_trial=directional_trial)
         prior = [
             [
                 None if i == j else reference["profiles"][reference["index"][i * len(names) + j]][index]
@@ -83,9 +93,9 @@ def certify(assets, work, standard):
         )
     if any(digest(assets / k) != v for k, v in {**pins, ASSET: PIN}.items()):
         raise ValueError("试算版本已变化")
-    with (work / "transfer_cutoff_changes.csv").open("w", encoding="utf-8-sig", newline="") as f:
+    with (work / filename).open("w", encoding="utf-8-sig", newline="") as f:
         wr = csv.writer(f)
-        wr.writerow(["日期组", "起点", "终点", "默认最晚站台时间", "分时估算最晚站台时间", "差值（分）"])
+        wr.writerow(["日期组", "起点", "终点", "默认最晚站台时间", "方向试算最晚站台时间" if directional_trial else "分时估算最晚站台时间", "差值（分）"])
         wr.writerows([DATES[day], a, b, _format(t), _format(u), u - t] for day, a, b, t, u in records)
     totals = dict(
         asOf=REVIEW_DATE if MINUTES in pins else DATE,
@@ -99,10 +109,13 @@ def certify(assets, work, standard):
         changedDatePairs=len(records),
         changedOD=len({(r[1], r[2]) for r in records}),
         rows=summary,
-        csvSha256=digest(work / "transfer_cutoff_changes.csv"),
+        csvSha256=digest(work / filename),
         productionPromotionAllowed=False,
     )
-    (reports / "estimated_cutoffs.json").write_text(
+    if directional_trial:
+        totals.update(scenario="directional_trial",fromNode=trial["walkTrial"]["fromNode"],
+                      toNode=trial["walkTrial"]["toNode"],platformEvidenceSha256=pins[PLATFORM])
+    (reports / report_name).write_text(
         json.dumps(totals, ensure_ascii=False, indent=2) + "\n", encoding="utf8", newline="\n"
     )
     return totals
@@ -224,6 +237,19 @@ def compare(assets, work):
         ]:
             for day in DATES:
                 plan.append({"from": a, "to": b, "minute": m, "day": day})
+    if PLATFORM in pins:
+        reports = PLATFORM_REPORTS
+        evidence=json.loads((assets / PLATFORM).read_bytes())
+        for scope in evidence["scopes"]:
+            for e in scope["events"]:
+                for day in (6,7):
+                    for strict in (False,True):
+                        plan.append({"from":scope["station"],"to":names[scope["rightNode"]],
+                                     "day":day,"minute":e["candidate"],"avoidDisputed":strict})
+        for day in DATES:
+            for strict in (False,True):
+                for t in (305,306,307,308):
+                    plan.append({"from":"望京西","to":"关庄","day":day,"minute":t,"avoidDisputed":strict})
     reports.mkdir(parents=True, exist_ok=True)
     probes = [{**q, "frontier": True, "estimates": e} for q in plan for e in (False, True)]
     print(f"Pareto verification for {len(probes)} queries", flush=True)
@@ -317,14 +343,18 @@ if __name__ == "__main__":
     parser.add_argument("--assets", type=Path, default=Path("apps/mobile/assets"))
     parser.add_argument("--before", type=Path)
     parser.add_argument("--work", type=Path)
-    parser.add_argument("--mode", choices=["profiles", "cutoffs", "all"], default="all")
+    parser.add_argument("--mode", choices=["profiles", "cutoffs", "directional", "all"], default="all")
     opts = parser.parse_args()
     root = CURRENT_WORK if (opts.assets / DEPARTURES).is_file() else RAW
     if (opts.assets / MINUTES).is_file():
         root = MINUTE_WORK
+    if (opts.assets / PLATFORM).is_file():
+        root = PLATFORM_WORK
     opts.work = opts.work or root / "optional-checks"
     opts.before = opts.before or root / "all-pairs"
-    if opts.mode != "profiles":
+    if opts.mode in ("cutoffs","all"):
         print(certify(opts.assets, opts.work, opts.before))
-    if opts.mode != "cutoffs":
+    if opts.mode=="directional" or (opts.mode=="all" and (opts.assets/PLATFORM).exists()):
+        print(certify(opts.assets, root / "directional-checks", opts.before, directional_trial=True))
+    if opts.mode in ("profiles","all"):
         print(compare(opts.assets, opts.work))

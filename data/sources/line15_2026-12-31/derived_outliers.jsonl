@@ -1,0 +1,4 @@
+{"sourceKey":"images/1863.jpg","station":"望京西","direction":"西行","firstEventId":171026,"dateGroup":"双休日","kept":307,"derived":306,"sourceStation":"望京","offset":3,"retimed":false,"observed":307,"reason":"prefer_printed_over_derived"}
+{"sourceKey":"images/1863.jpg","station":"望京西","direction":"西行","firstEventId":171031,"dateGroup":"双休日","kept":347,"derived":346,"sourceStation":"望京","offset":3,"retimed":false,"observed":347,"reason":"prefer_printed_over_derived"}
+{"sourceKey":"images/1864.jpg","station":"奥林匹克公园","direction":"西行","firstEventId":171026,"dateGroup":"双休日","kept":317,"derived":318,"sourceStation":"北沙滩","offset":-3,"retimed":false,"observed":317,"reason":"prefer_printed_over_derived"}
+{"sourceKey":"images/1864.jpg","station":"奥林匹克公园","direction":"西行","firstEventId":171031,"dateGroup":"双休日","kept":357,"derived":358,"sourceStation":"北沙滩","offset":-3,"retimed":false,"observed":357,"reason":"prefer_printed_over_derived"}

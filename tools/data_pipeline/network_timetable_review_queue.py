@@ -67,7 +67,7 @@ def _source_candidate(path,digest,record=None):
             "uncertainRows":record.get("uncertain_rows")})
     return result
 
-def build_queue(timetable,departures=(),first_last=(),transfer_reviews=None,*,station_reference=None,loop_reference=None,departure_reference=None,minute_reference=None):
+def build_queue(timetable,departures=(),first_last=(),transfer_reviews=None,*,station_reference=None,loop_reference=None,departure_reference=None,minute_reference=None,platform_evidence=None):
     queue=[]
     for detail in timetable.get("withheldDetails",[]):
         line=detail.get("lineId");reason=detail["reason"]
@@ -143,6 +143,9 @@ def build_queue(timetable,departures=(),first_last=(),transfer_reviews=None,*,st
     if minute_reference is not None:
         from .minute_queue import apply_reviews as apply_minutes
         apply_minutes(queue,timetable,station_reference,loop_reference,departure_reference,minute_reference)
+    if platform_evidence is not None:
+        from .line15_queue import apply_reviews as apply_platform
+        apply_platform(queue,minute_reference,platform_evidence)
     return queue
 
 
@@ -336,6 +339,8 @@ def markdown(queue):
             "4 号线工作日安河桥北 20:13 仅试算至公益西桥。全网另有 244 个候选上车分钟待核对，开启避开争议可跳过相应站位。",
             "阎村东和荣昌东街共 4 个方向仍缺实测步行时间。另有 5 条开源站外连接单列。跨年夜加车公告不套用到常规日期组。",
             "[查看逐站核验、换乘对照及验收限制](minute_review_2026-12-31/README.md)",""]
+    if any(q["reviewStatus"]=="warn_earlier_first_summary" for q in queue):
+        lines[2:2]=["[15 号线与四条换乘方向专项](line15_2026-12-31/README.md)复查 96 条候选链的 192 个上车位置。80 处无相容旧图印次，112 处仅有时间相近的印次。均保留预警，未改时。", "望京西西行两种日期组的首班另有 05:06 与 05:07 的冲突。四条换乘实测用时继续留空，荣昌东街仅提供地铁转 T1 的可选估值对照。",""]
     for item in queue:
         ids = item.get("eventIds", [])
         events = (f"{ids[0]} … {ids[-1]}（{len(ids)} 项）" if len(ids) > 2
@@ -359,12 +364,14 @@ def main(argv=None):
     loop=args.timetable.with_name("line10_loop_reference.json")
     departures=args.timetable.with_name("line13_airport_reference.json")
     minutes=args.timetable.with_name("network_minute_reference.json")
+    platform=args.timetable.with_name("platform_evidence.json")
     queue=build_queue(json.loads(args.timetable.read_text(encoding="utf8")),
         _load_jsonl(args.departures),_load_jsonl(args.first_last),
         station_reference=json.loads(ref.read_bytes()) if ref.is_file() else None,
         loop_reference=json.loads(loop.read_bytes()) if loop.is_file() else None,
         departure_reference=json.loads(departures.read_bytes()) if departures.is_file() else None,
-        minute_reference=json.loads(minutes.read_bytes()) if minutes.is_file() else None)
+        minute_reference=json.loads(minutes.read_bytes()) if minutes.is_file() else None,
+        platform_evidence=json.loads(platform.read_bytes()) if platform.is_file() else None)
     args.jsonl.write_text("".join(json.dumps(x,ensure_ascii=False)+chr(10) for x in queue),encoding="utf8",newline=chr(10))
     args.markdown.write_text(markdown(queue),encoding="utf8",newline=chr(10));print(len(queue));return 0
 if __name__=="__main__":raise SystemExit(main())

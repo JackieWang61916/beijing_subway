@@ -29,6 +29,19 @@ String _duration(int seconds) => [
   if (seconds % 60 != 0 || seconds == 0) '${seconds % 60} 秒',
 ].join(' ');
 
+String _walkTrialMessage(TimetableOption option) {
+  const label = '荣昌东街方向试算 · 非实测';
+  for (final step in option.steps) {
+    if (step.walkBasis != 'directional_trial') continue;
+    final slack = option.transferBudget(step)?.slackSeconds;
+    if (slack == 0) return '$label\n换乘无余量，建议提前一班';
+    if (slack != null && slack <= 60) {
+      return '$label\n按估值仅余 ${_duration(slack)}，建议提前一班';
+    }
+  }
+  return '$label，末班请多留时间';
+}
+
 class _RouteResultsState extends State<_RouteResults> {
   late bool _byTime = widget.assets.preview != null;
   int _selected = 0;
@@ -44,6 +57,8 @@ class _RouteResultsState extends State<_RouteResults> {
           prefs.serviceMinute,
           bufferSeconds: prefs.margin,
           unknownWalkSeconds: prefs.unknownMinutes * 60,
+          useDirectionalTrial:
+              prefs.directional && widget.assets.preview!.hasPlatformEvidence,
           avoidDisputedBoardings: prefs.avoidDisputed,
           useTransferEstimates:
               prefs.estimates && widget.assets.preview!.hasTransferReference,
@@ -71,6 +86,13 @@ class _RouteResultsState extends State<_RouteResults> {
           initial: widget.settings,
           transferAvailable:
               widget.assets.preview?.hasTransferReference == true,
+          directionalAvailable:
+              widget.assets.preview?.hasPlatformEvidence == true &&
+              (_options.any((o) => o.canTryDirectionalWalk) ||
+                  (_options.isEmpty &&
+                      widget.destination.stations.any(
+                        (s) => s.lineId == 'YZ-T1',
+                      ))),
           tripTitle: _journeyTitle,
           compare: _compare,
         ),
@@ -970,6 +992,11 @@ class _TripCard extends StatelessWidget {
                             : '${option.postedMinuteScope}按${option.posterPeriod}试算 · ${option.noSlackAt.join('、')}换乘无余量，建议提前出发',
                         style: minor,
                       ),
+                    ),
+                  if (option.usesDirectionalTrial)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: Text(_walkTrialMessage(option), style: minor),
                     ),
                   if (option.usesTransferEstimate)
                     Padding(

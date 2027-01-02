@@ -113,6 +113,7 @@ footer{margin:18px 4px;flex-wrap:wrap}
   <div class="case"><div><p>每次换乘多留 2 分钟</p><small>包含错过一班后产生的候车影响</small></div><b></b><strong></strong></div>
   <div class="case"><div><p>未知步行按 15 分钟</p><small>仅影响阎村东、荣昌东街的四条待核方向</small></div><b></b><strong></strong></div>
   <div class="case" id="optional" hidden><div><p>分时换乘估值 · 仅供比较</p><small>含开源捷径和站台方向估值。若时刻较晚，请按默认方案预留时间。</small></div><b></b><strong></strong></div>
+  <div class="case" id="directional" hidden><div><p>荣昌东街 · 方向试算</p><small id="directionNote"></small></div><b></b><strong></strong></div>
 </div>
 <div class="notes"><b>出行前请留出进站时间。</b> 本表以已到站台为起点，不含安检、进站和到站台的步行。标为“次日”的车次仍属于所选服务日。节假日和临时运行图可能变化。这里展示离线候选时刻，请以车站公告和现场显示为准。</div>
 <div id="samples"></div>
@@ -136,7 +137,9 @@ function clock(value){
 let day=data.estimates?0:2
 if(data.estimates){
   $('optional').hidden=false
-  const choices=data.walking?
+  const choices=data.trial?
+    [['同济南路','亦创会展中心',0],['荣京东街','亦庄同仁',1],['苏庄','紫草坞',2],['望京西','关庄',3],['奥林匹克公园','俸伯',2],['沙河','九龙山',1]]:
+    data.walking?
     [['昌平西山口','朱辛庄',0],['苏庄','紫草坞',2],['荣京东街','亦创会展中心',1],['沙河','九龙山',3]]:
     data.notices?
     [['新街口','朱辛庄',0],['西直门','上地',2],['2号航站楼','三元桥',1],['沙河','九龙山',3]]:
@@ -187,6 +190,17 @@ function show(){
       button.setAttribute('aria-pressed',String(i===walking))
     }
   }
+  const scenario=data.scoped?.[slot]
+  $('directional').hidden=!scenario
+  if(scenario){
+    const [sec,slack]=scenario
+    const label=sec===210?'往定海园，按 3 分 30 秒':sec===180?'往屈庄，按 3 分钟':''
+    const warning=slack===null?'':slack===0?'换乘无余量。':'换乘余量 '+slack+' 秒。'
+    $('directional').querySelector('p').textContent=(sec?'荣昌东街':'本方向')+' · '+(sec?'方向试算':'沿用默认假设')
+    $('directionNote').textContent=sec?
+      label+'估算，未经实测。'+warning+'请按较早方案出发。':
+      '没有本方向可用的正向估值，仍按默认 5 分钟比较。'
+  }
   $('connection').hidden=!note
   if(note){
     const tight=note[1].length>0
@@ -197,7 +211,8 @@ function show(){
   }
   document.querySelectorAll('.case').forEach((section,i)=>{
     if(section.hidden)return
-    const value=section.id==='optional'?(data.estimates[4*(a*data.stations.length+b)+day]??row[day]):row[day+4*(i+1)]
+    const value=section.id==='optional'?(data.estimates[slot]??row[day]):
+      section.id==='directional'?(data.trial[slot]??row[day]):row[day+4*(i+1)]
     section.querySelector('b').textContent=clock(value)
     const delta=row[day]-value, info=section.querySelector('strong')
     info.classList.toggle('same',delta===0)

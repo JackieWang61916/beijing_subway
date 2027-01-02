@@ -2,6 +2,7 @@ import 'candidate_metro_network.dart';
 import 'line10_loop_reference.dart';
 import 'departure_review.dart';
 import 'minute_review.dart';
+import 'platform_evidence.dart';
 import 'priority_queue.dart';
 
 import 'transfer_reference.dart';
@@ -75,7 +76,32 @@ class TimetableOption {
       steps.where((s) => s.isWalk).fold(0, (sum, s) => sum + s.durationSeconds);
   int get rideStops => steps.fold(0, (sum, s) => sum + s.rideStops);
   int get transfers => steps.where((s) => s.isWalk || s.reboard).length;
-  bool get hasAssumption => steps.any((s) => s.walkBasis == 'unknown');
+  bool get canTryDirectionalWalk => steps.any((s) =>
+      s.isWalk &&
+      s.nodeIds.first == 'YZ:code:9637' &&
+      s.nodeIds.last == 'YZ-T1:code:7929');
+  bool get usesDirectionalTrial =>
+      steps.any((s) => s.walkBasis == 'directional_trial');
+  bool get hasAssumption =>
+      steps.any((s) => s.walkBasis == 'unknown') || usesDirectionalTrial;
+
+  /// Maximum time from passage entry to the next candidate train after
+  /// reserving the extra margin. Never interpreted as a measured duration.
+  ({int availableSeconds, int slackSeconds})? transferBudget(
+      TimetableStep walk) {
+    final at = steps.indexOf(walk);
+    if (!walk.isWalk ||
+        at < 0 ||
+        at + 1 >= steps.length ||
+        steps[at + 1].isWalk) return null;
+    final seconds =
+        steps[at + 1].startSeconds - walk.startSeconds - walk.bufferSeconds;
+    return (
+      availableSeconds: seconds,
+      slackSeconds: seconds - walk.durationSeconds
+    );
+  }
+
   bool get usesPostedMinutes => steps.any((s) => s.posterSource != null);
   bool get usesTransferEstimate => steps.any((s) => const {
         'updated_estimate',
@@ -248,6 +274,8 @@ typedef BoundaryDifference = ({
   String label,
   int summary,
   int posted,
+  String direction,
+  String advice,
   String warning
 });
 
@@ -267,6 +295,8 @@ class NetworkTimetable {
   final bool hasTransferReference;
   final bool hasDepartureReference;
   final bool hasMinuteReference;
+  final bool hasPlatformEvidence;
+  late final String? platformCheckedOn;
   late final String? minutesReviewedOn;
   final _minuteEvidence = <(int, int), ({String key, String label})>{};
   late final String? departuresReviewedOn;
@@ -314,6 +344,7 @@ class NetworkTimetable {
         hasTransferReference = data.containsKey('transferReference'),
         hasDepartureReference = data.containsKey('departureReference'),
         hasMinuteReference = data.containsKey('minuteReference'),
+        hasPlatformEvidence = data.containsKey('platformEvidence'),
         baseAsOf = data['baseAsOf'] as String? {
     if (data['schema'] != 'metromind.network_timetable.v11' ||
         data['routingEligible'] != false ||
@@ -324,6 +355,9 @@ class NetworkTimetable {
     }
     final nodes = network.stationById;
     final base = Map<String, dynamic>.of(data);
+    final risk = base.remove('platformEvidence');
+    if (hasPlatformEvidence && !hasMinuteReference)
+      throw const FormatException('缺少同一版本的分钟复核表');
     final minutes = base.remove('minuteReference');
     if (hasMinuteReference &&
         !(hasDepartureReference &&
@@ -344,7 +378,19 @@ class NetworkTimetable {
       data = review.data;
       _reviewedClocks.addAll(review.sources);
       _stationWarnings.addAll(review.messages);
-      _boundaryDifferences.addAll(review.boundaries);
+      for (final e in review.boundaries.entries) {
+        _boundaryDifferences[e.key] = List.unmodifiable([
+          for (final r in e.value)
+            (
+              label: r.label,
+              summary: r.summary,
+              posted: r.posted,
+              warning: r.warning,
+              direction: '东行',
+              advice: '试算采用较早时刻，请提前到站。'
+            )
+        ]);
+      }
     }
     final update =
         hasMinuteReference ? MinuteReview(network, data, minutes) : null;
@@ -354,6 +400,33 @@ class NetworkTimetable {
       _minuteEvidence.addAll(update.evidence);
       for (final e in update.messages.entries) {
         (_stationWarnings[e.key] ??= []).addAll(e.value);
+      }
+    }
+    final platform =
+        hasPlatformEvidence ? PlatformEvidence(network, data, risk) : null;
+    platformCheckedOn = platform?.checkedOn;
+    if (platform != null) {
+      // Replace only the older generic notifications at the two reviewed stops.
+      for (final e in platform.stationNotices.entries) {
+        _stationWarnings[e.key] = List.of(e.value);
+      }
+      for (final q in risk['firstBoundaries']) {
+        for (final day in (q['weekdays'] as List).cast<int>()) {
+          _boundaryDifferences[(q['node'] as String, day)] = [
+            (
+              label: '首班',
+              direction: q['direction'] as String,
+              summary: q['publishedFirst'] as int,
+              posted: q['minute'] as int,
+              warning: q['message'] as String,
+              advice: '按站图 05:07 试算，建议在 05:06 前到站台。'
+            )
+          ];
+        }
+      }
+      for (final e in platform.firsts.entries) {
+        _warnings[e.key] = e.value;
+        (_disputedRuns[e.key.$1] ??= {}).add(e.key.$2);
       }
     }
     loopReviewedOn = hasLoopReference ? loopRef['asOf'] as String : null;
@@ -505,7 +578,8 @@ class NetworkTimetable {
                 !(_disputedRuns[id] ??= {}).add(run.first)) {
               throw const FormatException('站图差异与上车位置不符');
             }
-            _warnings[(id, run.first)] = review?.held[(id, run.first)] ??
+            _warnings[(id, run.first)] = platform?.warnings[(id, run.first)] ??
+                review?.held[(id, run.first)] ??
                 '${nodes[id]!.name}的这班发车时间与公开站图有出入，请核对站台显示。';
           }
         }
@@ -583,7 +657,7 @@ class NetworkTimetable {
       if (!seen.add((from, to))) throw const FormatException('换乘方向重复');
       final versions = profile?.forEdge(raw) ??
           <ScopedWalk>[(row: raw, scope: WalkScope.both, days: null)];
-      for (final variant in versions) {
+      for (final variant in platform?.includeTrial(versions) ?? versions) {
         final item = variant.row;
         final seconds = item['seconds'] as int?;
         final basis = item['basis'] as String;
@@ -640,10 +714,13 @@ class NetworkTimetable {
                   (e['toDirection'] == null || e['toDirection'] == exit));
               if (matched.length > 1) throw const FormatException('定向步行估值冲突');
               final estimate = matched.firstOrNull;
+              final directional = variant.scope == WalkScope.directionalTrial;
+              if (directional && estimate == null)
+                throw const FormatException('有轨电车方向缺少步行参考');
               (_walking[from] ??= []).add((
                 to: to,
                 seconds: estimate?['seconds'] as int? ?? seconds,
-                basis: basis,
+                basis: directional ? 'directional_trial' : basis,
                 kind: item['kind'] as String,
                 topologyStatus:
                     item['topologyStatus'] as String? ?? 'candidate',
@@ -661,6 +738,7 @@ class NetworkTimetable {
       }
     }
     profile?.validate();
+    platform?.validate();
   }
 
   /// Candidate departures by direction and next passenger stop. A terminal
@@ -708,7 +786,8 @@ class NetworkTimetable {
       bool avoidDisputedBoardings = false,
       _Spur? spur,
       bool firstOnly = false,
-      bool useTransferEstimates = false}) {
+      bool useTransferEstimates = false,
+      bool useDirectionalTrial = false}) {
     if (day < 1 ||
         day > 7 ||
         minute < 0 ||
@@ -717,6 +796,8 @@ class NetworkTimetable {
         unknown <= 0) {
       throw ArgumentError('无效的星期、站台时间或换乘时间');
     }
+    if (useDirectionalTrial && !hasPlatformEvidence)
+      throw StateError('尚未加载有向换乘证据');
     if (useTransferEstimates && !hasTransferReference)
       throw StateError('换乘估值尚未加载');
     final board = _boarding[day - 1];
@@ -738,6 +819,9 @@ class NetworkTimetable {
         for (final walk in _walking[x.id] ?? const <_Walk>[]) {
           if (walk.scope == WalkScope.optional && !useTransferEstimates ||
               walk.scope == WalkScope.regular && useTransferEstimates ||
+              walk.scope == WalkScope.manualOnly && useDirectionalTrial ||
+              walk.scope == WalkScope.directionalTrial &&
+                  !useDirectionalTrial ||
               walk.days != null && !walk.days!.contains(day)) continue;
           if (walk.fromDirection != null &&
               walk.fromDirection != x.ride!.board.pattern.direction) continue;
@@ -876,11 +960,13 @@ class NetworkTimetable {
       {int bufferSeconds = 0,
       int unknownWalkSeconds = 300,
       bool avoidDisputedBoardings = false,
-      bool useTransferEstimates = false}) {
+      bool useTransferEstimates = false,
+      bool useDirectionalTrial = false}) {
     final found = _search(
         origin, day, minute, bufferSeconds, unknownWalkSeconds,
         avoidDisputedBoardings: avoidDisputedBoardings,
-        useTransferEstimates: useTransferEstimates);
+        useTransferEstimates: useTransferEstimates,
+        useDirectionalTrial: useDirectionalTrial);
     return {
       for (final g in network.stationGroups)
         if (g != origin &&
@@ -896,14 +982,16 @@ class NetworkTimetable {
       {int bufferSeconds = 0,
       int unknownWalkSeconds = 300,
       bool avoidDisputedBoardings = false,
-      bool useTransferEstimates = false}) {
+      bool useTransferEstimates = false,
+      bool useDirectionalTrial = false}) {
     final targets = destination.stationIds.toSet();
     if (origin.stationIds.any(targets.contains)) return [];
     final result = _search(
         origin, weekday, minute, bufferSeconds, unknownWalkSeconds,
         targets: targets,
         avoidDisputedBoardings: avoidDisputedBoardings,
-        useTransferEstimates: useTransferEstimates);
+        useTransferEstimates: useTransferEstimates,
+        useDirectionalTrial: useDirectionalTrial);
     return [for (final end in result.destinations) _unpack(end, bufferSeconds)]
       ..sort(_byArrival);
   }
@@ -917,7 +1005,8 @@ class NetworkTimetable {
       bool avoidDisputedBoardings = false,
       int maxRoutes = 3,
       bool paretoOnly = false,
-      bool useTransferEstimates = false}) {
+      bool useTransferEstimates = false,
+      bool useDirectionalTrial = false}) {
     if (maxRoutes < 1) throw ArgumentError.value(maxRoutes, 'maxRoutes');
     final targets = destination.stationIds.toSet();
     if (origin.stationIds.any(targets.contains)) return [];
@@ -928,7 +1017,8 @@ class NetworkTimetable {
           spur: spur,
           firstOnly: true,
           avoidDisputedBoardings: avoidDisputedBoardings,
-          useTransferEstimates: useTransferEstimates);
+          useTransferEstimates: useTransferEstimates,
+          useDirectionalTrial: useDirectionalTrial);
       final best = search.destinations.firstOrNull;
       return best == null ? null : _unpack(best, bufferSeconds);
     }
@@ -941,7 +1031,8 @@ class NetworkTimetable {
         bufferSeconds: bufferSeconds,
         unknownWalkSeconds: unknownWalkSeconds,
         avoidDisputedBoardings: avoidDisputedBoardings,
-        useTransferEstimates: useTransferEstimates);
+        useTransferEstimates: useTransferEstimates,
+        useDirectionalTrial: useDirectionalTrial);
     if (paretoOnly || profiles.isEmpty)
       return profiles.take(maxRoutes).toList();
     if (profiles.first.transfers == 0) return profiles.take(maxRoutes).toList();

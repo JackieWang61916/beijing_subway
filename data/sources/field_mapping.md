@@ -2,6 +2,19 @@
 
 This is a mapping specification, not an assertion that source files have already been imported.
 
+## 15 号线站位证据和换乘估值
+
+[专项复核](line15_2026-12-31/README.md)沿用冻结底表的站位 ID、日期组、方向与首事件 ID。补充表 [platform_evidence](../../contracts/schemas/platform_evidence.schema.json) 单独存入 SQLite 同名表。
+
+| 字段 | 语义 |
+| --- | --- |
+| `leftMinute / candidate / rightMinute` | 前站、本站、后站的候选发车分钟。只关联上车点，不生成到达事件 |
+| `betweenPrinted` | 站图列在前后站候选分钟之间的值，空数组代表未找到。不得据此替换车次 |
+| `publishedFirst / minute` | 官网首班汇总和候选值并列，冲突时保留提示 |
+| `plannerGapSeconds` | 地图路线的累计差，不能赋给换乘边的实测秒数 |
+| `walkTrial.directionEstimates` | 按出发站位、目的站位、后续列车方向选取来源行 219 或 220，仅显式试算可用 |
+| `availableSeconds / slackSeconds` | 引擎计算的换乘可用秒数与按当前步行假设剩余秒数，均不证明能赶上车 |
+
 ## Official rail station registry
 
 Source: beijing_open_rail_stations

@@ -12,6 +12,7 @@
     "loopReferenceSha256":{"type":"string","pattern":"^[0-9a-f]{64}$"},
     "departureReferenceSha256":{"type":"string","pattern":"^[0-9a-f]{64}$"},
     "minuteReferenceSha256":{"type":"string","pattern":"^[0-9a-f]{64}$"},
+    "platformEvidenceSha256":{"type":"string","pattern":"^[0-9a-f]{64}$"},
     "cases": {
       "type":"array","minItems":1,"items":{
         "$ref":"#/$defs/od",
